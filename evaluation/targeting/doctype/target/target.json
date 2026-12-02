@@ -127,6 +127,13 @@
    "options": "Intel Report"
   },
   {
+   "fieldname": "evaluation_unit",
+   "fieldtype": "Link",
+   "label": "Evaluation Unit",
+   "options": "Evaluation Unit",
+   "description": "Unit responsible for this target; drives row level access."
+  },
+  {
    "fieldname": "carver_lines",
    "fieldtype": "Table",
    "label": "CARVER Analysis Lines",
@@ -152,6 +159,18 @@
    "options": "Workflow State",
    "read_only": 1,
    "hidden": 1
+  },
+  {
+   "fieldname": "no_strike",
+   "fieldtype": "Check",
+   "label": "No Strike",
+   "description": "Target is protected from strike; cannot be approved."
+  },
+  {
+   "fieldname": "restrike_recommended",
+   "fieldtype": "Check",
+   "label": "Restrike Recommended",
+   "description": "BDA assessment recommends a follow up strike."
   },
   {
    "fieldname": "amended_from",
