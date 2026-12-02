@@ -181,8 +181,9 @@
    "hidden": 1
   }
  ],
- "istable": 0,
- "links": [
+  "is_submittable": 1,
+  "istable": 0,
+  "links": [
   {
    "group": "Targets",
    "link_doctype": "Target",
