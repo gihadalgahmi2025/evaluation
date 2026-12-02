@@ -6,7 +6,7 @@
  "doctype": "Dashboard Chart",
  "document_type": "Target",
  "filters_json": "[]",
- "group_by_based_on": "status",
+ "group_by_based_on": "workflow_state",
  "group_by_type": "Count",
  "idx": 0,
  "is_public": 1,

@@ -1,6 +1,6 @@
 # Copyright (c) 2026, Aljahmi and contributors
 # For license information, please see license.txt
-"""Target DocType — enemy target with CARVER analysis and BDA assessment."""
+"""Target DocType â€” enemy target with CARVER analysis and BDA assessment."""
 from __future__ import annotations
 
 import frappe

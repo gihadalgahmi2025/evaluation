@@ -25,8 +25,8 @@ required_apps = ["frappe"]
 # ---------------------------------------------------------------------------
 # Includes - loaded on every desk page
 # ---------------------------------------------------------------------------
-app_include_css = "evaluation.bundle.css"
-app_include_js = "evaluation.bundle.js"
+app_include_css = ["evaluation.bundle.css"]
+app_include_js = ["evaluation.bundle.js"]
 
 doctype_js = {
 	"Target": "public/js/target.js",
@@ -68,14 +68,10 @@ doc_events = {
 		"on_submit": "evaluation.reconnaissance.doctype.daily_activities.daily_activities.after_submit_activity",
 		"on_cancel": "evaluation.reconnaissance.doctype.daily_activities.daily_activities.on_cancel_activity",
 	},
-	"Intel Report": {
-		"validate": "evaluation.operations.doctype.intel_report.intel_report.validate_intel",
-	},
-	"Target": {
-		"validate": "evaluation.targeting.doctype.target.target.validate_target",
-		"on_update": "evaluation.targeting.doctype.target.target.log_status_change",
-	},
-	"Operation Order": {
+		"Intel Report": {
+			"validate": "evaluation.operations.doctype.intel_report.intel_report.validate_intel",
+		},
+		"Operation Order": {
 		"validate": "evaluation.operations.doctype.operation_order.operation_order.validate_operation",
 	},
 	"Situation Report": {
@@ -107,16 +103,9 @@ scheduler_events = {
 }
 
 # ---------------------------------------------------------------------------
-# Roles
+# Roles are declared per-DocType in the JSON permissions; the role set above
+# is created by evaluation.setup.create_roles on install.
 # ---------------------------------------------------------------------------
-ROLE_HIERARCHY = {
-	"Evaluation Manager": ("Evaluation User",),
-	"Evaluation Commander": ("Evaluation Manager",),
-	"Evaluation Intel Officer": ("Evaluation User",),
-	"Evaluation Ops Officer": ("Evaluation User",),
-	"Evaluation Fires Officer": ("Evaluation User",),
-	"Evaluation Logistics Officer": ("Evaluation User",),
-}
 
 permission_query_conditions = {
 	"Daily Activities": "evaluation.permissions.daily_activities_query",
@@ -169,11 +158,11 @@ fixtures = [
 # ---------------------------------------------------------------------------
 # Boot, install, jinja
 # ---------------------------------------------------------------------------
-boot_session = "evaluation.boot.boot_session"
+boot_session = ["evaluation.boot.boot_session"]
 
-after_install = "evaluation.setup.after_install"
-after_migrate = "evaluation.setup.after_migrate"
-before_uninstall = "evaluation.setup.before_uninstall"
+after_install = ["evaluation.setup.after_install"]
+after_migrate = ["evaluation.setup.after_migrate"]
+before_uninstall = ["evaluation.setup.before_uninstall"]
 
 jinja = {
 	"methods": [

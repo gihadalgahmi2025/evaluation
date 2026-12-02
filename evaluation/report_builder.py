@@ -261,7 +261,7 @@ REPORT_SPECS = [
 				t.name                         AS `Target`,
 				t.target_name                  AS `Target Name`,
 				t.target_type                  AS `Type`,
-				t.priority                     AS `Priority`,
+				t.priority_range               AS `Priority`,
 				MAX(CASE WHEN cl.criterion = 'Criticality'     THEN cl.score END) AS `Criticality`,
 				MAX(CASE WHEN cl.criterion = 'Accessibility'   THEN cl.score END) AS `Accessibility`,
 				MAX(CASE WHEN cl.criterion = 'Recuperability'  THEN cl.score END) AS `Recuperability`,
@@ -273,14 +273,14 @@ REPORT_SPECS = [
 			LEFT JOIN `tabTarget Carver Line` cl ON cl.parent = t.name
 			WHERE t.docstatus < 2
 			  AND (%(evaluation_unit)s IS NULL OR t.evaluation_unit = %(evaluation_unit)s)
-			  AND (%(priority)s IS NULL OR t.priority = %(priority)s)
+			  AND (%(priority_range)s IS NULL OR t.priority_range = %(priority_range)s)
 			GROUP BY t.name
 			ORDER BY `CARVER Total` DESC
 		""",
 		"filters": [
 			{"fieldname": "evaluation_unit", "label": "Evaluation Unit",
 			 "fieldtype": "Link", "options": "Evaluation Unit"},
-			{"fieldname": "priority", "label": "Priority", "fieldtype": "Select",
+			{"fieldname": "priority_range", "label": "Priority", "fieldtype": "Select",
 			 "options": "\nCritical\nHigh\nMedium\nLow"},
 		],
 		"columns": [],
@@ -319,7 +319,7 @@ REPORT_SPECS = [
 		"report_type": "Query Report",
 		"query": """
 			SELECT
-				t.priority                     AS `Priority`,
+				t.priority_range               AS `Priority`,
 				t.workflow_state               AS `Status`,
 				COUNT(*)                       AS `Targets`,
 				SUM(CASE WHEN t.no_strike = 1 THEN 1 ELSE 0 END) AS `No Strike`,
@@ -327,8 +327,8 @@ REPORT_SPECS = [
 				ROUND(AVG(t.priority_score), 1) AS `Avg Score`
 			FROM `tabTarget` t
 			WHERE t.docstatus < 2
-			GROUP BY t.priority, t.workflow_state
-			ORDER BY FIELD(t.priority, 'Critical','High','Medium','Low'), t.workflow_state
+			GROUP BY t.priority_range, t.workflow_state
+			ORDER BY FIELD(t.priority_range, 'Critical','High','Medium','Low'), t.workflow_state
 		""",
 		"filters": [],
 		"columns": [],
@@ -491,19 +491,53 @@ REPORT_SPECS = [
 
 
 # ---------------------------------------------------------------------------
+# Execution helpers
+# ---------------------------------------------------------------------------
+def get_report_spec(report_name: str):
+	"""Return the :class:`ReportSpec` for ``report_name`` or ``None``."""
+	return next((s for s in REPORT_SPECS if s["report_name"] == report_name), None)
+
+
+def execute_report(report_name: str, filters=None):
+	"""Run a report spec the way a Script Report controller does.
+
+	The desk only sends filters the user actually set, so a raw Query Report
+	whose SQL references ``%(key)s`` placeholders would raise ``KeyError`` for
+	any optional filter left unset.  This helper fills every declared filter
+	with ``None`` first, which makes the ``(%(key)s IS NULL OR ...)`` clauses
+	in the queries behave as "no filter" and keeps the SQL valid.
+
+	Returns ``[columns, rows]`` - the contract expected by
+	``Report.execute_module``.
+	"""
+	spec = get_report_spec(report_name)
+	if not spec:
+		frappe.throw(_("Unknown report: {0}").format(report_name))
+
+	values = {flt["fieldname"]: (filters or {}).get(flt["fieldname"]) or None for flt in spec["filters"]}
+	rows = frappe.db.sql(spec["query"], values)
+	columns = [col[0] for col in frappe.db.get_description()]
+	return [columns, rows]
+
+
+# ---------------------------------------------------------------------------
 # Builder
 # ---------------------------------------------------------------------------
 def build_reports():
 	"""Create / refresh every Query Report shipped with the app."""
 	created, updated = 0, 0
 	for spec in REPORT_SPECS:
+		# Reports whose query uses %(placeholder)s need a Script Report
+		# controller (see execute_report); plain queries stay Query Reports.
+		report_type = "Script Report" if "%(" in spec["query"] else "Query Report"
 		values = {
 			"report_name": spec["report_name"],
 			"ref_doctype": spec["ref_doctype"],
-			"report_type": "Query Report",
+			"report_type": report_type,
 			"module": spec["module"],
 			"is_standard": "Yes",
 			"query": spec["query"].strip(),
+			"filters": spec["filters"],
 			"disabled": 0,
 		}
 		try:
@@ -534,15 +568,5 @@ def run_report(report_name: str, filters: dict | None = None):
 
 	Used by the SPA / dashboards and handy from ``bench execute``.
 	"""
-	spec = next((s for s in REPORT_SPECS if s["report_name"] == report_name), None)
-	if not spec:
-		frappe.throw(_("Unknown report: {0}").format(report_name))
-
-	values = {}
-	for flt in spec["filters"]:
-		raw = (filters or {}).get(flt["fieldname"])
-		values[flt["fieldname"]] = raw or None
-
-	rows = frappe.db.sql(spec["query"], values, as_dict=True)
-	columns = list(rows[0].keys()) if rows else []
+	columns, rows = execute_report(report_name, filters)
 	return {"columns": columns, "result": rows}
