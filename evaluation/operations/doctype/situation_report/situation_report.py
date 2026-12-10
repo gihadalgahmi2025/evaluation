@@ -10,7 +10,7 @@ import json
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import cint, flt, get_datetime, now_datetime
+from frappe.utils import flt, get_datetime, now_datetime
 
 
 class SituationReport(Document):
@@ -95,8 +95,11 @@ def update_force_state(doc, method=None):
 @frappe.whitelist()
 def compare_sitreps(older: str, newer: str):
 	"""Diff two SITREPs - returns changed units per field."""
-	a = {r.force_arrangement: r for r in frappe.get_doc("Situation Report", older).snapshot_lines}
-	b = {r.force_arrangement: r for r in frappe.get_doc("Situation Report", newer).snapshot_lines}
+	old_doc, new_doc = frappe.get_doc("Situation Report", older), frappe.get_doc("Situation Report", newer)
+	old_doc.check_permission("read")
+	new_doc.check_permission("read")
+	a = {r.force_arrangement: r for r in old_doc.snapshot_lines}
+	b = {r.force_arrangement: r for r in new_doc.snapshot_lines}
 
 	changes = []
 	for unit in sorted(set(a) | set(b)):

@@ -11,8 +11,6 @@ left unset.
 
 from __future__ import annotations
 
-import frappe
-
 from evaluation.report_builder import execute_report
 
 

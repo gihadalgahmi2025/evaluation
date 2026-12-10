@@ -11,9 +11,9 @@ also be re-run from ``bench execute`` after a failed install.
 from __future__ import annotations
 
 import frappe
+from evaluation.setup_data import BOOTSTRAP_DOCS, DEFAULT_ROLES, WORKFLOWS
 from frappe import _
 
-from evaluation.setup_data import BOOTSTRAP_DOCS, DEFAULT_ROLES, WORKFLOWS
 
 # ---------------------------------------------------------------------------
 # Lifecycle hooks
@@ -140,7 +140,7 @@ CUSTOM_FIELDS = [
 		"fieldname": "normalized_name",
 		"fieldtype": "Data",
 		"label": "الاسم الموحد",
-		"insert_after": "person_name",
+		"insert_after": "personality_name",
 		"read_only": 1,
 	},
 	{
@@ -291,10 +291,17 @@ def create_reports():
 
 
 def create_dashboards():
-	from evaluation.dashboard_builder import build_dashboards, build_number_cards
+	"""Sync the shipped chart / card / dashboard JSON, then add what is missing.
 
+	During ``install-app`` Frappe syncs dashboards only *after* ``after_install``
+	runs, so without the explicit sync the builder would try to create the
+	standard charts itself - which Frappe refuses outside developer mode.
+	"""
+	from evaluation.dashboard_builder import build_dashboards
+	from frappe.utils.dashboard import sync_dashboards
+
+	sync_dashboards("evaluation")
 	build_dashboards()
-	build_number_cards()
 
 
 def create_notifications():

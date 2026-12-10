@@ -4,9 +4,8 @@
 from __future__ import annotations
 
 import frappe
-from frappe import _
-
 from evaluation.activity_processing_engine.audit_trail import log_change
+from frappe import _
 
 
 def create_or_link_personality(raw_name: str, normalized_name: str, source_activity: str,
@@ -46,15 +45,18 @@ def create_or_link_personality(raw_name: str, normalized_name: str, source_activ
 
     # لا توجد مطابقة دقيقة → إنشاء سجل مراجعة في انتظار اعتماد المستخدم
     doc = frappe.new_doc("Personality")
-    doc.person_name = raw_name
+    doc.personality_name = raw_name
     doc.normalized_name = normalized_name
-    doc.status = "Under Review"
-    doc.source_activity = source_activity
-    doc.context = context
-    doc.role_hint = role_hint
+    # stays inactive until a reviewer approves it in the Data Review Center
+    doc.status = "Inactive"
+    doc.verification_status = "Under Review"
     doc.extraction_confidence = confidence
-    doc.verification_status = "Unverified"
+    doc.evaluation_unit = frappe.db.get_value("Daily Activities", source_activity, "evaluation_unit")
     doc.insert(ignore_permissions=True)
+    doc.add_comment(
+        "Info",
+        _("Created from observation {0}{1}").format(source_activity, f" ({role_hint})" if role_hint else ""),
+    )
 
     log_change(
         entity_type="Personality",
@@ -76,6 +78,7 @@ def create_or_link_personality(raw_name: str, normalized_name: str, source_activ
 def _link_activity_to_personality(personality: str, source_activity: str, context: str,
                                   confidence: float):
     """يربط النشاط بالسجل الشخصي في جدول فرعي إن وجد، وإلا ينشئ علاقة سجل."""
+    frappe.db.savepoint("link_activity_personality")
     try:
         activity = frappe.get_doc("Daily Activities", source_activity)
         # جدول فرعي Person Activity Link إن وجد في Doctype النشاط
@@ -93,12 +96,14 @@ def _link_activity_to_personality(personality: str, source_activity: str, contex
                 })
                 activity.save(ignore_permissions=True)
     except Exception:
-        frappe.db.rollback()
+        frappe.db.rollback(save_point="link_activity_personality")
+        frappe.log_error(title=f"Could not link {personality} to {source_activity}")
 
 
 def add_activity_link_on_personality(personality: str, activity_name: str,
                                      context: str = "", confidence: float = 0.0):
     """إضافة رابط نشاط في ملف الشخص (عند فتح ملف الشخص يُظهر الأنشطة المرتبطة)."""
+    frappe.db.savepoint("activity_link_on_personality")
     try:
         person = frappe.get_doc("Personality", personality)
         meta = frappe.get_meta("Personality")
@@ -115,4 +120,5 @@ def add_activity_link_on_personality(personality: str, activity_name: str,
                 })
                 person.save(ignore_permissions=True)
     except Exception:
-        frappe.db.rollback()
+        frappe.db.rollback(save_point="activity_link_on_personality")
+        frappe.log_error(title=f"Could not add activity {activity_name} on {personality}")

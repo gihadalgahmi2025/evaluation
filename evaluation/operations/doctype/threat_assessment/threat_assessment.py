@@ -5,11 +5,10 @@
 from __future__ import annotations
 
 import frappe
+from evaluation.utils import THREAT_CUTOFFS, clamp
 from frappe import _
 from frappe.model.document import Document
 from frappe.utils import cint, flt, getdate, nowdate
-
-from evaluation.utils import THREAT_CUTOFFS, clamp
 
 #: capability / intent / opportunity are scored 1-5
 SCALE_MAX = 5
@@ -59,10 +58,10 @@ def compute_threat(doc, method=None):
 
 @frappe.whitelist()
 def sector_threat_history(sector: str, limit: int = 12):
-	return frappe.get_all(
+	return frappe.get_list(
 		"Threat Assessment",
 		filters={"sector": sector, "docstatus": ("<", 2)},
 		fields=["name", "assessment_date", "overall_threat_level"],
 		order_by="assessment_date desc",
-		limit_page_length=cint(limit),
+		limit_page_length=min(cint(limit) or 12, 100),
 	)

@@ -5,7 +5,6 @@
 from __future__ import annotations
 
 import frappe
-
 from evaluation.permissions import can_view_precise_coordinates, get_user_units
 
 

@@ -10,11 +10,10 @@ it through ``linked_force_arrangement``.
 from __future__ import annotations
 
 import frappe
+from evaluation.evaluation.mixins import CodeMixin
 from frappe import _
 from frappe.model.document import Document
 from frappe.utils import cint, flt
-
-from evaluation.evaluation.mixins import CodeMixin
 
 VALID_CONFIDENCE = ("Confirmed", "Probable", "Doubtful")
 
@@ -83,8 +82,15 @@ def roll_up_strength(doc):
 
 
 @frappe.whitelist()
-def import_orbat(rows: list[dict]):
-	"""Bulk-create an order of battle from ``[{name, parent, strength, type}]``."""
+def import_orbat(rows: list[dict] | str):
+	"""Bulk-create an order of battle from ``[{name, parent, strength, type}]``.
+
+	Records are inserted with the caller's own permissions (create + unit scope).
+	"""
+	frappe.has_permission("Enemy Order of Battle", "create", throw=True)
+	rows = frappe.parse_json(rows) if isinstance(rows, str) else rows
+	if not isinstance(rows, list):
+		frappe.throw(_("rows must be a list of objects"))
 	created = 0
 	for row in rows:
 		if frappe.db.exists("Enemy Order of Battle", row["name"]):
@@ -99,8 +105,6 @@ def import_orbat(rows: list[dict]):
 				"evaluation_unit": row.get("evaluation_unit"),
 			}
 		)
-		doc.flags.ignore_permissions = True
 		doc.insert()
 		created += 1
-	frappe.db.commit()
 	return created

@@ -579,9 +579,17 @@
    "group": "Scoring",
    "link_doctype": "Evaluation Score Card",
    "link_fieldname": "force_arrangement"
+  },
+  {
+   "group": "Operations",
+   "is_child_table": 1,
+   "link_doctype": "Operation Force Assignment",
+   "link_fieldname": "force_arrangement",
+   "parent_doctype": "Operation Order",
+   "table_fieldname": "assigned_forces"
   }
  ],
- "modified": "2026-08-27 05:30:00.000000",
+ "modified": "2026-12-10 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Order Of Battle",
  "name": "Force Arrangement",

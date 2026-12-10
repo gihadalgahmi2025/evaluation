@@ -3,7 +3,7 @@
 from frappe.model.document import Document
 
 
-class EmployeeEducation(Document):
-	"""Controller for Employee Education."""
+class PersonalityWorkHistory(Document):
+	"""Controller for Personality Work History."""
 
 	pass

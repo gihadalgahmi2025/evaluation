@@ -8,3 +8,4 @@ dist/
 .env
 *.log
 frappe-bench/
+.ruff_cache/

@@ -21,7 +21,7 @@ names are recorded in :data:`CREATED` so ``delete_demo_data()`` can undo it.
 from __future__ import annotations
 
 import frappe
-from frappe.utils import add_days, add_to_date, flt, now_datetime, nowdate
+from frappe.utils import add_days, add_to_date, now_datetime, nowdate
 
 CREATED: dict[str, list[str]] = {}
 
@@ -254,24 +254,24 @@ def _create_targets():
 		{
 			"target_name": "Ammunition Depot Alpha",
 			"target_type": "Ammunition Depot",
-			"priority": "Critical",
-			"confidence": "Confirmed",
+			"reliability": "A",
+			"confidence": "High",
 			"unit": "5th Artillery Regiment",
 			"carver": [5, 4, 3, 5, 5, 4],
 		},
 		{
 			"target_name": "Command Post Bravo",
 			"target_type": "Command Post",
-			"priority": "High",
-			"confidence": "Probable",
+			"reliability": "B",
+			"confidence": "Medium",
 			"unit": "3rd Armoured Brigade",
 			"carver": [5, 3, 4, 4, 4, 3],
 		},
 		{
 			"target_name": "Bridge at KM 42",
 			"target_type": "Bridge",
-			"priority": "Medium",
-			"confidence": "Probable",
+			"reliability": "C",
+			"confidence": "Medium",
 			"unit": "9th Infantry Battalion",
 			"carver": [3, 5, 2, 3, 4, 5],
 		},
@@ -286,7 +286,7 @@ def _create_targets():
 				"doctype": "Target",
 				"target_name": spec["target_name"],
 				"target_type": spec["target_type"],
-				"priority": spec["priority"],
+				"source_reliability": spec["reliability"],
 				"confidence": spec["confidence"],
 				"assigned_unit": spec["unit"],
 				"evaluation_unit": "Northern Directorate",
@@ -296,7 +296,7 @@ def _create_targets():
 				"valid_until": add_to_date(now_datetime(), days=7),
 			}
 		)
-		for criterion, score in zip(criteria, spec["carver"]):
+		for criterion, score in zip(criteria, spec["carver"], strict=True):
 			doc.append("carver_lines", {"criterion": criterion, "score": score})
 		doc.flags.ignore_permissions = True
 		doc.insert()

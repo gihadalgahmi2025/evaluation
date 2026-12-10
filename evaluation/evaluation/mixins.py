@@ -124,6 +124,8 @@ def find_links(doctype: str, name: str, limit: int = 20) -> list[dict]:
 	The result is capped at ``limit`` rows so the check stays cheap on big sites;
 	child tables are reported with their parent DocType.
 	"""
+	frappe.has_permission(doctype, "read", name, throw=True)
+	limit = min(cint(limit) or 20, 100)
 	link_fields = get_link_fields(doctype)
 	if not link_fields:
 		return []
@@ -134,6 +136,9 @@ def find_links(doctype: str, name: str, limit: int = 20) -> list[dict]:
 	for df in link_fields:
 		if df.parent == doctype:
 			# self referencing tree/link fields are expected, ignore them
+			continue
+		if not frappe.has_permission(df.parent, "read"):
+			# never reveal the existence of records the user cannot read
 			continue
 
 		rows = frappe.get_all(

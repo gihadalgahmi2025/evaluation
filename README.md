@@ -3,7 +3,7 @@
 > **استطلاع العدو: ترتيب المعركة، الأنشطة اليومية، الأهداف، والموقف**
 > تطبيق متكامل مبني على **Frappe Framework v16**
 
-[![Frappe](https://img.shields.io/badge/Frappe-v16.55-blue)]()
+[![Frappe](https://img.shields.io/badge/Frappe-v16-blue)]()
 [![Python](https://img.shields.io/badge/Python-3.14-blue)]()
 [![Node](https://img.shields.io/badge/Node-24-green)]()
 [![License](https://img.shields.io/badge/License-MIT-yellow)]()
@@ -69,7 +69,7 @@
 
 | المكوّن | الإصدار |
 | --- | --- |
-| Frappe Framework | **v16** (تم التحقق على 16.55.2) |
+| Frappe Framework | **v16** (تم التحقق من التثبيت والاختبارات على 16.65.0) |
 | Python | **3.14** (`>=3.14,<3.15`) |
 | Node.js | **24** |
 | MariaDB | 11.x |
@@ -141,6 +141,48 @@ bench --site mysite.local serve --port 8000
 ```
 
 ثم افتح `http://mysite.local:8000` وسجّل الدخول.
+
+---
+
+## استكشاف الأخطاء
+
+**`App evaluation not in apps.txt`** — يحدث عندما لا يتعرّف bench على المجلد كتطبيق Frappe
+(يجب أن تكون `hooks.py` و `modules.txt` و `patches.txt` داخل الحزمة `evaluation/evaluation/`).
+بعد سحب آخر نسخة:
+
+```bash
+cd ~/frappe-bench/apps/evaluation && git pull
+cd ~/frappe-bench
+grep -qx evaluation sites/apps.txt || echo evaluation >> sites/apps.txt
+uv pip install --python env/bin/python -e apps/evaluation   # أو: ./env/bin/pip install -e apps/evaluation
+bench --site <site> install-app evaluation
+bench build --app evaluation && bench restart
+```
+
+**تعارض DocType مع ERPNext/HRMS** — نسخ سابقة كانت تعرّف `Gender` و `Employee Education`
+و `Employee External Work History`؛ أصبحت الآن `Personality Education` و `Personality Work History`
+ويُستخدم `Gender` القياسي.
+
+---
+
+## التطوير والاختبارات
+
+```bash
+# فحص الأسلوب
+pip install ruff && ruff check evaluation
+
+# الاختبارات (تتطلب موقع اختبار)
+bench --site test_site set-config allow_tests true
+bench --site test_site run-tests --app evaluation
+```
+
+- `evaluation/tests/test_integration.py` — دورة حياة الهدف، آثار اعتماد/إلغاء الرصد، نطاق الوحدات
+  والصلاحيات، وسلامة مسارات hooks.
+- الواجهات المسجّلة بـ `@frappe.whitelist()` تتحقق من صلاحيات المستخدم؛ لا تستخدم
+  `ignore_permissions` في واجهة جديدة إلا بعد فحص صريح للصلاحية.
+- عناصر سطح المكتب (التقارير، المخططات، البطاقات، الإشعارات) تُشحن كملفات JSON قياسية؛
+  منشئات Python (`workspace_builder` …) تُنشئ الناقص فقط ولا تعدّل الموجود، فلا تضيع
+  تخصيصات الموقع عند `bench migrate`.
 
 ---
 
@@ -352,17 +394,20 @@ CPI = (الجاهزية × 0.35) + (الإمداد × 0.25) + (الذخيرة ×
 
 ---
 
-### 6️⃣ Personnel — الأفراد (10 DocType)
+### 6️⃣ Personnel — الأفراد (9 DocType)
+
+> يُستخدم DocType **Gender** القياسي من Frappe. تمّت إعادة تسمية جدولي المؤهلات والخبرات
+> (كانا `Employee Education` / `Employee External Work History`) لأنهما يتعارضان مع ERPNext/HRMS
+> على نفس الموقع.
 
 | DocType | النوع | الوصف |
 | --- | --- | --- |
 | **Personality** | شجرة | ملف شخص (عسكري/مدني) — 67 حقلاً |
 | Personality Dependent | جدول فرعي | التابعون |
 | Army Chief | جدول فرعي | القادة المرصودون داخل التشكيل |
-| Employee Education | جدول فرعي | المؤهل العلمي |
-| Employee External Work History | جدول فرعي | الخبرة العملية |
+| Personality Education | جدول فرعي | المؤهل العلمي |
+| Personality Work History | جدول فرعي | الخبرة العملية |
 | Military Rank | رئيسي | الرتب العسكرية |
-| Gender | رئيسي | الجنس |
 | Evaluation Branch | رئيسي | فرع التقييم |
 | Evaluation Designation | رئيسي | المسمى الوظيفي |
 | Evaluation Salutation | رئيسي | اللقب |
@@ -424,43 +469,51 @@ CPI = (الجاهزية × 0.35) + (الإمداد × 0.25) + (الذخيرة ×
 - ترشيح هدف (إن مُفعّل)
 
 # عند الإلغاء (on_cancel)
-- إزالة مؤشرات الوحدة حتى لا تبقى معلّقة
+- إعادة مؤشر الوحدة إلى آخر رصد معتمد سابق
+- حذف التقرير الاستخباري والهدف المنشأين تلقائياً إن كانا ما يزالان مسودة
 ```
 
 ### دورة حياة الهدف
 
 ```python
 # عند الحفظ
-- التحقق من التواريخ والإحداثيات
-- وراثة وحدة التقييم من المصدر
-- الأهداف الحساسة زمنياً ← رفع الأولوية إلى "عالي" + نافذة صلاحية 6 ساعات
-- حساب درجة الأولوية
-- تسجيل تغيّر الحالة في Status Log
+- التحقق من سطور CARVER (درجة 1-5، بدون تكرار المعيار)
+- وراثة وحدة التقييم / الموثوقية / الوحدة من التقرير الاستخباري المصدر
+- الأهداف الحساسة زمنياً (TST) ← لا تقل الأولوية عن "High" + نافذة صلاحية 6 ساعات
+- حساب priority_score (0-100) و priority_range
+- تسجيل تغيّر workflow_state في Status Log
 
-# قبل الاعتماد
+# عند الخروج من المسودة
+- إلزام فئة الهدف ونوعه
+
+# قبل الاعتماد (Approved)
 - منع اعتماد هدف No-Strike
-- إلزام الإحداثيات
+- إلزام الإحداثيات (lat/long أو MGRS)
 - إلزام مصدر استخباري
 ```
 
+**معادلة الأولوية** (`targeting/doctype/target/target.py`):
+
+| المكوّن | النقاط | المصدر |
+| --- | --- | --- |
+| CARVER | 45 | مجموع درجات المعايير الستة (حد أقصى 30) |
+| الثقة | 25 | High = 1.0، Medium = 0.7، Low = 0.3 |
+| موثوقية المصدر | 20 | A=1.0 … F=0.1 |
+| حداثة المعلومة | 10 | تتناقص خطياً إلى صفر خلال 14 يوماً |
+
+Critical ≥ 90، High ≥ 70، Medium ≥ 40، وما دون ذلك Low.
+
 ### نقاط الاتصال (Hooks)
+
+منطق كل DocType موجود في الـ controller الخاص به (`validate` / `on_submit` / `on_cancel`).
+`hooks.py` يسجّل فقط القواعد العامة — تسجيل نفس الدوال في المكانين كان يجعلها تُنفّذ مرتين:
 
 ```python
 doc_events = {
-    "*":                        validate_common_rules
-    "Evaluation Criteria":      validate_criteria
-    "Evaluation Criteria Group": validate_group
-    "Evaluation Score Card":    compute_total → refresh_ranking
-    "Force Arrangement":        validate_force
-    "Enemy Order of Battle":    validate_ob
-    "Daily Activities":         validate_activity → after_submit_activity → on_cancel_activity
-    "Intel Report":             validate_intel
-    "Target":                   validate_target → log_status_change
-    "Operation Order":          validate_operation
-    "Situation Report":         validate_sitrep
-    "Casualty Report":          compute_casualties
-    "Personality":              set_full_name
-    "Threat Assessment":        compute_threat
+    "*":               validate_common_rules + validate_unit_scope   # لمستندات هذا التطبيق فقط
+    "User":            clear_scope_cache
+    "Evaluation Unit": clear_scope_cache
+    "Personality":     clear_scope_cache
 }
 ```
 
@@ -485,13 +538,17 @@ doc_events = {
 **2. نطاق الوحدة (Row Level)**
 
 ```
-المستخدم ← evaluation_units (حقل مخصص)
-        ← أو Personality.evaluation_unit
+المستخدم ← User.evaluation_units (حقل مخصص، قائمة مفصولة بفواصل)
+        ← أو Personality.evaluation_unit للشخص المرتبط عبر Personality.user_id
         ← تُوسَّع لتشمل الوحدات الفرعية
 ```
 
-- مدير النظام والمدير: لا قيود
-- غيرهم: يرى وحدته ووحداتها الفرعية فقط
+- مدير النظام و Evaluation Manager: لا قيود
+- غيرهم: يرى وحدته ووحداتها الفرعية فقط في 12 DocType (Target، Intel Report، Daily Activities،
+  Force Arrangement، Personality، …) — قائمة `SCOPED_DOCTYPES` في `evaluation/permissions.py`
+- **مستخدم بلا وحدة مُسندة لا يرى أي سجل** (الرفض هو الافتراضي) — أسند الوحدات من نموذج
+  المستخدم ← قسم *Evaluation Access*
+- لا يمكن حفظ سجل في وحدة خارج نطاق المستخدم
 
 **3. التصنيف الأمني**
 

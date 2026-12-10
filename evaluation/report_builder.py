@@ -328,7 +328,7 @@ REPORT_SPECS = [
 			FROM `tabTarget` t
 			WHERE t.docstatus < 2
 			GROUP BY t.priority_range, t.workflow_state
-			ORDER BY FIELD(t.priority_range, 'Critical','High','Medium','Low'), t.workflow_state
+			ORDER BY CASE t.priority_range WHEN 'Critical' THEN 1 WHEN 'High' THEN 2 WHEN 'Medium' THEN 3 ELSE 4 END, t.workflow_state
 		""",
 		"filters": [],
 		"columns": [],
@@ -369,7 +369,7 @@ REPORT_SPECS = [
 				sr.evaluation_unit             AS `Unit`,
 				COUNT(DISTINCT snl.force_arrangement) AS `Units Reported`,
 				ROUND(AVG(snl.strength_pct), 1) AS `Avg Strength Pct`,
-				COUNT(DISTINCT sal.daily_activity)    AS `Linked Activities`
+				COUNT(DISTINCT sal.linked_activity)   AS `Linked Activities`
 			FROM `tabSituation Report` sr
 			LEFT JOIN `tabSituation Snapshot Line` snl ON snl.parent = sr.name
 			LEFT JOIN `tabSituation Activity Link` sal ON sal.parent = sr.name
@@ -568,5 +568,10 @@ def run_report(report_name: str, filters: dict | None = None):
 
 	Used by the SPA / dashboards and handy from ``bench execute``.
 	"""
+	report = frappe.get_doc("Report", report_name)
+	if not report.is_permitted():
+		frappe.throw(_("You are not permitted to run report {0}").format(report_name), frappe.PermissionError)
+	if isinstance(filters, str):
+		filters = frappe.parse_json(filters)
 	columns, rows = execute_report(report_name, filters)
 	return {"columns": columns, "result": rows}

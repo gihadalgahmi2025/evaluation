@@ -5,10 +5,9 @@
 from __future__ import annotations
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
-from frappe.utils import nowdate, nowtime
-
 from evaluation.utils import clamp, haversine_km, mask_coordinates, pct, weighted_average
+from frappe.tests.utils import FrappeTestCase
+from frappe.utils import nowdate
 
 
 class TestUtils(FrappeTestCase):
@@ -80,6 +79,12 @@ class TestScoreCardEngine(FrappeTestCase):
 		self.assertEqual(safe_eval("value * 2", {"value": 10}), 20)
 		with self.assertRaises(Exception):
 			safe_eval("__import__('os').system('echo hacked')", {})
+		with self.assertRaises(ValueError):
+			safe_eval("9 ** 9 ** 9", {})  # would hang the worker without the exponent cap
+		with self.assertRaises(ValueError):
+			safe_eval("value.__class__", {"value": 1})
+		with self.assertRaises(ValueError):
+			safe_eval("x" * 600, {})
 
 	def tearDown(self):
 		frappe.delete_doc("Evaluation Criteria", self.criterion.name, force=1,
@@ -88,28 +93,34 @@ class TestScoreCardEngine(FrappeTestCase):
 
 class TestTargetLogic(FrappeTestCase):
 	def test_priority_score_bands(self):
+		from evaluation.targeting.doctype.target.target import CARVER_CRITERIA, compute_priority_score
+		from frappe.model.document import Document
+
+		def fake(score, confidence, reliability):
+			doc = Document({"doctype": "Target"})
+			doc.confidence = confidence
+			doc.source_reliability = reliability
+			doc.carver_lines = [frappe._dict(criterion=c, score=score) for c in CARVER_CRITERIA]
+			return doc
+
+		strong, weak = fake(5, "High", "A"), fake(1, "Low", "F")
+		critical = compute_priority_score(strong)
+		low = compute_priority_score(weak)
+		self.assertGreater(critical, low)
+		self.assertGreaterEqual(critical, 90)
+		self.assertEqual(strong.priority_range, "Critical")
+		self.assertLessEqual(low, 39)
+		self.assertEqual(weak.priority_range, "Low")
+
+	def test_tst_is_never_below_high(self):
 		from evaluation.targeting.doctype.target.target import compute_priority_score
 		from frappe.model.document import Document
 
-		class FakeTarget(Document):
-			def __init__(self, priority, carver):
-				super().__init__({"doctype": "Target"})
-				self.priority = priority
-				self.confidence = "Probable"
-				self.carver_lines = carver
-
-		strong = [frappe._dict(criterion=c, score=5) for c in
-				  ("Criticality", "Accessibility", "Recuperability",
-				   "Vulnerability", "Effect", "Recognizability")]
-		weak = [frappe._dict(criterion=c, score=1) for c in
-				("Criticality", "Accessibility", "Recuperability",
-				 "Vulnerability", "Effect", "Recognizability")]
-
-		critical = compute_priority_score(FakeTarget("Critical", strong))
-		low = compute_priority_score(FakeTarget("Low", weak))
-		self.assertGreater(critical, low)
-		self.assertGreaterEqual(critical, 90)
-		self.assertLessEqual(low, 39)
+		doc = Document({"doctype": "Target"})
+		doc.is_tst = 1
+		doc.carver_lines = []
+		compute_priority_score(doc)
+		self.assertEqual(doc.priority_range, "High")
 
 	def test_threat_scale(self):
 		from evaluation.operations.doctype.threat_assessment.threat_assessment import (
@@ -133,7 +144,7 @@ class TestPermissions(FrappeTestCase):
 		from evaluation.permissions import get_user_units
 
 		frappe.set_user("Administrator")
-		self.assertEqual(get_user_units(), [])
+		self.assertIsNone(get_user_units())  # None = unrestricted
 
 	def test_coordinate_masking(self):
 		from evaluation.permissions import can_view_precise_coordinates

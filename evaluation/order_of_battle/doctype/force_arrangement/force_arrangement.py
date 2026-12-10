@@ -15,11 +15,10 @@ document points at one unit.  The controller keeps that spine consistent:
 from __future__ import annotations
 
 import frappe
+from evaluation.utils import clamp, weighted_average
 from frappe import _
 from frappe.model.document import Document
 from frappe.utils import cint, flt, getdate, nowdate
-
-from evaluation.utils import clamp, weighted_average
 
 #: fallback weights used when the Combat Power Weight table is empty
 DEFAULT_WEIGHTS = {"readiness": 0.35, "logistics": 0.25, "ammunition": 0.20, "strength": 0.20}
@@ -176,6 +175,8 @@ def compute_combat_power(doc) -> float:
 @frappe.whitelist()
 def recompute_all_indexes(evaluation_unit: str | None = None):
 	"""Bulk refresh used after a weight change or a data import."""
+	if frappe.request:  # called from the desk / API rather than the scheduler
+		frappe.only_for(("System Manager", "Evaluation Manager", "Evaluation Commander"))
 	filters = {"is_group": 0}
 	if evaluation_unit:
 		filters["evaluation_unit"] = evaluation_unit
@@ -188,5 +189,4 @@ def recompute_all_indexes(evaluation_unit: str | None = None):
 			frappe.db.set_value("Force Arrangement", name, "combat_power_index", index,
 								update_modified=False)
 			updated += 1
-	frappe.db.commit()
 	return updated

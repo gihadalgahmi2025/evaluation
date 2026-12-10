@@ -16,7 +16,6 @@ from __future__ import annotations
 import json
 
 import frappe
-from frappe import _
 
 
 def _exists(doctype: str, name: str) -> bool:
@@ -372,7 +371,7 @@ WORKSPACE_SPECS = [
 				"chart_name": "Targets by Priority",
 				"chart_type": "Group By",
 				"document_type": "Target",
-				"group_by_based_on": "priority",
+				"group_by_based_on": "priority_range",
 				"group_by_type": "Count",
 				"type": "Donut",
 				"number_of_groups": 4,
@@ -382,7 +381,7 @@ WORKSPACE_SPECS = [
 				"chart_name": "Target Status Funnel",
 				"chart_type": "Group By",
 				"document_type": "Target",
-				"group_by_based_on": "status",
+				"group_by_based_on": "workflow_state",
 				"group_by_type": "Count",
 				"type": "Bar",
 				"number_of_groups": 10,
@@ -394,13 +393,13 @@ WORKSPACE_SPECS = [
 				"label": "Active Targets",
 				"document_type": "Target",
 				"function": "Count",
-				"filters_json": json.dumps([["Target", "status", "=", "Active"]]),
+				"filters_json": json.dumps([["Target", "workflow_state", "=", "Approved"], ["Target", "docstatus", "<", 2]]),
 			},
 			{
 				"label": "Time Sensitive",
 				"document_type": "Target",
 				"function": "Count",
-				"filters_json": json.dumps([["Target", "priority", "in", ["Critical", "High"]]]),
+				"filters_json": json.dumps([["Target", "is_tst", "=", 1], ["Target", "workflow_state", "not in", ["Rejected", "Closed"]]]),
 			},
 			{
 				"label": "No Strike",
@@ -562,17 +561,24 @@ WORKSPACE_SPECS = [
 # ---------------------------------------------------------------------------
 # Builder
 # ---------------------------------------------------------------------------
-def build_workspaces():
+def build_workspaces(force: bool = False):
+	"""Create the app workspaces that do not exist yet.
+
+	Existing workspaces are left untouched so customisations made on the site
+	survive ``bench migrate``.  Pass ``force=True`` (``bench --site <site> execute
+	evaluation.workspace_builder.build_workspaces --kwargs "{'force': True}"``) to
+	rebuild them from the specs.
+	"""
 	for spec in WORKSPACE_SPECS:
-		_build_workspace(spec)
-	frappe.db.commit()
+		_build_workspace(spec, force=force)
 
 
-def _build_workspace(spec: dict):
+def _build_workspace(spec: dict, force: bool = False):
 	name = spec["label"]
 	if _exists("Workspace", name):
+		if not force:
+			return
 		frappe.delete_doc("Workspace", name, force=1, ignore_permissions=True)
-		frappe.db.commit()
 
 	links = []
 	content_blocks = []
@@ -717,19 +723,17 @@ def build_charts_and_cards():
 			}
 			_save_doc("Number Card", key, values)
 
-	frappe.db.commit()
-
 
 def _save_doc(doctype: str, name: str, values: dict):
-	"""Create or update a named standard document, swallowing benign errors."""
+	"""Create a named standard document when missing.
+
+	Existing records are never modified: the shipped ones are owned by their
+	JSON files (synced by ``bench migrate``) and Frappe refuses to edit standard
+	charts / cards outside developer mode anyway.
+	"""
 	try:
 		if frappe.db.exists(doctype, name):
-			doc = frappe.get_doc(doctype, name)
-			for field, value in values.items():
-				doc.set(field, value)
-			doc.flags.ignore_permissions = True
-			doc.flags.ignore_links = True
-			doc.save(ignore_permissions=True)
+			return
 		else:
 			frappe.get_doc({"doctype": doctype, "name": name, **values}).insert(
 				ignore_permissions=True, ignore_if_duplicate=True, set_name=name
@@ -781,10 +785,7 @@ def build_dashboards():
 		}
 		try:
 			if frappe.db.exists("Dashboard", name):
-				doc = frappe.get_doc("Dashboard", name)
-				doc.update({"charts": charts, "cards": cards})
-				doc.flags.ignore_permissions = True
-				doc.save(ignore_permissions=True)
+				continue  # never overwrite (standard dashboards are read-only outside developer mode)
 			else:
 				doc = frappe.get_doc({"doctype": "Dashboard", **values})
 				doc.flags.ignore_permissions = True

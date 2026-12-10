@@ -14,16 +14,31 @@
   "target_type",
   "is_tst",
   "column_break_target",
+  "evaluation_unit",
+  "assigned_unit",
+  "operation_order",
+  "intel_source",
+  "section_break_location",
   "geolocation",
   "latitude",
   "longitude",
   "mgrs",
+  "column_break_location",
+  "governorate",
+  "directorate",
+  "insulation",
   "section_break_analysis",
   "priority_score",
   "priority_range",
   "confidence",
   "source_reliability",
-  "intel_source",
+  "column_break_analysis",
+  "no_strike",
+  "restrike_recommended",
+  "section_break_validity",
+  "valid_from",
+  "column_break_validity",
+  "valid_until",
   "section_break_carver",
   "carver_lines",
   "section_break_bda",
@@ -56,7 +71,7 @@
    "in_list_view": 1,
    "label": "Target Category",
    "options": "Target Category",
-   "reqd": 1
+   "reqd": 0
   },
   {
    "fieldname": "target_type",
@@ -64,13 +79,49 @@
    "in_list_view": 1,
    "label": "Target Type",
    "options": "Target Type",
-   "reqd": 1
+   "reqd": 0
   },
   {
    "default": "0",
    "fieldname": "is_tst",
    "fieldtype": "Check",
    "label": "Time Sensitive Target (TST)"
+  },
+  {
+   "fieldname": "column_break_target",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Unit responsible for this target; drives row level access.",
+   "fieldname": "evaluation_unit",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Evaluation Unit",
+   "options": "Evaluation Unit"
+  },
+  {
+   "fieldname": "assigned_unit",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Enemy Unit",
+   "options": "Force Arrangement"
+  },
+  {
+   "fieldname": "operation_order",
+   "fieldtype": "Link",
+   "label": "Operation Order",
+   "options": "Operation Order"
+  },
+  {
+   "fieldname": "intel_source",
+   "fieldtype": "Link",
+   "label": "Intelligence Source",
+   "options": "Intel Report"
+  },
+  {
+   "fieldname": "section_break_location",
+   "fieldtype": "Section Break",
+   "label": "Location"
   },
   {
    "fieldname": "geolocation",
@@ -94,6 +145,34 @@
    "label": "MGRS Coordinates"
   },
   {
+   "fieldname": "column_break_location",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "governorate",
+   "fieldtype": "Link",
+   "label": "Governorate",
+   "options": "Governorate"
+  },
+  {
+   "fieldname": "directorate",
+   "fieldtype": "Link",
+   "label": "Directorate",
+   "options": "Governorate Directorate"
+  },
+  {
+   "fieldname": "insulation",
+   "fieldtype": "Link",
+   "label": "Insulation",
+   "options": "Insulation"
+  },
+  {
+   "fieldname": "section_break_analysis",
+   "fieldtype": "Section Break",
+   "label": "Priority Analysis"
+  },
+  {
+   "allow_on_submit": 1,
    "fieldname": "priority_score",
    "fieldtype": "Float",
    "in_list_view": 1,
@@ -101,14 +180,17 @@
    "read_only": 1
   },
   {
+   "allow_on_submit": 1,
    "fieldname": "priority_range",
    "fieldtype": "Select",
    "in_list_view": 1,
+   "in_standard_filter": 1,
    "label": "Priority Range",
    "options": "\nLow\nMedium\nHigh\nCritical",
    "read_only": 1
   },
   {
+   "default": "Medium",
    "fieldname": "confidence",
    "fieldtype": "Select",
    "label": "Confidence Level",
@@ -121,17 +203,48 @@
    "options": "\nA\nB\nC\nD\nE\nF"
   },
   {
-   "fieldname": "intel_source",
-   "fieldtype": "Link",
-   "label": "Intelligence Source",
-   "options": "Intel Report"
+   "fieldname": "column_break_analysis",
+   "fieldtype": "Column Break"
   },
   {
-   "fieldname": "evaluation_unit",
-   "fieldtype": "Link",
-   "label": "Evaluation Unit",
-   "options": "Evaluation Unit",
-   "description": "Unit responsible for this target; drives row level access."
+   "allow_on_submit": 1,
+   "description": "Target is protected from strike; cannot be approved.",
+   "fieldname": "no_strike",
+   "fieldtype": "Check",
+   "label": "No Strike"
+  },
+  {
+   "allow_on_submit": 1,
+   "description": "BDA assessment recommends a follow up strike.",
+   "fieldname": "restrike_recommended",
+   "fieldtype": "Check",
+   "label": "Restrike Recommended"
+  },
+  {
+   "fieldname": "section_break_validity",
+   "fieldtype": "Section Break",
+   "label": "Validity"
+  },
+  {
+   "fieldname": "valid_from",
+   "fieldtype": "Datetime",
+   "label": "Valid From"
+  },
+  {
+   "fieldname": "column_break_validity",
+   "fieldtype": "Column Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "description": "Time Sensitive Targets get a 6 hour window automatically. Targets past this time are closed by the daily job.",
+   "fieldname": "valid_until",
+   "fieldtype": "Datetime",
+   "label": "Valid Until"
+  },
+  {
+   "fieldname": "section_break_carver",
+   "fieldtype": "Section Break",
+   "label": "CARVER Analysis"
   },
   {
    "fieldname": "carver_lines",
@@ -140,12 +253,26 @@
    "options": "Target Carver Line"
   },
   {
+   "collapsible": 1,
+   "fieldname": "section_break_bda",
+   "fieldtype": "Section Break",
+   "label": "Battle Damage Assessment"
+  },
+  {
+   "allow_on_submit": 1,
    "fieldname": "bda_lines",
    "fieldtype": "Table",
    "label": "BDA Assessment Lines",
    "options": "Target Bda Line"
   },
   {
+   "collapsible": 1,
+   "fieldname": "section_break_status",
+   "fieldtype": "Section Break",
+   "label": "Status History"
+  },
+  {
+   "allow_on_submit": 1,
    "fieldname": "status_log",
    "fieldtype": "Table",
    "label": "Status Change Log",
@@ -153,44 +280,33 @@
    "read_only": 1
   },
   {
+   "allow_on_submit": 1,
    "fieldname": "workflow_state",
    "fieldtype": "Link",
+   "hidden": 1,
    "label": "Workflow State",
    "options": "Workflow State",
-   "read_only": 1,
-   "hidden": 1
-  },
-  {
-   "fieldname": "no_strike",
-   "fieldtype": "Check",
-   "label": "No Strike",
-   "description": "Target is protected from strike; cannot be approved."
-  },
-  {
-   "fieldname": "restrike_recommended",
-   "fieldtype": "Check",
-   "label": "Restrike Recommended",
-   "description": "BDA assessment recommends a follow up strike."
+   "read_only": 1
   },
   {
    "fieldname": "amended_from",
    "fieldtype": "Link",
+   "hidden": 1,
    "label": "Amended From",
    "options": "Target",
-   "read_only": 1,
-   "hidden": 1
+   "read_only": 1
   }
  ],
-  "is_submittable": 1,
-  "istable": 0,
-  "links": [
+ "is_submittable": 1,
+ "istable": 0,
+ "links": [
   {
    "group": "Targets",
    "link_doctype": "Target",
    "link_fieldname": "target_name"
   }
  ],
- "modified": "2026-11-04 00:00:00.000000",
+ "modified": "2026-12-10 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Targeting",
  "name": "Target",

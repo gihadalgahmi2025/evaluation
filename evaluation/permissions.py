@@ -8,11 +8,17 @@ The app has three layers of access:
    doctype at all.
 2. **Evaluation Unit scoping** - a user assigned to one or more Evaluation Units
    only sees records belonging to those units (and their descendants).
+   Users with a scope-exempt role (System Manager, Evaluation Manager) see
+   everything.  **A non-exempt user with no unit assignment sees nothing**
+   (deny by default) - assign units on the User form (*Evaluation Access*)
+   or link the user to a Personality record.
 3. **Classification gating** - only users with an Intel/Officer role may read
    raw coordinates or un-redacted intel.
 
 All functions below are wired into ``hooks.py`` (``permission_query_conditions``
-and ``has_permission``) and can be called directly from controllers.
+and ``has_permission``).  Remember that in Frappe a ``has_permission`` hook can
+only *deny*: any falsy return value (including ``None``) refuses access, so
+every hook here returns an explicit ``True``/``False``.
 """
 
 from __future__ import annotations
@@ -29,28 +35,51 @@ INTEL_ROLES = {
 	"Evaluation Intel Officer",
 }
 
-#: session key used to cache the resolved unit scope for the current user
+#: DocTypes whose records carry an ``evaluation_unit`` and are scoped by it
+SCOPED_DOCTYPES = (
+	"Army Chief",
+	"Casualty Report",
+	"Daily Activities",
+	"Enemy Order of Battle",
+	"Evaluation Score Card",
+	"Force Arrangement",
+	"Intel Report",
+	"Operation Order",
+	"Personality",
+	"Situation Report",
+	"Target",
+	"Threat Assessment",
+)
+
+#: cache key prefix used to store the resolved unit scope of a user
 _SCOPE_CACHE_KEY = "evaluation_unit_scope"
+_NO_ACCESS = "1=0"
 
 
 # ---------------------------------------------------------------------------
 # Scope resolution
 # ---------------------------------------------------------------------------
-def get_user_units(user: str | None = None) -> list[str]:
+def is_scope_exempt(user: str | None = None) -> bool:
+	user = user or frappe.session.user
+	return user == "Administrator" or bool(set(frappe.get_roles(user)) & SCOPE_EXEMPT_ROLES)
+
+
+def get_user_units(user: str | None = None) -> list[str] | None:
 	"""Evaluation Units the user may see.
 
-	Resolution order:
+	Returns ``None`` when the user is scope exempt (no restriction) and a -
+	possibly empty - list of unit names otherwise.  Resolution order:
 
-	1. ``System Manager`` / ``Evaluation Manager`` -> all units (empty list means
-	   "no restriction").
-	2. ``Evaluation Unit`` child table on the User document (field
-	   ``evaluation_units``) -> explicit assignment.
-	3. Fallback: units where the user's linked Personality works.
+	1. ``System Manager`` / ``Evaluation Manager`` -> ``None`` (all units).
+	2. ``User.evaluation_units`` (comma/newline separated, created by setup.py).
+	3. Fallback: the unit of the Personality linked to the user (``user_id``).
+
+	Every unit is expanded to its descendants so a parent-unit user sees child
+	units too.
 	"""
 	user = user or frappe.session.user
-	roles = set(frappe.get_roles(user))
-	if roles & SCOPE_EXEMPT_ROLES:
-		return []
+	if is_scope_exempt(user):
+		return None
 
 	cache_key = f"{_SCOPE_CACHE_KEY}:{user}"
 	cached = frappe.cache.get_value(cache_key)
@@ -58,108 +87,159 @@ def get_user_units(user: str | None = None) -> list[str]:
 		return cached
 
 	units: list[str] = []
-
-	# explicit assignment on the user record (custom field, created in setup.py)
 	if frappe.db.has_column("User", "evaluation_units"):
-		assigned = frappe.db.get_value("User", user, "evaluation_units")
-		if assigned:
-			units = [u.strip() for u in assigned.split(",") if u.strip()]
+		assigned = frappe.db.get_value("User", user, "evaluation_units") or ""
+		units = [u.strip() for u in assigned.replace("\n", ",").split(",") if u.strip()]
 
-	# fallback: through the linked personnel record
-	if not units:
-		person = frappe.db.get_value("Personality", {"user": user}, "evaluation_unit")
-		if person:
-			units = [person]
-
-	# expand to descendants so a parent-unit user sees child units too
-	expanded: list[str] = []
-	for unit in units:
-		expanded.append(unit)
-		row = frappe.db.get_value("Evaluation Unit", unit, ["lft", "rgt"], as_dict=True)
-		if row:
-			expanded.extend(
-				d.name
-				for d in frappe.get_all(
-					"Evaluation Unit",
-					filters={"lft": (">", row.lft), "rgt": ("<", row.rgt)},
-					fields=["name"],
-				)
+	if not units and frappe.db.has_column("Personality", "user_id"):
+		units = [
+			u
+			for u in frappe.get_all(
+				"Personality", filters={"user_id": user}, pluck="evaluation_unit", ignore_permissions=True
 			)
+			if u
+		]
 
-	units = sorted(set(expanded))
-	frappe.cache.set_value(cache_key, units, expires_in_sec=3600)
-	return units
+	expanded: set[str] = set()
+	for unit in units:
+		row = frappe.db.get_value("Evaluation Unit", unit, ["lft", "rgt"], as_dict=True)
+		if not row:
+			continue
+		expanded.add(unit)
+		expanded.update(
+			frappe.get_all(
+				"Evaluation Unit",
+				filters={"lft": (">", row.lft), "rgt": ("<", row.rgt)},
+				pluck="name",
+				ignore_permissions=True,
+			)
+		)
+
+	result = sorted(expanded)
+	frappe.cache.set_value(cache_key, result, expires_in_sec=3600)
+	return result
 
 
 def clear_scope_cache(doc=None, method=None):
-	"""Drop the cached unit scope of every user (called on User/Unit changes)."""
-	try:
-		keys = frappe.cache.get_keys(f"*{_SCOPE_CACHE_KEY}*") or []
-		for key in keys:
-			frappe.cache.delete_value(key)
-	except Exception:
-		pass
+	"""Drop the cached unit scope of every user (wired to User / Evaluation Unit /
+	Personality changes in hooks.py)."""
+	frappe.cache.delete_keys(f"{_SCOPE_CACHE_KEY}:")
 
 
-def _scope_condition(doctype: str, user: str | None = None) -> str | None:
-	"""Build a ``tabX.evaluation_unit in (...)`` SQL fragment or ``None``."""
+def _scope_condition(doctype: str, user: str | None = None) -> str:
+	"""SQL fragment restricting ``doctype`` to the user's units ('' = unrestricted)."""
 	units = get_user_units(user)
+	if units is None:
+		return ""
 	if not units:
-		return None
-
-	if not frappe.db.has_column(doctype, "evaluation_unit"):
-		return None
-
+		return _NO_ACCESS
 	values = ", ".join(frappe.db.escape(u) for u in units)
 	return f"`tab{doctype}`.`evaluation_unit` in ({values})"
 
 
 # ---------------------------------------------------------------------------
-# Permission query conditions (list view / reports)
+# Permission query conditions (list view / reports / link search)
 # ---------------------------------------------------------------------------
-def daily_activities_query(user: str | None = None) -> str:
-	return _scope_condition("Daily Activities", user) or ""
+def scoped_query(user: str | None = None, doctype: str | None = None) -> str:
+	"""Generic ``permission_query_conditions`` hook (Frappe passes ``doctype``)."""
+	if not doctype:
+		return ""
+	return _scope_condition(doctype, user)
 
 
-def intel_report_query(user: str | None = None) -> str:
-	return _scope_condition("Intel Report", user) or ""
+def evaluation_unit_query(user: str | None = None, doctype: str | None = None) -> str:
+	units = get_user_units(user)
+	if units is None:
+		return ""
+	if not units:
+		return _NO_ACCESS
+	values = ", ".join(frappe.db.escape(u) for u in units)
+	return f"`tabEvaluation Unit`.`name` in ({values})"
 
 
-def target_query(user: str | None = None) -> str:
-	return _scope_condition("Target", user) or ""
+# kept for backwards compatibility with older hooks / custom scripts
+def daily_activities_query(user: str | None = None, doctype: str | None = None) -> str:
+	return _scope_condition("Daily Activities", user)
+
+
+def intel_report_query(user: str | None = None, doctype: str | None = None) -> str:
+	return _scope_condition("Intel Report", user)
+
+
+def target_query(user: str | None = None, doctype: str | None = None) -> str:
+	return _scope_condition("Target", user)
 
 
 # ---------------------------------------------------------------------------
 # has_permission hooks (single document access)
 # ---------------------------------------------------------------------------
-def _has_unit_access(doctype: str, docname: str | None, user: str | None = None) -> bool | None:
-	"""``None`` means "no opinion, fall through to role permissions"."""
-	if not docname:
-		return None
+def has_unit_access(doc, ptype: str | None = None, user: str | None = None, debug: bool = False) -> bool:
+	"""Deny access to a record outside the user's units.  Never returns ``None``."""
 	units = get_user_units(user)
-	if not units:
-		return None
-	unit = frappe.db.get_value(doctype, docname, "evaluation_unit")
+	if units is None:
+		return True
+
+	unit = doc.get("evaluation_unit") if hasattr(doc, "get") else None
 	if not unit:
-		return None
+		# a document being created may not have its unit yet; validation of the
+		# mandatory field happens on save.  Existing records without a unit are
+		# hidden from scoped users, exactly like the list view condition.
+		return bool(ptype == "create" or (hasattr(doc, "is_new") and doc.is_new()))
 	return unit in units
 
 
-def has_activity_permission(doc, ptype=None, user=None, debug=False):
-	return _has_unit_access("Daily Activities", getattr(doc, "name", None), user)
+def has_evaluation_unit_access(doc, ptype=None, user=None, debug=False) -> bool:
+	units = get_user_units(user)
+	return units is None or doc.name in units
 
 
-def has_intel_permission(doc, ptype=None, user=None, debug=False):
-	return _has_unit_access("Intel Report", getattr(doc, "name", None), user)
+# backwards compatible aliases
+def has_activity_permission(doc, ptype=None, user=None, debug=False) -> bool:
+	return has_unit_access(doc, ptype, user)
 
 
-def has_target_permission(doc, ptype=None, user=None, debug=False):
-	return _has_unit_access("Target", getattr(doc, "name", None), user)
+def has_intel_permission(doc, ptype=None, user=None, debug=False) -> bool:
+	return has_unit_access(doc, ptype, user)
+
+
+def has_target_permission(doc, ptype=None, user=None, debug=False) -> bool:
+	return has_unit_access(doc, ptype, user)
+
+
+def validate_unit_scope(doc, method=None):
+	"""Block saving a record into a unit the user may not access."""
+	if doc.doctype not in SCOPED_DOCTYPES or frappe.flags.in_install or frappe.flags.in_migrate:
+		return
+	units = get_user_units()
+	unit = doc.get("evaluation_unit")
+	if units is not None and unit and unit not in units:
+		frappe.throw(
+			_("You are not allowed to save records for Evaluation Unit {0}").format(frappe.bold(unit)),
+			frappe.PermissionError,
+		)
 
 
 # ---------------------------------------------------------------------------
 # Classification helpers used by controllers
 # ---------------------------------------------------------------------------
+CLEARANCE_LEVELS = ("Unclassified", "Restricted", "Confidential", "Secret")
+
+
+def get_user_clearance(user: str | None = None) -> str:
+	user = user or frappe.session.user
+	if is_scope_exempt(user):
+		return CLEARANCE_LEVELS[-1]
+	if not frappe.db.has_column("User", "evaluation_clearance"):
+		return CLEARANCE_LEVELS[0]
+	return frappe.db.get_value("User", user, "evaluation_clearance") or CLEARANCE_LEVELS[0]
+
+
+def has_clearance(level: str | None, user: str | None = None) -> bool:
+	if not level or level not in CLEARANCE_LEVELS:
+		return True
+	return CLEARANCE_LEVELS.index(get_user_clearance(user)) >= CLEARANCE_LEVELS.index(level)
+
+
 def can_view_precise_coordinates(user: str | None = None) -> bool:
 	return bool(set(frappe.get_roles(user or frappe.session.user)) & INTEL_ROLES)
 
@@ -169,12 +249,9 @@ def scrub_doc_for_user(doc, user: str | None = None):
 	if can_view_precise_coordinates(user):
 		return doc
 
-	if doc.meta.has_field("latitude"):
-		doc.latitude = None
-	if doc.meta.has_field("longitude"):
-		doc.longitude = None
-	if doc.meta.has_field("mgrs"):
-		doc.mgrs = None
+	for fieldname in ("latitude", "longitude", "mgrs", "location"):
+		if doc.meta.has_field(fieldname):
+			doc.set(fieldname, None)
 	return doc
 
 
@@ -198,15 +275,16 @@ def require_role(*roles: str):
 
 
 __all__ = [
-	"get_user_units",
-	"clear_scope_cache",
-	"daily_activities_query",
-	"intel_report_query",
-	"target_query",
-	"has_activity_permission",
-	"has_intel_permission",
-	"has_target_permission",
+	"SCOPED_DOCTYPES",
 	"can_view_precise_coordinates",
-	"scrub_doc_for_user",
+	"clear_scope_cache",
+	"get_user_clearance",
+	"get_user_units",
+	"has_clearance",
+	"has_unit_access",
+	"is_scope_exempt",
 	"require_role",
+	"scoped_query",
+	"scrub_doc_for_user",
+	"validate_unit_scope",
 ]

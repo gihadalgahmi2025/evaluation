@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import frappe
-from frappe import _
 
 
 def log_change(
@@ -20,7 +19,13 @@ def log_change(
     decision: str = None,
     notes: str = None,
 ):
-    """تسجيل حدث تغيير في سجل التدقيق."""
+    """تسجيل حدث تغيير في سجل التدقيق.
+
+    Never commits and never rolls back the caller's transaction: the log row is
+    written inside a savepoint so a logging failure cannot undo the business
+    change it describes (or vice versa).
+    """
+    frappe.db.savepoint("evaluation_audit_log")
     try:
         doc = frappe.get_doc({
             "doctype": "Data Change Log",
@@ -38,9 +43,9 @@ def log_change(
             "timestamp": frappe.utils.now(),
         })
         doc.insert(ignore_permissions=True)
-        frappe.db.commit()
         return doc.name
     except Exception:
-        # إذا لم يتم إنشاء DocType Data Change Log بعد، نتجاهل 침묵ياً أثناء التbootstrap
-        frappe.db.rollback()
+        # لا نوقف العملية الأصلية إذا فشل التسجيل - نتراجع عن سطر السجل فقط
+        frappe.db.rollback(save_point="evaluation_audit_log")
+        frappe.log_error(title=f"Audit log failed: {entity_type} {entity_name}")
         return None
