@@ -20,6 +20,7 @@ from evaluation.setup_data import BOOTSTRAP_DOCS, DEFAULT_ROLES, WORKFLOWS
 # ---------------------------------------------------------------------------
 def after_install():
 	frappe.flags.in_install_app = "evaluation"
+	clear_invalid_doctype_links()
 	create_roles()
 	create_custom_fields()
 	create_workflows()
@@ -36,6 +37,7 @@ def after_install():
 
 
 def after_migrate():
+	clear_invalid_doctype_links()
 	create_roles()
 	create_custom_fields()
 	create_workflow_states()
@@ -170,6 +172,47 @@ def create_custom_fields():
 			continue
 		doc = frappe.get_doc({"doctype": "Custom Field", **spec})
 		doc.insert(ignore_permissions=True)
+
+
+# ---------------------------------------------------------------------------
+# DocType Link cleanup
+# ---------------------------------------------------------------------------
+#: Modules owned by the evaluation app - used to scope the cleanup query.
+EVALUATION_MODULES = (
+	"Data Review Center",
+	"Evaluation",
+	"Operations",
+	"Order Of Battle",
+	"Personnel",
+	"Reconnaissance",
+	"Targeting",
+)
+
+
+def clear_invalid_doctype_links():
+	"""Drop stale ``DocType Link`` rows for this app's doctypes.
+
+	Frappe v16 validates every stored ``DocType Link`` row against its target
+	doctype when a Custom Field is created or the DocType is saved, which
+	fails install/migrate for links that point at doctypes or columns that
+	no longer exist.  The app ships without ``links`` metadata (Frappe
+	regenerates it on demand in the UI), so removing the stale rows from
+	previously installed sites keeps them consistent with the shipped
+	doctypes.
+	"""
+	app_doctypes = frappe.db.sql(
+		"SELECT name FROM `tabDocType` WHERE module IN %s",
+		(EVALUATION_MODULES,),
+		as_dict=True,
+	)
+	if not app_doctypes:
+		return
+	names = [d.name for d in app_doctypes]
+	frappe.db.sql(
+		"DELETE FROM `tabDocType Link` WHERE parent IN %s",
+		(names,),
+	)
+	frappe.db.commit()
 
 
 # ---------------------------------------------------------------------------
