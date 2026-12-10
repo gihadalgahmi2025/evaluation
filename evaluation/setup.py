@@ -20,6 +20,7 @@ from frappe import _
 # ---------------------------------------------------------------------------
 def after_install():
 	frappe.flags.in_install_app = "evaluation"
+	clear_invalid_doctype_links()
 	create_roles()
 	create_custom_fields()
 	create_workflows()
@@ -36,6 +37,7 @@ def after_install():
 
 
 def after_migrate():
+	clear_invalid_doctype_links()
 	create_roles()
 	create_custom_fields()
 	create_workflow_states()
@@ -170,6 +172,74 @@ def create_custom_fields():
 			continue
 		doc = frappe.get_doc({"doctype": "Custom Field", **spec})
 		doc.insert(ignore_permissions=True)
+
+
+# ---------------------------------------------------------------------------
+# DocType Link cleanup
+# ---------------------------------------------------------------------------
+#: Modules owned by the evaluation app - used to scope the cleanup query.
+EVALUATION_MODULES = (
+	"Activity Processing Engine",
+	"Data Review Center",
+	"Evaluation",
+	"Operations",
+	"Order Of Battle",
+	"Personnel",
+	"Reconnaissance",
+	"Targeting",
+)
+
+
+def clear_invalid_doctype_links():
+	"""Drop *invalid* ``DocType Link`` rows of this app's doctypes.
+
+	Frappe v16 re-validates every stored ``DocType Link`` row (see
+	``frappe.core.doctype.doctype.doctype.validate_links_table_fieldnames``)
+	whenever a Custom Field is created or a DocType is saved.  Rows left behind
+	by older versions of the app point at doctypes / columns that no longer
+	exist and block ``install-app`` / ``migrate``.  Valid rows - the form's
+	"Connections" panel - are kept.
+	"""
+	if not frappe.db.table_exists("DocType Link"):
+		return
+	rows = frappe.db.sql(
+		"""
+		SELECT dl.name, dl.link_doctype, dl.link_fieldname, dl.is_child_table,
+			dl.parent_doctype, dl.table_fieldname
+		FROM `tabDocType Link` dl
+		INNER JOIN `tabDocType` dt ON dt.name = dl.parent
+		WHERE dl.parenttype = 'DocType' AND dt.module IN %s
+		""",
+		(EVALUATION_MODULES,),
+		as_dict=True,
+	)
+	invalid = [row.name for row in rows if not _is_valid_doctype_link(row)]
+	if invalid:
+		frappe.db.delete("DocType Link", {"name": ("in", invalid)})
+		print(f"Removed {len(invalid)} invalid DocType Link row(s)")
+
+
+def _is_valid_doctype_link(row) -> bool:
+	def has_column(doctype, fieldname):
+		return bool(
+			doctype
+			and fieldname
+			and frappe.db.exists("DocType", doctype)
+			and frappe.db.table_exists(doctype)
+			and frappe.db.has_column(doctype, fieldname)
+		)
+
+	if not has_column(row.link_doctype, row.link_fieldname):
+		return False
+	if row.is_child_table:
+		return bool(
+			row.parent_doctype
+			and row.table_fieldname
+			and frappe.db.exists(
+				"DocField", {"parent": row.parent_doctype, "fieldname": row.table_fieldname}
+			)
+		)
+	return True
 
 
 # ---------------------------------------------------------------------------
