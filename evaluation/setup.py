@@ -10,6 +10,9 @@ also be re-run from ``bench execute`` after a failed install.
 
 from __future__ import annotations
 
+from contextlib import contextmanager
+from functools import wraps
+
 import frappe
 from evaluation.setup_data import BOOTSTRAP_DOCS, DEFAULT_ROLES, WORKFLOWS
 from frappe import _
@@ -18,6 +21,39 @@ from frappe import _
 # ---------------------------------------------------------------------------
 # Lifecycle hooks
 # ---------------------------------------------------------------------------
+@contextmanager
+def without_file_export():
+	"""Treat the site as non-developer while the app builds its desk records.
+
+	In developer mode Frappe writes every standard Report / Dashboard Chart /
+	Number Card / Dashboard / Workspace it saves back into the app folder
+	(``Wrote document file ...``), leaving ``apps/evaluation`` dirty after each
+	install or migrate and generating stray report ``.js`` files.  The shipped
+	JSON files are the source of truth, so the builders must never export.
+	"""
+	conf = frappe.local.conf
+	missing = object()
+	previous = conf.get("developer_mode", missing)
+	conf["developer_mode"] = 0
+	try:
+		yield
+	finally:
+		if previous is missing:
+			conf.pop("developer_mode", None)
+		else:
+			conf["developer_mode"] = previous
+
+
+def _no_file_export(fn):
+	@wraps(fn)
+	def wrapper(*args, **kwargs):
+		with without_file_export():
+			return fn(*args, **kwargs)
+
+	return wrapper
+
+
+@_no_file_export
 def after_install():
 	frappe.flags.in_install_app = "evaluation"
 	clear_invalid_doctype_links()
@@ -36,6 +72,7 @@ def after_install():
 	print(_("Evaluation app initialised successfully."))
 
 
+@_no_file_export
 def after_migrate():
 	clear_invalid_doctype_links()
 	create_roles()
