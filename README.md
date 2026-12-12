@@ -438,14 +438,14 @@ CPI = (الجاهزية × 0.35) + (الإمداد × 0.25) + (الذخيرة ×
 
 | DocType | النمط | مثال |
 | --- | --- | --- |
-| Target | Naming Series | `TGT-00001` |
+| Target | Naming Series | `TGT-202600001` |
 | Intel Report | Naming Series | `INT-202600001` |
 | Daily Activities | Naming Series | `DA-ACTIV-00001` |
 | Situation Report | Naming Series | `SITREP-202600001` |
 | Operation Order | Naming Series | `OPORD-202600001` |
 | Casualty Report | Naming Series | `CAS-202600001` |
 | Threat Assessment | Naming Series | `THR-202600001` |
-| Personality | Naming Series | `HR-EMP-00001` |
+| Personality | Naming Series | `PRS-00001` |
 | Force Arrangement | حسب الحقل | `3rd Armoured Brigade` |
 | Enemy Order of Battle | حسب الحقل | `Northern Corps` |
 | Evaluation Score Card | تعبير | `ESC-00001` |
