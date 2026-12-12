@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import frappe
+from evaluation.report_builder import apply_scope
 
 
 def execute(filters=None):
@@ -17,8 +18,8 @@ def execute(filters=None):
         {"label": "الحالة", "fieldname": "status", "fieldtype": "Data", "width": 100},
     ]
 
-    conditions = "1=1"
     values = {}
+    conditions = apply_scope("{scope:da}", values)
     if filters:
         if filters.get("from_date"):
             conditions += " AND da.start_of_event >= %(from_date)s"

@@ -13,6 +13,8 @@ The builder is idempotent - re-running it updates the existing report records.
 
 from __future__ import annotations
 
+import re
+
 import frappe
 from frappe import _
 
@@ -36,6 +38,7 @@ REPORT_SPECS = [
 				MAX(esc.modified)              AS `Last Evaluated`
 			FROM `tabEvaluation Score Card` esc
 			WHERE esc.docstatus < 2
+			  AND {scope:esc}
 			  AND (%(evaluation_unit)s IS NULL OR esc.evaluation_unit = %(evaluation_unit)s)
 			  AND (%(from_date)s IS NULL OR esc.period_to >= %(from_date)s)
 			  AND (%(to_date)s IS NULL OR esc.period_from <= %(to_date)s)
@@ -72,6 +75,7 @@ REPORT_SPECS = [
 			LEFT JOIN `tabLogistics Line` ll        ON ll.parent = fa.name
 			LEFT JOIN `tabAmmunition Line` al       ON al.parent = fa.name
 			WHERE fa.is_group = 0
+			  AND {scope:fa}
 			  AND (%(evaluation_unit)s IS NULL OR fa.evaluation_unit = %(evaluation_unit)s)
 			GROUP BY fa.name
 			ORDER BY `Strength Pct` DESC
@@ -122,6 +126,7 @@ REPORT_SPECS = [
 				SUM(CASE WHEN da.generates_intel = 1 THEN 1 ELSE 0 END)  AS `Intel Produced`
 			FROM `tabDaily Activities` da
 			WHERE da.docstatus = 1
+			  AND {scope:da}
 			  AND (%(from_date)s IS NULL OR da.start_of_event >= %(from_date)s)
 			  AND (%(to_date)s IS NULL OR da.start_of_event <= %(to_date)s)
 			  AND (%(evaluation_unit)s IS NULL OR da.evaluation_unit = %(evaluation_unit)s)
@@ -152,6 +157,7 @@ REPORT_SPECS = [
 				MAX(da.start_of_event)         AS `Last Observation`
 			FROM `tabDaily Activities` da
 			WHERE IFNULL(da.activity_worker, '') != ''
+			  AND {scope:da}
 			GROUP BY da.activity_worker
 			ORDER BY `Total Observations` DESC
 		""",
@@ -179,7 +185,8 @@ REPORT_SPECS = [
 				  WHERE f.parent = fa.name)      AS `Fire Support`,
 				fa.last_daily_activity         AS `Last Activity`
 			FROM `tabForce Arrangement` fa
-			WHERE (%(evaluation_unit)s IS NULL OR fa.evaluation_unit = %(evaluation_unit)s)
+			WHERE {scope:fa}
+			  AND (%(evaluation_unit)s IS NULL OR fa.evaluation_unit = %(evaluation_unit)s)
 			  AND (%(is_group)s = 1 OR fa.is_group = 0)
 			ORDER BY fa.lft
 		""",
@@ -211,6 +218,7 @@ REPORT_SPECS = [
 			LEFT JOIN `tabFire Support Unit` fu          ON fu.parent = fa.name
 			LEFT JOIN `tabAmmunition Line` al            ON al.parent = fa.name
 			WHERE fa.is_group = 0
+			  AND {scope:fa}
 			GROUP BY fa.name
 			ORDER BY `Strength Pct` DESC
 		""",
@@ -220,7 +228,7 @@ REPORT_SPECS = [
 	{
 		"report_name": "Logistics Readiness",
 		"module": "Order Of Battle",
-		"ref_doctype": "Logistics Line",
+		"ref_doctype": "Force Arrangement",
 		"report_type": "Query Report",
 		"query": """
 			SELECT
@@ -239,7 +247,8 @@ REPORT_SPECS = [
 				END                            AS `Assessment`
 			FROM `tabLogistics Line` ll
 			LEFT JOIN `tabSupply Class` sc ON sc.name = ll.supply_class
-			WHERE (%(evaluation_unit)s IS NULL OR ll.parent IN (
+			WHERE ll.parent IN (SELECT fa_s.name FROM `tabForce Arrangement` fa_s WHERE {scope:fa_s})
+			  AND (%(evaluation_unit)s IS NULL OR ll.parent IN (
 					SELECT name FROM `tabForce Arrangement`
 					 WHERE evaluation_unit = %(evaluation_unit)s))
 			ORDER BY ll.days_of_supply ASC
@@ -272,6 +281,7 @@ REPORT_SPECS = [
 			FROM `tabTarget` t
 			LEFT JOIN `tabTarget Carver Line` cl ON cl.parent = t.name
 			WHERE t.docstatus < 2
+			  AND {scope:t}
 			  AND (%(evaluation_unit)s IS NULL OR t.evaluation_unit = %(evaluation_unit)s)
 			  AND (%(priority_range)s IS NULL OR t.priority_range = %(priority_range)s)
 			GROUP BY t.name
@@ -288,7 +298,7 @@ REPORT_SPECS = [
 	{
 		"report_name": "BDA Register",
 		"module": "Targeting",
-		"ref_doctype": "Target Bda Line",
+		"ref_doctype": "Target",
 		"report_type": "Query Report",
 		"query": """
 			SELECT
@@ -302,7 +312,8 @@ REPORT_SPECS = [
 				bl.notes                       AS `Remarks`
 			FROM `tabTarget Bda Line` bl
 			LEFT JOIN `tabTarget` t ON t.name = bl.parent
-			WHERE (%(from_date)s IS NULL OR DATE(bl.assessment_datetime) >= %(from_date)s)
+			WHERE {scope:t}
+			  AND (%(from_date)s IS NULL OR DATE(bl.assessment_datetime) >= %(from_date)s)
 			  AND (%(to_date)s IS NULL OR DATE(bl.assessment_datetime) <= %(to_date)s)
 			ORDER BY bl.assessment_datetime DESC
 		""",
@@ -327,6 +338,7 @@ REPORT_SPECS = [
 				ROUND(AVG(t.priority_score), 1) AS `Avg Score`
 			FROM `tabTarget` t
 			WHERE t.docstatus < 2
+			  AND {scope:t}
 			GROUP BY t.priority_range, t.workflow_state
 			ORDER BY CASE t.priority_range WHEN 'Critical' THEN 1 WHEN 'High' THEN 2 WHEN 'Medium' THEN 3 ELSE 4 END, t.workflow_state
 		""",
@@ -350,6 +362,7 @@ REPORT_SPECS = [
 				MAX(ir.report_datetime)        AS `Last Report`
 			FROM `tabIntel Report` ir
 			WHERE ir.docstatus < 2
+			  AND {scope:ir}
 			GROUP BY ir.source_type, ir.reliability, ir.credibility
 			ORDER BY `Reports` DESC
 		""",
@@ -374,6 +387,7 @@ REPORT_SPECS = [
 			LEFT JOIN `tabSituation Snapshot Line` snl ON snl.parent = sr.name
 			LEFT JOIN `tabSituation Activity Link` sal ON sal.parent = sr.name
 			WHERE sr.docstatus = 1
+			  AND {scope:sr}
 			  AND (%(from_date)s IS NULL OR DATE(sr.report_datetime) >= %(from_date)s)
 			  AND (%(to_date)s IS NULL OR DATE(sr.report_datetime) <= %(to_date)s)
 			GROUP BY sr.name
@@ -403,6 +417,7 @@ REPORT_SPECS = [
 			FROM `tabThreat Assessment` ta
 			LEFT JOIN `tabThreat Assessment Line` tal ON tal.parent = ta.name
 			WHERE ta.docstatus < 2
+			  AND {scope:ta}
 			GROUP BY ta.name
 			ORDER BY ta.assessment_date DESC
 		""",
@@ -425,6 +440,7 @@ REPORT_SPECS = [
 				MAX(cr.report_datetime)        AS `Last Report`
 			FROM `tabCasualty Report` cr
 			WHERE cr.docstatus = 1
+			  AND {scope:cr}
 			  AND (%(from_date)s IS NULL OR DATE(cr.report_datetime) >= %(from_date)s)
 			  AND (%(to_date)s IS NULL OR DATE(cr.report_datetime) <= %(to_date)s)
 			GROUP BY cr.force_arrangement
@@ -456,7 +472,8 @@ REPORT_SPECS = [
 				(SELECT COUNT(*) FROM `tabPersonality Dependent` d
 				  WHERE d.parent = p.name)      AS `Dependents`
 			FROM `tabPersonality` p
-			WHERE (%(evaluation_unit)s IS NULL OR p.evaluation_unit = %(evaluation_unit)s)
+			WHERE {scope:p}
+			  AND (%(evaluation_unit)s IS NULL OR p.evaluation_unit = %(evaluation_unit)s)
 			  AND (%(status)s IS NULL OR p.status = %(status)s)
 			ORDER BY p.personality_name
 		""",
@@ -481,6 +498,7 @@ REPORT_SPECS = [
 				SUM(CASE WHEN p.status = 'Left' THEN 1 ELSE 0 END)   AS `Left`,
 				COUNT(DISTINCT p.evaluation_unit) AS `Units`
 			FROM `tabPersonality` p
+			WHERE {scope:p}
 			GROUP BY p.rank_name
 			ORDER BY `Personnel` DESC
 		""",
@@ -498,14 +516,40 @@ def get_report_spec(report_name: str):
 	return next((s for s in REPORT_SPECS if s["report_name"] == report_name), None)
 
 
+_SCOPE_TOKEN = re.compile(r"\{scope:(\w+)\}")
+
+
+def scope_condition(alias: str, values: dict, user: str | None = None) -> str:
+	"""SQL condition limiting ``alias.evaluation_unit`` to the user's units.
+
+	Mirrors :func:`evaluation.permissions.scoped_query` (deny by default) so a
+	report never shows rows the user could not open in the list view.  The
+	unit names are passed as a bound parameter, never interpolated.
+	"""
+	from evaluation.permissions import get_user_units
+
+	units = get_user_units(user)
+	if units is None:
+		return "1=1"
+	if not units:
+		return "1=0"
+	values["_scope_units"] = tuple(units)
+	return f"{alias}.evaluation_unit IN %(_scope_units)s"
+
+
+def apply_scope(query: str, values: dict, user: str | None = None) -> str:
+	"""Replace every ``{scope:<alias>}`` token in ``query``."""
+	return _SCOPE_TOKEN.sub(lambda m: scope_condition(m.group(1), values, user), query)
+
+
 def execute_report(report_name: str, filters=None):
 	"""Run a report spec the way a Script Report controller does.
 
-	The desk only sends filters the user actually set, so a raw Query Report
-	whose SQL references ``%(key)s`` placeholders would raise ``KeyError`` for
-	any optional filter left unset.  This helper fills every declared filter
-	with ``None`` first, which makes the ``(%(key)s IS NULL OR ...)`` clauses
-	in the queries behave as "no filter" and keeps the SQL valid.
+	* Every declared filter is pre-filled with ``None`` so the optional
+	  ``(%(key)s IS NULL OR ...)`` clauses mean "no filter" instead of raising
+	  ``KeyError`` when the desk omits an unset filter.
+	* ``{scope:<alias>}`` tokens are replaced with the user's Evaluation Unit
+	  scope, so reports respect the same row-level permissions as list views.
 
 	Returns ``[columns, rows]`` - the contract expected by
 	``Report.execute_module``.
@@ -515,7 +559,8 @@ def execute_report(report_name: str, filters=None):
 		frappe.throw(_("Unknown report: {0}").format(report_name))
 
 	values = {flt["fieldname"]: (filters or {}).get(flt["fieldname"]) or None for flt in spec["filters"]}
-	rows = frappe.db.sql(spec["query"], values)
+	query = apply_scope(spec["query"], values)
+	rows = frappe.db.sql(query, values) if values else frappe.db.sql(query)
 	columns = [col[0] for col in frappe.db.get_description()]
 	return [columns, rows]
 
@@ -527,9 +572,9 @@ def build_reports():
 	"""Create / refresh every Query Report shipped with the app."""
 	created, updated = 0, 0
 	for spec in REPORT_SPECS:
-		# Reports whose query uses %(placeholder)s need a Script Report
-		# controller (see execute_report); plain queries stay Query Reports.
-		report_type = "Script Report" if "%(" in spec["query"] else "Query Report"
+		# Reports with %(placeholder)s filters or {scope:...} tokens need the
+		# Script Report controller (see execute_report); the rest stay Query Reports.
+		report_type = "Script Report" if ("%(" in spec["query"] or "{scope:" in spec["query"]) else "Query Report"
 		values = {
 			"report_name": spec["report_name"],
 			"ref_doctype": spec["ref_doctype"],

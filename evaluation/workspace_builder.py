@@ -565,42 +565,71 @@ def build_workspaces(force: bool = False):
 	"""Create the app workspaces that do not exist yet.
 
 	Existing workspaces are left untouched so customisations made on the site
-	survive ``bench migrate``.  Pass ``force=True`` (``bench --site <site> execute
+	survive ``bench migrate`` - apart from :func:`_repair_shortcuts`, which only
+	adds shortcut rows the workspace content already refers to.  Pass
+	``force=True`` (``bench --site <site> execute
 	evaluation.workspace_builder.build_workspaces --kwargs "{'force': True}"``) to
 	rebuild them from the specs.
 	"""
 	for spec in WORKSPACE_SPECS:
+		if not force and _exists("Workspace", spec["label"]):
+			_repair_shortcuts(spec)
+			continue
 		_build_workspace(spec, force=force)
+
+
+def _shortcut_row(sc: dict) -> dict:
+	row = {
+		"type": sc["link_type"] if sc["link_type"] in ("DocType", "Report", "Page", "Dashboard", "URL") else "DocType",
+		"link_to": sc["link_to"],
+		"label": sc["label"],
+		"color": sc.get("color") or "Blue",
+		"stats_filter": sc.get("stats_filter") or "",
+	}
+	if row["type"] == "DocType":
+		row["doc_view"] = "List"
+	return row
+
+
+def _repair_shortcuts(spec: dict):
+	"""Older versions stored the shortcuts as orphan ``Link`` rows, so the
+	shortcut blocks of the workspace rendered empty.  Add the missing
+	``Workspace Shortcut`` rows (and drop the orphan links) without touching
+	the content, which Frappe allows for standard workspaces."""
+	try:
+		doc = frappe.get_doc("Workspace", spec["label"])
+		existing = {s.label for s in doc.shortcuts}
+		missing = [sc for sc in spec["shortcuts"] if sc["label"] not in existing]
+		if not missing:
+			return
+		labels = {sc["label"] for sc in missing}
+		keep, in_card = [], False
+		for link in doc.links:
+			in_card = in_card or link.type == "Card Break"
+			if not in_card and link.type == "Link" and link.label in labels:
+				continue
+			keep.append(link)
+		doc.links = keep
+		for sc in missing:
+			doc.append("shortcuts", _shortcut_row(sc))
+		doc.flags.ignore_permissions = True
+		doc.flags.ignore_links = True
+		doc.save(ignore_permissions=True)
+	except Exception as exc:  # noqa: BLE001 - keep migrating
+		frappe.log_error(title=f"Evaluation: could not repair workspace {spec['label']}", message=str(exc))
 
 
 def _build_workspace(spec: dict, force: bool = False):
 	name = spec["label"]
 	if _exists("Workspace", name):
-		if not force:
-			return
 		frappe.delete_doc("Workspace", name, force=1, ignore_permissions=True)
 
 	links = []
 	content_blocks = []
 
-	# shortcuts row
+	# shortcuts row (Workspace Shortcut rows - the content blocks reference them by label)
 	for sc in spec["shortcuts"]:
-		label = sc["label"]
-		links.append(
-			{
-				"type": "Link",
-				"label": label,
-				"link_type": sc["link_type"] if sc["link_type"] in ("DocType", "Page", "Report") else "DocType",
-				"link_to": sc["link_to"],
-				"doc_type": sc.get("doc_type") or "",
-				"hidden": 0,
-				"onboard": 0,
-				"is_query_report": 1 if sc["link_type"] == "Report" else 0,
-				"dependencies": "",
-				"link_count": 0,
-			}
-		)
-		content_blocks.append(("shortcut", label, 3))
+		content_blocks.append(("shortcut", sc["label"], 3))
 
 	content_blocks.append(("spacer", None, 12))
 
@@ -657,6 +686,7 @@ def _build_workspace(spec: dict, force: bool = False):
 			"is_hidden": 0,
 			"content": _content(content_blocks),
 			"links": links,
+			"shortcuts": [_shortcut_row(sc) for sc in spec["shortcuts"]],
 			"charts": [{"chart_name": c["chart_name"], "label": c["chart_name"]} for c in spec.get("charts", [])],
 			"number_cards": [
 				{"number_card_name": nc["label"], "label": nc["label"]}

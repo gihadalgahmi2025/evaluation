@@ -99,11 +99,13 @@ _SCOPED_DOCTYPES = (
 permission_query_conditions = {
 	**{dt: "evaluation.permissions.scoped_query" for dt in _SCOPED_DOCTYPES},
 	"Evaluation Unit": "evaluation.permissions.evaluation_unit_query",
+	"Data Review Queue": "evaluation.permissions.data_review_queue_query",
 }
 
 has_permission = {
 	**{dt: "evaluation.permissions.has_unit_access" for dt in _SCOPED_DOCTYPES},
 	"Evaluation Unit": "evaluation.permissions.has_evaluation_unit_access",
+	"Data Review Queue": "evaluation.permissions.has_data_review_queue_access",
 }
 
 # ---------------------------------------------------------------------------
@@ -127,20 +129,11 @@ global_search_doctypes = {
 # ---------------------------------------------------------------------------
 # Fixtures
 # ---------------------------------------------------------------------------
-fixtures = [
-	{"dt": "Role", "filters": [["name", "like", "Evaluation%"]]},
-	{"dt": "Workflow", "filters": [["document_type", "in", [
-		"Daily Activities", "Intel Report", "Target", "Operation Order",
-		"Situation Report", "Casualty Report", "Threat Assessment"]]]},
-	{"dt": "Workflow State"},
-	{"dt": "Workflow Action Master"},
-	{"dt": "Notification", "filters": [["module", "in", ["Evaluation", "Activity Processing Engine", "Data Review Center"]]]},
-	{"dt": "Dashboard", "filters": [["module", "in", ["Evaluation", "Activity Processing Engine", "Data Review Center"]]]},
-	{"dt": "Dashboard Chart", "filters": [["module", "in", ["Evaluation", "Activity Processing Engine", "Data Review Center"]]]},
-	{"dt": "Number Card", "filters": [["module", "in", ["Evaluation", "Activity Processing Engine", "Data Review Center"]]]},
-	{"dt": "Report", "filters": [["module", "in", ["Evaluation", "Activity Processing Engine", "Data Review Center"]], ["is_standard", "=", "Yes"]]},
-	{"dt": "Print Format", "filters": [["module", "in", ["Evaluation", "Activity Processing Engine", "Data Review Center"]]]},
-]
+# No ``fixtures``: roles, workflows, workspaces, reports, charts, cards,
+# dashboards, notifications and print formats are created by
+# ``evaluation.setup`` (idempotent) or shipped as standard module JSON.
+# A fixtures list here would make ``bench export-fixtures`` dump records that
+# belong to other apps (e.g. every Workflow State on the site).
 
 # ---------------------------------------------------------------------------
 # Boot, install, jinja

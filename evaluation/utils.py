@@ -239,35 +239,54 @@ def haversine_km(lat1, lon1, lat2, lon2) -> float:
 # ---------------------------------------------------------------------------
 # Tree / hierarchy helpers
 # ---------------------------------------------------------------------------
+def _parent_field(doctype: str) -> str:
+	return frappe.get_meta(doctype).nsm_parent_field or f"parent_{frappe.scrub(doctype)}"
+
+
 def get_descendants(doctype: str, name: str) -> list[str]:
-	"""All descendant names of a nested set record, excluding itself."""
+	"""All descendant names of a tree record, excluding itself.
+
+	Uses the nested set when it is maintained and falls back to walking the
+	parent field otherwise (sites created before the trees were rebuilt).
+	"""
 	row = frappe.db.get_value(doctype, name, ["lft", "rgt"], as_dict=True)
 	if not row:
 		return []
-	return [
-		d.name
-		for d in frappe.get_all(
+	if row.lft and row.rgt and row.rgt > row.lft:
+		return frappe.get_all(
 			doctype,
 			filters={"lft": (">", row.lft), "rgt": ("<", row.rgt)},
-			fields=["name"],
+			pluck="name",
 			order_by="lft asc",
 		)
-	]
+	parent_field, out, frontier = _parent_field(doctype), [], [name]
+	while frontier:
+		children = frappe.get_all(doctype, filters={parent_field: ("in", frontier)}, pluck="name")
+		children = [c for c in children if c not in out and c != name]
+		out.extend(children)
+		frontier = children
+	return out
 
 
 def get_ancestors(doctype: str, name: str) -> list[str]:
+	"""Ancestor names of a tree record, nearest first."""
 	row = frappe.db.get_value(doctype, name, ["lft", "rgt"], as_dict=True)
 	if not row:
 		return []
-	return [
-		d.name
-		for d in frappe.get_all(
+	if row.lft and row.rgt and row.rgt > row.lft:
+		return frappe.get_all(
 			doctype,
 			filters={"lft": ("<", row.lft), "rgt": (">", row.rgt)},
-			fields=["name"],
+			pluck="name",
 			order_by="lft desc",
 		)
-	]
+	parent_field, out, current = _parent_field(doctype), [], name
+	while True:
+		parent = frappe.db.get_value(doctype, current, parent_field)
+		if not parent or parent in out or parent == name:
+			return out
+		out.append(parent)
+		current = parent
 
 
 # ---------------------------------------------------------------------------

@@ -11,27 +11,27 @@
 	"filters": [
 		{
 			"fieldname": "evaluation_unit",
-			"label": "Evaluation Unit",
 			"fieldtype": "Link",
+			"label": "Evaluation Unit",
 			"options": "Evaluation Unit"
 		},
 		{
 			"fieldname": "priority_range",
-			"label": "Priority",
 			"fieldtype": "Select",
+			"label": "Priority",
 			"options": "\nCritical\nHigh\nMedium\nLow"
 		}
 	],
 	"idx": 0,
 	"is_standard": "Yes",
 	"letter_head": null,
-	"modified": "2026-11-04 18:14:10.085334",
+	"modified": "2026-12-12 09:00:00.000000",
 	"modified_by": "Administrator",
 	"module": "Targeting",
 	"name": "CARVER Matrix",
 	"owner": "Administrator",
 	"prepared_report": 0,
-	"query": "SELECT\n\t\t\t\tt.name                         AS `Target`,\n\t\t\t\tt.target_name                  AS `Target Name`,\n\t\t\t\tt.target_type                  AS `Type`,\n\t\t\t\tt.priority_range               AS `Priority`,\n\t\t\t\tMAX(CASE WHEN cl.criterion = 'Criticality'     THEN cl.score END) AS `Criticality`,\n\t\t\t\tMAX(CASE WHEN cl.criterion = 'Accessibility'   THEN cl.score END) AS `Accessibility`,\n\t\t\t\tMAX(CASE WHEN cl.criterion = 'Recuperability'  THEN cl.score END) AS `Recuperability`,\n\t\t\t\tMAX(CASE WHEN cl.criterion = 'Vulnerability'   THEN cl.score END) AS `Vulnerability`,\n\t\t\t\tMAX(CASE WHEN cl.criterion = 'Effect'          THEN cl.score END) AS `Effect`,\n\t\t\t\tMAX(CASE WHEN cl.criterion = 'Recognizability' THEN cl.score END) AS `Recognizability`,\n\t\t\t\tROUND(SUM(cl.score), 1)        AS `CARVER Total`\n\t\t\tFROM `tabTarget` t\n\t\t\tLEFT JOIN `tabTarget Carver Line` cl ON cl.parent = t.name\n\t\t\tWHERE t.docstatus < 2\n\t\t\t  AND (%(evaluation_unit)s IS NULL OR t.evaluation_unit = %(evaluation_unit)s)\n\t\t\t  AND (%(priority_range)s IS NULL OR t.priority_range = %(priority_range)s)\n\t\t\tGROUP BY t.name\n\t\t\tORDER BY `CARVER Total` DESC",
+	"query": "SELECT\n\t\t\t\tt.name                         AS `Target`,\n\t\t\t\tt.target_name                  AS `Target Name`,\n\t\t\t\tt.target_type                  AS `Type`,\n\t\t\t\tt.priority_range               AS `Priority`,\n\t\t\t\tMAX(CASE WHEN cl.criterion = 'Criticality'     THEN cl.score END) AS `Criticality`,\n\t\t\t\tMAX(CASE WHEN cl.criterion = 'Accessibility'   THEN cl.score END) AS `Accessibility`,\n\t\t\t\tMAX(CASE WHEN cl.criterion = 'Recuperability'  THEN cl.score END) AS `Recuperability`,\n\t\t\t\tMAX(CASE WHEN cl.criterion = 'Vulnerability'   THEN cl.score END) AS `Vulnerability`,\n\t\t\t\tMAX(CASE WHEN cl.criterion = 'Effect'          THEN cl.score END) AS `Effect`,\n\t\t\t\tMAX(CASE WHEN cl.criterion = 'Recognizability' THEN cl.score END) AS `Recognizability`,\n\t\t\t\tROUND(SUM(cl.score), 1)        AS `CARVER Total`\n\t\t\tFROM `tabTarget` t\n\t\t\tLEFT JOIN `tabTarget Carver Line` cl ON cl.parent = t.name\n\t\t\tWHERE t.docstatus < 2\n\t\t\t  AND {scope:t}\n\t\t\t  AND (%(evaluation_unit)s IS NULL OR t.evaluation_unit = %(evaluation_unit)s)\n\t\t\t  AND (%(priority_range)s IS NULL OR t.priority_range = %(priority_range)s)\n\t\t\tGROUP BY t.name\n\t\t\tORDER BY `CARVER Total` DESC",
 	"ref_doctype": "Target",
 	"report_name": "CARVER Matrix",
 	"report_type": "Script Report",

@@ -61,6 +61,7 @@ def after_install():
 	create_custom_fields()
 	create_workflows()
 	seed_reference_data()
+	rebuild_trees()
 	create_workspaces()
 	create_reports()
 	create_dashboards()
@@ -277,6 +278,27 @@ def _is_valid_doctype_link(row) -> bool:
 			)
 		)
 	return True
+
+
+TREE_DOCTYPES = (
+	"Evaluation Unit",
+	"Enemy Order of Battle",
+	"Force Arrangement",
+	"Military Divisions",
+	"Personality",
+	"Activity Side",
+	"Target Category",
+)
+
+
+def rebuild_trees():
+	"""(Re)build the nested set of every tree doctype of the app."""
+	from frappe.utils.nestedset import rebuild_tree
+
+	for doctype in TREE_DOCTYPES:
+		if frappe.db.table_exists(doctype) and frappe.get_meta(doctype).has_field("lft"):
+			rebuild_tree(doctype)
+	frappe.db.commit()
 
 
 # ---------------------------------------------------------------------------

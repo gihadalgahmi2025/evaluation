@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import frappe
+from evaluation.report_builder import apply_scope
 
 
 def execute(filters=None):
@@ -22,8 +23,8 @@ def execute(filters=None):
         {"label": "ملاحظات", "fieldname": "notes", "fieldtype": "Small Text", "width": 200},
     ]
 
-    conditions = "1=1"
     values = {}
+    conditions = apply_scope("{scope:da}", values)
     if filters:
         if filters.get("status"):
             conditions += " AND drq.status = %(status)s"
@@ -52,6 +53,7 @@ def execute(filters=None):
             drq.decided_on AS decided_on,
             drq.notes AS notes
         FROM `tabData Review Queue` drq
+        LEFT JOIN `tabDaily Activities` da ON da.name = drq.source_activity
         WHERE {conditions}
         ORDER BY drq.created_on DESC
         LIMIT 500

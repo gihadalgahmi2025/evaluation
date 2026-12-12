@@ -130,6 +130,8 @@ bench --site mysite.local execute evaluation.bootstrap.bootstrap
 
 ```bash
 bench --site mysite.local execute evaluation.bootstrap.install_demo_data
+# حذفها لاحقاً (تُحفظ قائمة السجلات في قاعدة البيانات فيعمل من أي جلسة)
+bench --site mysite.local execute evaluation.bootstrap.reset_demo_data
 ```
 
 ### 6. التشغيل
@@ -162,6 +164,17 @@ bench build --app evaluation && bench restart
 **تعارض DocType مع ERPNext/HRMS** — نسخ سابقة كانت تعرّف `Gender` و `Employee Education`
 و `Employee External Work History`؛ أصبحت الآن `Personality Education` و `Personality Work History`
 ويُستخدم `Gender` القياسي.
+
+**الوحدات الفرعية لا تظهر لمستخدم الوحدة الأم / شجرة فارغة** — الأشجار السبع (Evaluation Unit،
+Force Arrangement، Enemy Order of Battle، Personality، …) تعتمد على `lft/rgt`. يُعاد بناؤها تلقائياً
+عند `migrate` (patch `rebuild_nested_sets`)، ويدوياً:
+
+```bash
+bench --site <site> execute evaluation.setup.rebuild_trees
+```
+
+**اختصارات مساحة العمل فارغة** — `bench --site <site> execute evaluation.workspace_builder.build_workspaces`
+يضيف الاختصارات الناقصة دون المساس بتخصيصاتك (أو مرّر `--kwargs '{"force": 1}'` لإعادة البناء كاملة).
 
 ---
 
@@ -549,6 +562,7 @@ doc_events = {
 - **مستخدم بلا وحدة مُسندة لا يرى أي سجل** (الرفض هو الافتراضي) — أسند الوحدات من نموذج
   المستخدم ← قسم *Evaluation Access*
 - لا يمكن حفظ سجل في وحدة خارج نطاق المستخدم
+- النطاق نفسه مطبَّق داخل **كل التقارير** وفي *Data Review Queue* (وليس على القوائم فقط)
 
 **3. التصنيف الأمني**
 
@@ -607,7 +621,8 @@ scrub_doc_for_user(doc)  # يحجب الإحداثيات في مكانها
 | 16 | Personnel Roster — كشف الأفراد | Personnel |
 | 17 | Rank Distribution — توزيع الرتب | Personnel |
 
-جميعها **Query Reports** قابلة للتصفية والتصدير إلى Excel/CSV.
+جميعها **Script Reports** (SQL + نطاق الوحدة عبر `report_builder.execute_report`) قابلة للتصفية
+والتصدير إلى Excel/CSV. تُعرض لكل مستخدم بيانات وحداته فقط، و *Criteria Weights* بيانات مرجعية عامة.
 
 ### 6 مساحات عمل
 

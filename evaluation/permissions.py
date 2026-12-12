@@ -100,20 +100,14 @@ def get_user_units(user: str | None = None) -> list[str] | None:
 			if u
 		]
 
+	from evaluation.utils import get_descendants
+
 	expanded: set[str] = set()
 	for unit in units:
-		row = frappe.db.get_value("Evaluation Unit", unit, ["lft", "rgt"], as_dict=True)
-		if not row:
+		if not frappe.db.exists("Evaluation Unit", unit):
 			continue
 		expanded.add(unit)
-		expanded.update(
-			frappe.get_all(
-				"Evaluation Unit",
-				filters={"lft": (">", row.lft), "rgt": ("<", row.rgt)},
-				pluck="name",
-				ignore_permissions=True,
-			)
-		)
+		expanded.update(get_descendants("Evaluation Unit", unit))
 
 	result = sorted(expanded)
 	frappe.cache.set_value(cache_key, result, expires_in_sec=3600)
@@ -191,6 +185,31 @@ def has_unit_access(doc, ptype: str | None = None, user: str | None = None, debu
 def has_evaluation_unit_access(doc, ptype=None, user=None, debug=False) -> bool:
 	units = get_user_units(user)
 	return units is None or doc.name in units
+
+
+def data_review_queue_query(user: str | None = None, doctype: str | None = None) -> str:
+	"""Review items inherit the scope of their source Daily Activity."""
+	units = get_user_units(user)
+	if units is None:
+		return ""
+	if not units:
+		return _NO_ACCESS
+	values = ", ".join(frappe.db.escape(u) for u in units)
+	return (
+		"`tabData Review Queue`.`source_activity` in "
+		f"(select `name` from `tabDaily Activities` where `evaluation_unit` in ({values}))"
+	)
+
+
+def has_data_review_queue_access(doc, ptype=None, user=None, debug=False) -> bool:
+	units = get_user_units(user)
+	if units is None:
+		return True
+	source = doc.get("source_activity") if hasattr(doc, "get") else None
+	if not source:
+		return bool(ptype == "create" or (hasattr(doc, "is_new") and doc.is_new()))
+	unit = frappe.db.get_value("Daily Activities", source, "evaluation_unit")
+	return bool(unit and unit in units)
 
 
 # backwards compatible aliases

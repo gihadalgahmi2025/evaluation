@@ -8,5 +8,6 @@ evaluation.patches.v0_1.remove_legacy_fields
 # Patches added in this folder will be executed after doctypes are migrated
 evaluation.patches.v0_1.move_personality_child_tables
 evaluation.patches.v0_1.rename_personality_naming_series
+evaluation.patches.v0_1.rebuild_nested_sets
 evaluation.patches.v0_1.set_evaluation_unit_scope
 evaluation.patches.v0_1.update_report_definitions

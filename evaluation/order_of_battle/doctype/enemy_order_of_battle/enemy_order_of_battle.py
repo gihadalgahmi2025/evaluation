@@ -10,19 +10,19 @@ it through ``linked_force_arrangement``.
 from __future__ import annotations
 
 import frappe
-from evaluation.evaluation.mixins import CodeMixin
+from evaluation.evaluation.mixins import CodeMixin, TreeMixin
 from frappe import _
-from frappe.model.document import Document
 from frappe.utils import cint, flt
 
 VALID_CONFIDENCE = ("Confirmed", "Probable", "Doubtful")
 
 
-class EnemyOrderofBattle(CodeMixin, Document):
+class EnemyOrderofBattle(CodeMixin, TreeMixin):
 	def validate(self):
 		validate_ob(self, None)
 
 	def on_update(self):
+		super().on_update()  # nested set
 		roll_up_strength(self)
 
 	@frappe.whitelist()

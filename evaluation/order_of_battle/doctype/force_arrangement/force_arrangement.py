@@ -15,21 +15,22 @@ document points at one unit.  The controller keeps that spine consistent:
 from __future__ import annotations
 
 import frappe
+from evaluation.evaluation.mixins import TreeMixin
 from evaluation.utils import clamp, weighted_average
 from frappe import _
-from frappe.model.document import Document
 from frappe.utils import cint, flt, getdate, nowdate
 
 #: fallback weights used when the Combat Power Weight table is empty
 DEFAULT_WEIGHTS = {"readiness": 0.35, "logistics": 0.25, "ammunition": 0.20, "strength": 0.20}
 
 
-class ForceArrangement(Document):
+class ForceArrangement(TreeMixin):
 	def validate(self):
 		validate_force(self, None)
 		self.combat_power_index = compute_combat_power(self)
 
 	def on_update(self):
+		super().on_update()  # nested set
 		propagate_evaluation_unit(self)
 
 	# ------------------------------------------------------------------ api

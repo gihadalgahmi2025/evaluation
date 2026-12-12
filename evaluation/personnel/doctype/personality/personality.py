@@ -14,15 +14,14 @@ personnel).  The controller:
 from __future__ import annotations
 
 import frappe
-from evaluation.evaluation.mixins import CodeMixin
+from evaluation.evaluation.mixins import CodeMixin, TreeMixin
 from frappe import _
-from frappe.model.document import Document
 from frappe.utils import cint, cstr, getdate, nowdate
 
 VALID_STATUS = ("Active", "Inactive", "Suspended", "Left")
 
 
-class Personality(CodeMixin, Document):
+class Personality(CodeMixin, TreeMixin):
 	def validate(self):
 		set_full_name(self, None)
 		if not self.personality_name:

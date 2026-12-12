@@ -11,25 +11,25 @@
 	"filters": [
 		{
 			"fieldname": "from_date",
-			"label": "From Date",
-			"fieldtype": "Date"
+			"fieldtype": "Date",
+			"label": "From Date"
 		},
 		{
 			"fieldname": "to_date",
-			"label": "To Date",
-			"fieldtype": "Date"
+			"fieldtype": "Date",
+			"label": "To Date"
 		}
 	],
 	"idx": 0,
 	"is_standard": "Yes",
 	"letter_head": null,
-	"modified": "2026-11-04 18:14:10.166889",
+	"modified": "2026-12-12 09:00:00.000000",
 	"modified_by": "Administrator",
 	"module": "Operations",
 	"name": "Situation Overview",
 	"owner": "Administrator",
 	"prepared_report": 0,
-	"query": "SELECT\n\t\t\t\tsr.report_datetime             AS `Reported`,\n\t\t\t\tsr.sector                      AS `Sector`,\n\t\t\t\tsr.overall_status              AS `Status`,\n\t\t\t\tsr.evaluation_unit             AS `Unit`,\n\t\t\t\tCOUNT(DISTINCT snl.force_arrangement) AS `Units Reported`,\n\t\t\t\tROUND(AVG(snl.strength_pct), 1) AS `Avg Strength Pct`,\n\t\t\t\tCOUNT(DISTINCT sal.linked_activity)   AS `Linked Activities`\n\t\t\tFROM `tabSituation Report` sr\n\t\t\tLEFT JOIN `tabSituation Snapshot Line` snl ON snl.parent = sr.name\n\t\t\tLEFT JOIN `tabSituation Activity Link` sal ON sal.parent = sr.name\n\t\t\tWHERE sr.docstatus = 1\n\t\t\t  AND (%(from_date)s IS NULL OR DATE(sr.report_datetime) >= %(from_date)s)\n\t\t\t  AND (%(to_date)s IS NULL OR DATE(sr.report_datetime) <= %(to_date)s)\n\t\t\tGROUP BY sr.name\n\t\t\tORDER BY sr.report_datetime DESC",
+	"query": "SELECT\n\t\t\t\tsr.report_datetime             AS `Reported`,\n\t\t\t\tsr.sector                      AS `Sector`,\n\t\t\t\tsr.overall_status              AS `Status`,\n\t\t\t\tsr.evaluation_unit             AS `Unit`,\n\t\t\t\tCOUNT(DISTINCT snl.force_arrangement) AS `Units Reported`,\n\t\t\t\tROUND(AVG(snl.strength_pct), 1) AS `Avg Strength Pct`,\n\t\t\t\tCOUNT(DISTINCT sal.linked_activity)   AS `Linked Activities`\n\t\t\tFROM `tabSituation Report` sr\n\t\t\tLEFT JOIN `tabSituation Snapshot Line` snl ON snl.parent = sr.name\n\t\t\tLEFT JOIN `tabSituation Activity Link` sal ON sal.parent = sr.name\n\t\t\tWHERE sr.docstatus = 1\n\t\t\t  AND {scope:sr}\n\t\t\t  AND (%(from_date)s IS NULL OR DATE(sr.report_datetime) >= %(from_date)s)\n\t\t\t  AND (%(to_date)s IS NULL OR DATE(sr.report_datetime) <= %(to_date)s)\n\t\t\tGROUP BY sr.name\n\t\t\tORDER BY sr.report_datetime DESC",
 	"ref_doctype": "Situation Report",
 	"report_name": "Situation Overview",
 	"report_type": "Script Report",

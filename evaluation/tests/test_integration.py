@@ -228,6 +228,92 @@ class TestUnitScoping(FrappeTestCase):
 		self.assertLess(scoped_total, get_dashboard_stats()["targets"])
 
 
+class TestUnitTree(FrappeTestCase):
+	"""Nested-set maintenance and parent-unit scope inheritance."""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		frappe.set_user("Administrator")
+		cls.parent = _unit("Test Parent Unit")
+		for child in ("Test Child Unit 1", "Test Child Unit 2"):
+			if not frappe.db.exists("Evaluation Unit", child):
+				frappe.get_doc(
+					{"doctype": "Evaluation Unit", "unit_name": child, "parent_evaluation_unit": cls.parent}
+				).insert(ignore_permissions=True)
+		cls.child_target = _target(evaluation_unit="Test Child Unit 1").name
+		cls.outside_target = _target(evaluation_unit=_unit("Test Unit B")).name
+		cls.parent_user = _user("parent-scope@example.com", cls.parent)
+
+	def tearDown(self):
+		frappe.set_user("Administrator")
+
+	def test_nested_set_is_maintained(self):
+		lft, rgt = frappe.db.get_value("Evaluation Unit", self.parent, ["lft", "rgt"])
+		self.assertGreater(lft, 0)
+		self.assertGreater(rgt, lft)
+		child_lft = frappe.db.get_value("Evaluation Unit", "Test Child Unit 1", "lft")
+		self.assertTrue(lft < child_lft < rgt)
+
+	def test_parent_is_flagged_as_group(self):
+		self.assertEqual(frappe.db.get_value("Evaluation Unit", self.parent, "is_group"), 1)
+
+	def test_descendants_and_ancestors(self):
+		from evaluation.utils import get_ancestors, get_descendants
+
+		self.assertEqual(
+			sorted(get_descendants("Evaluation Unit", self.parent)), ["Test Child Unit 1", "Test Child Unit 2"]
+		)
+		self.assertIn(self.parent, get_ancestors("Evaluation Unit", "Test Child Unit 2"))
+
+	def test_parent_unit_user_sees_child_unit_records(self):
+		from evaluation.permissions import get_user_units
+
+		self.assertIn("Test Child Unit 1", get_user_units(self.parent_user))
+		frappe.set_user(self.parent_user)
+		names = frappe.get_list("Target", pluck="name", limit_page_length=0)
+		self.assertIn(self.child_target, names)
+		self.assertNotIn(self.outside_target, names)
+
+	def test_scoped_report_rows(self):
+		from frappe.desk.query_report import run
+
+		def total_targets():
+			res = run("Target Priority Board", filters={}, ignore_prepared_report=True)
+			return sum(int(row.get("targets") or 0) for row in res["result"])
+
+		frappe.set_user(self.parent_user)
+		visible = frappe.db.count("Target", {"evaluation_unit": ("in", ["Test Child Unit 1", "Test Child Unit 2", self.parent])})
+		scoped_total = total_targets()
+		frappe.set_user("Administrator")
+		self.assertEqual(scoped_total, visible)
+		self.assertLess(scoped_total, total_targets())
+
+	def test_unit_with_children_cannot_be_deleted(self):
+		self.assertRaises(frappe.ValidationError, frappe.delete_doc, "Evaluation Unit", self.parent)
+
+
+class TestDemoData(FrappeTestCase):
+	def test_registry_survives_process_and_delete_cleans_up(self):
+		from evaluation import demo_data
+
+		saved = frappe.db.get_default(demo_data.REGISTRY_KEY)  # demo data loaded on this site
+		self.addCleanup(lambda: (frappe.db.set_default(demo_data.REGISTRY_KEY, saved), frappe.db.commit()))
+		demo_data.CREATED.clear()
+		frappe.db.set_default(demo_data.REGISTRY_KEY, None)
+		side = frappe.get_doc(
+			{"doctype": "Activity Side", "side_name": f"Demo side {frappe.generate_hash(length=6)}"}
+		).insert(ignore_permissions=True)
+		demo_data._record("Activity Side", side.name)
+		demo_data._save_registry()
+		demo_data.CREATED.clear()  # simulate a new request / bench process
+		self.assertEqual(demo_data._load_registry(), [["Activity Side", side.name]])
+		result = demo_data.delete_demo_data()
+		self.assertEqual(result["failed"], [])
+		self.assertFalse(frappe.db.exists("Activity Side", side.name))
+		self.assertEqual(demo_data._load_registry(), [])
+
+
 class TestHooks(FrappeTestCase):
 	def test_every_hook_path_resolves(self):
 		import evaluation.hooks as hooks
