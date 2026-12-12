@@ -5,18 +5,16 @@
 from __future__ import annotations
 
 import frappe
-from frappe import _
-
-from evaluation.activity_processing_engine.entity_extractor import extract_entities
-from evaluation.activity_processing_engine.entity_matcher import match_person, match_unit, match_location
-from evaluation.activity_processing_engine.review_center import enqueue_for_review
-from evaluation.activity_processing_engine.coordinate_normalizer import normalize_and_store
-from evaluation.activity_processing_engine.personality_integrator import (
-    create_or_link_personality,
-    add_activity_link_on_personality,
-)
-from evaluation.activity_processing_engine.force_integrator import suggest_unit_links, link_activity_to_unit
 from evaluation.activity_processing_engine.audit_trail import log_change
+from evaluation.activity_processing_engine.coordinate_normalizer import normalize_and_store
+from evaluation.activity_processing_engine.entity_extractor import extract_entities
+from evaluation.activity_processing_engine.force_integrator import link_activity_to_unit, suggest_unit_links
+from evaluation.activity_processing_engine.personality_integrator import (
+    add_activity_link_on_personality,
+    create_or_link_personality,
+)
+from evaluation.activity_processing_engine.review_center import enqueue_for_review
+from frappe import _
 
 
 def process_activity(doc) -> dict:
@@ -87,8 +85,11 @@ def process_activity(doc) -> dict:
             )
             summary_parts.append(f"موقع غير محدد: {loc['raw_text']}")
 
-    # 4. اقتراح ربط بتشكيل عسكري
-    if doc.military_division:
+    # 4. ربط بالتشكيل العسكري: التشكيل المختار في النموذج سجل موجود، يُربط مباشرة
+    if doc.military_division and frappe.db.exists("Force Arrangement", doc.military_division):
+        link_activity_to_unit(activity_name, doc.military_division, relationship="observed")
+        summary_parts.append(f"ترابط تشكيل: {doc.military_division}")
+    elif doc.military_division:
         candidates = suggest_unit_links(
             activity_name, observed_force=doc.military_division,
             governorate=doc.governorate_name, context="observed_unit",
@@ -122,7 +123,6 @@ def process_activity(doc) -> dict:
         },
         update_modified=False,
     )
-    frappe.db.commit()
 
     log_change(
         entity_type="Daily Activities",
@@ -138,3 +138,18 @@ def process_activity(doc) -> dict:
         "extracted": extracted,
         "summary": "; ".join(summary_parts),
     }
+
+
+@frappe.whitelist(methods=["POST"])
+def reprocess_activity(activity: str) -> dict:
+    """Desk button on Daily Activities - re-run entity extraction for one record.
+
+    Runs inside the request transaction (no manual commits) and only for users
+    allowed to write the activity.  Review queue entries are de-duplicated by
+    :func:`enqueue_for_review`, so running it twice is safe.
+    """
+    doc = frappe.get_doc("Daily Activities", activity)
+    doc.check_permission("write" if doc.docstatus == 0 else "submit")
+    if doc.docstatus != 1:
+        frappe.throw(_("Only submitted observations can be processed."))
+    return process_activity(doc)

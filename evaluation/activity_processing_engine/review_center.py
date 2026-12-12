@@ -4,15 +4,32 @@
 from __future__ import annotations
 
 import frappe
-from frappe import _
-
 from evaluation.activity_processing_engine.audit_trail import log_change
+from evaluation.activity_processing_engine.personality_integrator import add_activity_link_on_personality
+from frappe import _
 
 
 def enqueue_for_review(item_type: str, entity_name: str, source_activity: str,
                        proposed_value: str, confidence: float = 0.0,
                        reviewed_by: str = None) -> str:
-    """إدراج عنصر في طابور المراجعة بانتظار اعتماد بشري."""
+    """إدراج عنصر في طابور المراجعة بانتظار اعتماد بشري.
+
+    Idempotent: an identical item that is still pending is returned instead of
+    being queued twice.  No commit here - this runs inside the submit
+    transaction of the source activity.
+    """
+    existing = frappe.db.exists(
+        "Data Review Queue",
+        {
+            "item_type": item_type,
+            "entity_name": entity_name,
+            "source_activity": source_activity,
+            "status": "Pending Review",
+        },
+    )
+    if existing:
+        return existing
+
     doc = frappe.new_doc("Data Review Queue")
     doc.item_type = item_type
     doc.entity_name = entity_name
@@ -22,7 +39,6 @@ def enqueue_for_review(item_type: str, entity_name: str, source_activity: str,
     doc.status = "Pending Review"
     doc.created_on = frappe.utils.now()
     doc.insert(ignore_permissions=True)
-    frappe.db.commit()
     log_change(
         entity_type=item_type,
         entity_name=entity_name,
@@ -41,7 +57,11 @@ def decide_review(review_queue_name: str, decision: str, decided_by: str = None,
     اتخاذ قرار بشأن عنصر مراجعة:
     decision ∈ {Approved, Rejected, Merged, Archived}
     """
+    if decision not in ("Approved", "Rejected", "Merged", "Archived"):
+        frappe.throw(_("Invalid review decision: {0}").format(decision))
     queue = frappe.get_doc("Data Review Queue", review_queue_name)
+    if queue.status != "Pending Review":
+        frappe.throw(_("Review item {0} was already decided ({1}).").format(queue.name, _(queue.status)))
     decided_by = decided_by or frappe.session.user
 
     decision_doc = frappe.new_doc("Data Review Decision")
@@ -75,7 +95,6 @@ def decide_review(review_queue_name: str, decision: str, decided_by: str = None,
     elif decision == "Approved" and queue.item_type == "Force Unit":
         result = _approve_unit_link(queue, final_value, decided_by)
 
-    frappe.db.commit()
     log_change(
         entity_type=queue.item_type,
         entity_name=queue.entity_name,
@@ -92,11 +111,13 @@ def decide_review(review_queue_name: str, decision: str, decided_by: str = None,
 
 
 def _approve_personality(queue, final_value, decided_by):
-    from evaluation.activity_processing_engine.personality_integrator import (
-        add_activity_link_on_personality,
-    )
     # إذا كان اسم الكيان جديداً، نستخدمه؛ وإلا نربط بالسجل الحالي
     personality = queue.entity_name
+    if frappe.db.exists("Personality", personality):
+        values = {"status": "Active", "verification_status": "Verified"}
+        if final_value and final_value != queue.proposed_value:
+            values["personality_name"] = final_value
+        frappe.db.set_value("Personality", personality, values)
     add_activity_link_on_personality(
         personality, queue.source_activity, context="approved_from_review",
         confidence=queue.confidence,
@@ -106,9 +127,10 @@ def _approve_personality(queue, final_value, decided_by):
 
 def _merge_personality(queue, merge_into, decided_by):
     # دمج السجل المكرر في السجل الرئيسي ونقل الروابط
+    frappe.db.savepoint("merge_personality")
     try:
         dup = frappe.get_doc("Personality", queue.entity_name)
-        main = frappe.get_doc("Personality", merge_into)
+        frappe.get_doc("Personality", merge_into)  # must exist
         # نقل الروابط
         meta = frappe.get_meta("Personality")
         if meta.has_field("activity_links"):
@@ -117,11 +139,14 @@ def _merge_personality(queue, merge_into, decided_by):
                     merge_into, row.activity, context=f"merged_from_{queue.entity_name}",
                     confidence=row.confidence,
                 )
-        dup.status = "Merged"
+        # "Merged" is not a Personality status - deactivate the duplicate instead
+        dup.status = "Inactive"
+        dup.add_comment("Info", _("Merged into {0}").format(merge_into))
         dup.save(ignore_permissions=True)
         return {"personality": merge_into, "action": "merged"}
     except Exception:
-        frappe.db.rollback()
+        frappe.db.rollback(save_point="merge_personality")
+        frappe.log_error(title=f"Personality merge failed: {queue.entity_name} -> {merge_into}")
         return {"error": "merge_failed"}
 
 

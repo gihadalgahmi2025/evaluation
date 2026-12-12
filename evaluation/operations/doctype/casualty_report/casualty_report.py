@@ -5,11 +5,10 @@
 from __future__ import annotations
 
 import frappe
+from evaluation.utils import clamp
 from frappe import _
 from frappe.model.document import Document
 from frappe.utils import cint, flt, get_datetime, now_datetime
-
-from evaluation.utils import clamp
 
 
 class CasualtyReport(Document):
@@ -84,6 +83,9 @@ def apply_strength_change(doc, method=None):
 
 @frappe.whitelist()
 def cumulative_losses(force_arrangement: str, days: int = 30):
+	frappe.has_permission("Force Arrangement", "read", force_arrangement, throw=True)
+	frappe.has_permission("Casualty Report", "read", throw=True)
+	days = min(max(cint(days), 1), 3650)
 	rows = frappe.db.sql(
 		"""
 		SELECT DATE(report_datetime) AS day,

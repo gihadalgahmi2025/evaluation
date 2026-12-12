@@ -19,13 +19,13 @@ frappe.ui.form.on("Daily Activities", {
 		if (!frm.is_new() && frm.doc.docstatus === 1) {
 			frm.add_custom_button(__("استخراج الكيانات ومراجعتها"), function () {
 				frappe.call({
-					method: "evaluation.activity_processing_engine.__init__.process_activity",
-					args: { doc: frm.doc },
+					method: "evaluation.activity_processing_engine.reprocess_activity",
+					args: { activity: frm.doc.name },
 					freeze: true,
 					freeze_message: __("يتم استخراج الكيانات من النشاط..."),
 					callback: function (r) {
 						if (r.message) {
-							frm.refresh();
+							frm.reload_doc();
 							frappe.msgprint({
 								title: __("اكتمل الاستخراج"),
 								message: r.message.summary || __("تم استخراج الكيانات بنجاح."),

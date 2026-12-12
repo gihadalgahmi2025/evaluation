@@ -11,25 +11,25 @@
 	"filters": [
 		{
 			"fieldname": "from_date",
-			"label": "From Date",
-			"fieldtype": "Date"
+			"fieldtype": "Date",
+			"label": "From Date"
 		},
 		{
 			"fieldname": "to_date",
-			"label": "To Date",
-			"fieldtype": "Date"
+			"fieldtype": "Date",
+			"label": "To Date"
 		}
 	],
 	"idx": 0,
 	"is_standard": "Yes",
 	"letter_head": null,
-	"modified": "2026-11-04 18:14:10.206399",
+	"modified": "2026-12-12 09:00:00.000000",
 	"modified_by": "Administrator",
 	"module": "Operations",
 	"name": "Casualty Summary",
 	"owner": "Administrator",
 	"prepared_report": 0,
-	"query": "SELECT\n\t\t\t\tcr.force_arrangement           AS `Observed Unit`,\n\t\t\t\tCOUNT(*)                       AS `Reports`,\n\t\t\t\tSUM(cr.total_kia)              AS `Total KIA`,\n\t\t\t\tSUM(cr.total_wia)              AS `Total WIA`,\n\t\t\t\tSUM(cr.total_kia + cr.total_wia) AS `Total Casualties`,\n\t\t\t\tROUND(AVG(cr.strength_pct_after), 1) AS `Avg Strength After`,\n\t\t\t\tMAX(cr.report_datetime)        AS `Last Report`\n\t\t\tFROM `tabCasualty Report` cr\n\t\t\tWHERE cr.docstatus = 1\n\t\t\t  AND (%(from_date)s IS NULL OR DATE(cr.report_datetime) >= %(from_date)s)\n\t\t\t  AND (%(to_date)s IS NULL OR DATE(cr.report_datetime) <= %(to_date)s)\n\t\t\tGROUP BY cr.force_arrangement\n\t\t\tORDER BY `Total Casualties` DESC",
+	"query": "SELECT\n\t\t\t\tcr.force_arrangement           AS `Observed Unit`,\n\t\t\t\tCOUNT(*)                       AS `Reports`,\n\t\t\t\tSUM(cr.total_kia)              AS `Total KIA`,\n\t\t\t\tSUM(cr.total_wia)              AS `Total WIA`,\n\t\t\t\tSUM(cr.total_kia + cr.total_wia) AS `Total Casualties`,\n\t\t\t\tROUND(AVG(cr.strength_pct_after), 1) AS `Avg Strength After`,\n\t\t\t\tMAX(cr.report_datetime)        AS `Last Report`\n\t\t\tFROM `tabCasualty Report` cr\n\t\t\tWHERE cr.docstatus = 1\n\t\t\t  AND {scope:cr}\n\t\t\t  AND (%(from_date)s IS NULL OR DATE(cr.report_datetime) >= %(from_date)s)\n\t\t\t  AND (%(to_date)s IS NULL OR DATE(cr.report_datetime) <= %(to_date)s)\n\t\t\tGROUP BY cr.force_arrangement\n\t\t\tORDER BY `Total Casualties` DESC",
 	"ref_doctype": "Casualty Report",
 	"report_name": "Casualty Summary",
 	"report_type": "Script Report",

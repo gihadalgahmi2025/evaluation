@@ -29,7 +29,6 @@ app_include_css = ["evaluation.bundle.css"]
 app_include_js = ["evaluation.bundle.js"]
 
 doctype_js = {
-	"Target": "public/js/target.js",
 	"Daily Activities": "public/js/daily_activities.js",
 	"Force Arrangement": "public/js/force_arrangement.js",
 	"Personality": "public/js/personality.js",
@@ -43,49 +42,24 @@ doctype_list_js = {
 # ---------------------------------------------------------------------------
 # Document events
 # ---------------------------------------------------------------------------
+# NOTE: every DocType controller already calls its own validate/submit helpers
+# (e.g. DailyActivities.on_submit -> after_submit_activity).  Registering the
+# same functions here as well made them run twice per save, so only the
+# cross-cutting wildcard hook lives here.
 doc_events = {
 	"*": {
-		"validate": "evaluation.utils.validate_common_rules",
+		"validate": [
+			"evaluation.utils.validate_common_rules",
+			"evaluation.permissions.validate_unit_scope",
+		],
 	},
-	"Evaluation Criteria": {
-		"validate": "evaluation.evaluation.doctype.evaluation_criteria.evaluation_criteria.validate_criteria",
+	# the cached unit scope of users depends on these records
+	"User": {"on_update": "evaluation.permissions.clear_scope_cache"},
+	"Evaluation Unit": {
+		"on_update": "evaluation.permissions.clear_scope_cache",
+		"on_trash": "evaluation.permissions.clear_scope_cache",
 	},
-	"Evaluation Criteria Group": {
-		"validate": "evaluation.evaluation.doctype.evaluation_criteria_group.evaluation_criteria_group.validate_group",
-	},
-	"Evaluation Score Card": {
-		"validate": "evaluation.evaluation.doctype.evaluation_score_card.evaluation_score_card.compute_total",
-		"on_update": "evaluation.evaluation.doctype.evaluation_score_card.evaluation_score_card.refresh_ranking",
-	},
-	"Force Arrangement": {
-		"validate": "evaluation.order_of_battle.doctype.force_arrangement.force_arrangement.validate_force",
-	},
-	"Enemy Order of Battle": {
-		"validate": "evaluation.order_of_battle.doctype.enemy_order_of_battle.enemy_order_of_battle.validate_ob",
-	},
-	"Daily Activities": {
-		"validate": "evaluation.reconnaissance.doctype.daily_activities.daily_activities.validate_activity",
-		"on_submit": "evaluation.reconnaissance.doctype.daily_activities.daily_activities.after_submit_activity",
-		"on_cancel": "evaluation.reconnaissance.doctype.daily_activities.daily_activities.on_cancel_activity",
-	},
-		"Intel Report": {
-			"validate": "evaluation.operations.doctype.intel_report.intel_report.validate_intel",
-		},
-		"Operation Order": {
-		"validate": "evaluation.operations.doctype.operation_order.operation_order.validate_operation",
-	},
-	"Situation Report": {
-		"validate": "evaluation.operations.doctype.situation_report.situation_report.validate_sitrep",
-	},
-	"Casualty Report": {
-		"validate": "evaluation.operations.doctype.casualty_report.casualty_report.compute_casualties",
-	},
-	"Personality": {
-		"before_save": "evaluation.personnel.doctype.personality.personality.set_full_name",
-	},
-	"Threat Assessment": {
-		"validate": "evaluation.operations.doctype.threat_assessment.threat_assessment.compute_threat",
-	},
+	"Personality": {"on_update": "evaluation.permissions.clear_scope_cache"},
 }
 
 # ---------------------------------------------------------------------------
@@ -107,16 +81,31 @@ scheduler_events = {
 # is created by evaluation.setup.create_roles on install.
 # ---------------------------------------------------------------------------
 
+_SCOPED_DOCTYPES = (
+	"Army Chief",
+	"Casualty Report",
+	"Daily Activities",
+	"Enemy Order of Battle",
+	"Evaluation Score Card",
+	"Force Arrangement",
+	"Intel Report",
+	"Operation Order",
+	"Personality",
+	"Situation Report",
+	"Target",
+	"Threat Assessment",
+)  # keep in sync with evaluation.permissions.SCOPED_DOCTYPES (checked by tests)
+
 permission_query_conditions = {
-	"Daily Activities": "evaluation.permissions.daily_activities_query",
-	"Intel Report": "evaluation.permissions.intel_report_query",
-	"Target": "evaluation.permissions.target_query",
+	**{dt: "evaluation.permissions.scoped_query" for dt in _SCOPED_DOCTYPES},
+	"Evaluation Unit": "evaluation.permissions.evaluation_unit_query",
+	"Data Review Queue": "evaluation.permissions.data_review_queue_query",
 }
 
 has_permission = {
-	"Daily Activities": "evaluation.permissions.has_activity_permission",
-	"Intel Report": "evaluation.permissions.has_intel_permission",
-	"Target": "evaluation.permissions.has_target_permission",
+	**{dt: "evaluation.permissions.has_unit_access" for dt in _SCOPED_DOCTYPES},
+	"Evaluation Unit": "evaluation.permissions.has_evaluation_unit_access",
+	"Data Review Queue": "evaluation.permissions.has_data_review_queue_access",
 }
 
 # ---------------------------------------------------------------------------
@@ -140,20 +129,11 @@ global_search_doctypes = {
 # ---------------------------------------------------------------------------
 # Fixtures
 # ---------------------------------------------------------------------------
-fixtures = [
-	{"dt": "Role", "filters": [["name", "like", "Evaluation%"]]},
-	{"dt": "Workflow", "filters": [["document_type", "in", [
-		"Daily Activities", "Intel Report", "Target", "Operation Order",
-		"Situation Report", "Casualty Report", "Threat Assessment"]]]},
-	{"dt": "Workflow State"},
-	{"dt": "Workflow Action Master"},
-	{"dt": "Notification", "filters": [["module", "in", ["Evaluation", "Activity Processing Engine", "Data Review Center"]]]},
-	{"dt": "Dashboard", "filters": [["module", "in", ["Evaluation", "Activity Processing Engine", "Data Review Center"]]]},
-	{"dt": "Dashboard Chart", "filters": [["module", "in", ["Evaluation", "Activity Processing Engine", "Data Review Center"]]]},
-	{"dt": "Number Card", "filters": [["module", "in", ["Evaluation", "Activity Processing Engine", "Data Review Center"]]]},
-	{"dt": "Report", "filters": [["module", "in", ["Evaluation", "Activity Processing Engine", "Data Review Center"]], ["is_standard", "=", "Yes"]]},
-	{"dt": "Print Format", "filters": [["module", "in", ["Evaluation", "Activity Processing Engine", "Data Review Center"]]]},
-]
+# No ``fixtures``: roles, workflows, workspaces, reports, charts, cards,
+# dashboards, notifications and print formats are created by
+# ``evaluation.setup`` (idempotent) or shipped as standard module JSON.
+# A fixtures list here would make ``bench export-fixtures`` dump records that
+# belong to other apps (e.g. every Workflow State on the site).
 
 # ---------------------------------------------------------------------------
 # Boot, install, jinja

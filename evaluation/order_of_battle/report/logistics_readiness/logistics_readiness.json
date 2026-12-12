@@ -11,22 +11,22 @@
 	"filters": [
 		{
 			"fieldname": "evaluation_unit",
-			"label": "Evaluation Unit",
 			"fieldtype": "Link",
+			"label": "Evaluation Unit",
 			"options": "Evaluation Unit"
 		}
 	],
 	"idx": 0,
 	"is_standard": "Yes",
 	"letter_head": null,
-	"modified": "2026-11-04 18:14:10.069124",
+	"modified": "2026-12-12 09:30:00.000000",
 	"modified_by": "Administrator",
 	"module": "Order Of Battle",
 	"name": "Logistics Readiness",
 	"owner": "Administrator",
 	"prepared_report": 0,
-	"query": "SELECT\n\t\t\t\tll.parent                      AS `Observed Unit`,\n\t\t\t\tsc.class_code                  AS `Class`,\n\t\t\t\tll.supply_class                AS `Supply Class`,\n\t\t\t\tll.on_hand                     AS `On Hand`,\n\t\t\t\tll.critical_level              AS `Critical Level`,\n\t\t\t\tll.days_of_supply              AS `Days of Supply`,\n\t\t\t\tll.status                      AS `Status`,\n\t\t\t\tCASE\n\t\t\t\t\tWHEN ll.days_of_supply < 1 THEN 'Critical'\n\t\t\t\t\tWHEN ll.days_of_supply < 3 THEN 'Low'\n\t\t\t\t\tWHEN ll.days_of_supply < 7 THEN 'Adequate'\n\t\t\t\t\tELSE 'Healthy'\n\t\t\t\tEND                            AS `Assessment`\n\t\t\tFROM `tabLogistics Line` ll\n\t\t\tLEFT JOIN `tabSupply Class` sc ON sc.name = ll.supply_class\n\t\t\tWHERE (%(evaluation_unit)s IS NULL OR ll.parent IN (\n\t\t\t\t\tSELECT name FROM `tabForce Arrangement`\n\t\t\t\t\t WHERE evaluation_unit = %(evaluation_unit)s))\n\t\t\tORDER BY ll.days_of_supply ASC",
-	"ref_doctype": "Logistics Line",
+	"query": "SELECT\n\t\t\t\tll.parent                      AS `Observed Unit`,\n\t\t\t\tsc.class_code                  AS `Class`,\n\t\t\t\tll.supply_class                AS `Supply Class`,\n\t\t\t\tll.on_hand                     AS `On Hand`,\n\t\t\t\tll.critical_level              AS `Critical Level`,\n\t\t\t\tll.days_of_supply              AS `Days of Supply`,\n\t\t\t\tll.status                      AS `Status`,\n\t\t\t\tCASE\n\t\t\t\t\tWHEN ll.days_of_supply < 1 THEN 'Critical'\n\t\t\t\t\tWHEN ll.days_of_supply < 3 THEN 'Low'\n\t\t\t\t\tWHEN ll.days_of_supply < 7 THEN 'Adequate'\n\t\t\t\t\tELSE 'Healthy'\n\t\t\t\tEND                            AS `Assessment`\n\t\t\tFROM `tabLogistics Line` ll\n\t\t\tLEFT JOIN `tabSupply Class` sc ON sc.name = ll.supply_class\n\t\t\tWHERE ll.parent IN (SELECT fa_s.name FROM `tabForce Arrangement` fa_s WHERE {scope:fa_s})\n\t\t\t  AND (%(evaluation_unit)s IS NULL OR ll.parent IN (\n\t\t\t\t\tSELECT name FROM `tabForce Arrangement`\n\t\t\t\t\t WHERE evaluation_unit = %(evaluation_unit)s))\n\t\t\tORDER BY ll.days_of_supply ASC",
+	"ref_doctype": "Force Arrangement",
 	"report_name": "Logistics Readiness",
 	"report_type": "Script Report",
 	"roles": [],

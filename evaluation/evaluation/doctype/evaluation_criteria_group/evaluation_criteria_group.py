@@ -5,10 +5,9 @@
 from __future__ import annotations
 
 import frappe
+from evaluation.evaluation.mixins import MasterRecord
 from frappe import _
 from frappe.utils import flt
-
-from evaluation.evaluation.mixins import MasterRecord
 
 
 class EvaluationCriteriaGroup(MasterRecord):

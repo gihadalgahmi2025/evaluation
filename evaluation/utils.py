@@ -15,7 +15,6 @@ from typing import Iterable
 import frappe
 from frappe import _
 from frappe.utils import (
-	add_days,
 	cint,
 	cstr,
 	flt,
@@ -43,15 +42,59 @@ CHILD_TABLE_FIELDS = {"Table", "Table MultiSelect"}
 # ---------------------------------------------------------------------------
 # Generic hooks (attached to "*" in hooks.py)
 # ---------------------------------------------------------------------------
+def geojson_point(value) -> tuple[float | None, float | None]:
+	"""(latitude, longitude) of the first Point in a Geolocation field value.
+
+	Geolocation fields store GeoJSON (``FeatureCollection``) with ``[lon, lat]``
+	coordinates; anything else returns ``(None, None)``.
+	"""
+	if not value:
+		return None, None
+	try:
+		data = frappe.parse_json(value) if isinstance(value, str) else value
+	except Exception:
+		return None, None
+
+	stack = [data]
+	while stack:
+		item = stack.pop(0)
+		if isinstance(item, list):
+			stack.extend(item)
+		elif isinstance(item, dict):
+			if item.get("type") == "Point" and len(item.get("coordinates") or []) >= 2:
+				lon, lat = item["coordinates"][:2]
+				return flt(lat), flt(lon)
+			stack.extend(v for k, v in item.items() if k in ("features", "geometry", "geometries"))
+	return None, None
+
+
+def is_evaluation_doctype(doctype: str) -> bool:
+	"""True when ``doctype`` belongs to one of this app's modules."""
+	from frappe.modules.utils import get_module_app
+
+	module = frappe.get_meta(doctype).module
+	if not module:
+		return False
+	try:
+		return get_module_app(module) == "evaluation"
+	except Exception:
+		return False
+
+
 def validate_common_rules(doc, method=None):
 	"""Universal guard rails applied to every document in the app.
 
 	* strips trailing spaces from text fields so joins stay reliable
 	* rejects dates in the impossible future (data entry mistakes)
-	* keeps ``is_active`` style flags sane
+
+	Only documents of this app are touched - the hook is registered for ``*``
+	so it would otherwise rewrite ERPNext/HRMS/core records too.
 	"""
+	if not is_evaluation_doctype(doc.doctype):
+		return
+
 	for df in doc.meta.fields:
-		if df.fieldtype in ("Data", "Small Text") and isinstance(doc.get(df.fieldname), str):
+		if df.fieldtype == "Data" and not df.options and isinstance(doc.get(df.fieldname), str):
 			value = doc.get(df.fieldname)
 			if value != value.strip():
 				doc.set(df.fieldname, value.strip())
@@ -196,92 +239,106 @@ def haversine_km(lat1, lon1, lat2, lon2) -> float:
 # ---------------------------------------------------------------------------
 # Tree / hierarchy helpers
 # ---------------------------------------------------------------------------
+def _parent_field(doctype: str) -> str:
+	return frappe.get_meta(doctype).nsm_parent_field or f"parent_{frappe.scrub(doctype)}"
+
+
 def get_descendants(doctype: str, name: str) -> list[str]:
-	"""All descendant names of a nested set record, excluding itself."""
+	"""All descendant names of a tree record, excluding itself.
+
+	Uses the nested set when it is maintained and falls back to walking the
+	parent field otherwise (sites created before the trees were rebuilt).
+	"""
 	row = frappe.db.get_value(doctype, name, ["lft", "rgt"], as_dict=True)
 	if not row:
 		return []
-	return [
-		d.name
-		for d in frappe.get_all(
+	if row.lft and row.rgt and row.rgt > row.lft:
+		return frappe.get_all(
 			doctype,
 			filters={"lft": (">", row.lft), "rgt": ("<", row.rgt)},
-			fields=["name"],
+			pluck="name",
 			order_by="lft asc",
 		)
-	]
+	parent_field, out, frontier = _parent_field(doctype), [], [name]
+	while frontier:
+		children = frappe.get_all(doctype, filters={parent_field: ("in", frontier)}, pluck="name")
+		children = [c for c in children if c not in out and c != name]
+		out.extend(children)
+		frontier = children
+	return out
 
 
 def get_ancestors(doctype: str, name: str) -> list[str]:
+	"""Ancestor names of a tree record, nearest first."""
 	row = frappe.db.get_value(doctype, name, ["lft", "rgt"], as_dict=True)
 	if not row:
 		return []
-	return [
-		d.name
-		for d in frappe.get_all(
+	if row.lft and row.rgt and row.rgt > row.lft:
+		return frappe.get_all(
 			doctype,
 			filters={"lft": ("<", row.lft), "rgt": (">", row.rgt)},
-			fields=["name"],
+			pluck="name",
 			order_by="lft desc",
 		)
-	]
+	parent_field, out, current = _parent_field(doctype), [], name
+	while True:
+		parent = frappe.db.get_value(doctype, current, parent_field)
+		if not parent or parent in out or parent == name:
+			return out
+		out.append(parent)
+		current = parent
 
 
 # ---------------------------------------------------------------------------
 # Whitelisted API used by dashboards and the desk UI
 # ---------------------------------------------------------------------------
+def _count(doctype: str, filters: dict) -> int:
+	"""Row count that respects role and Evaluation Unit permissions."""
+	return len(frappe.get_list(doctype, filters=filters, pluck="name", limit_page_length=0))
+
+
 @frappe.whitelist()
 def get_dashboard_stats(evaluation_unit: str | None = None):
-	"""Aggregate counters rendered on the Evaluation workspace."""
-	filters = {"docstatus": 1}
-	if evaluation_unit:
-		filters["evaluation_unit"] = evaluation_unit
+	"""Aggregate counters rendered on the Evaluation workspace.
 
+	Counts go through ``frappe.get_list`` so a user only ever counts records
+	they are allowed to read.
+	"""
 	unit_filter = {"evaluation_unit": evaluation_unit} if evaluation_unit else {}
-
-	# Targets are driven by the Target Approval workflow, so "active" means an
-	# approved or submitted record rather than a plain ``status`` column.
-	active_target_filters = {**filters}
-	if frappe.db.has_column("Target", "status"):
-		active_target_filters["status"] = "Active"
-	else:
-		active_target_filters["workflow_state"] = ("not in", ["Draft", "Rejected", "Closed"])
-
-	# master/workflow driven doctypes are counted while not cancelled
+	submitted = {**unit_filter, "docstatus": 1}
 	live = {**unit_filter, "docstatus": ("<", 2)}
+	active_targets = {**live, "workflow_state": ("not in", ["Draft", "Rejected", "Closed"])}
 
 	return {
-		"targets": frappe.db.count("Target", live),
-		"active_targets": frappe.db.count("Target", active_target_filters),
-		"daily_activities": frappe.db.count("Daily Activities", filters),
-		"open_intel": frappe.db.count("Intel Report", {**unit_filter, "docstatus": 0}),
-		"situation_reports": frappe.db.count("Situation Report", filters),
-		"threats": frappe.db.count("Threat Assessment", live),
-		"observed_units": frappe.db.count("Force Arrangement", unit_filter),
-		"personnel": frappe.db.count("Personality", unit_filter),
-		"critical_threats": frappe.db.count(
-			"Threat Assessment", {**unit_filter, "overall_threat_level": "Critical"}
-		),
-		"critical_targets": frappe.db.count(
-			"Target", {**unit_filter, "priority": "Critical", "docstatus": ("<", 2)}
-		),
+		"targets": _count("Target", live),
+		"active_targets": _count("Target", active_targets),
+		"daily_activities": _count("Daily Activities", submitted),
+		"open_intel": _count("Intel Report", {**unit_filter, "docstatus": 0}),
+		"situation_reports": _count("Situation Report", submitted),
+		"threats": _count("Threat Assessment", live),
+		"observed_units": _count("Force Arrangement", unit_filter),
+		"personnel": _count("Personality", unit_filter),
+		"critical_threats": _count("Threat Assessment", {**unit_filter, "overall_threat_level": "Critical"}),
+		"critical_targets": _count("Target", {**live, "priority_range": "Critical"}),
 	}
 
 
 @frappe.whitelist()
 def search_enemy_forces(txt: str, limit: int = 20):
 	"""Type-ahead used by the link fields on recon documents."""
-	return frappe.get_all(
+	txt = cstr(txt).strip()
+	return frappe.get_list(
 		"Force Arrangement",
 		or_filters=[["name_div", "like", f"%{txt}%"], ["name", "like", f"%{txt}%"]],
 		fields=["name", "name_div", "size_div", "strength_pct", "current_posture"],
-		limit_page_length=cint(limit) or 20,
+		limit_page_length=min(cint(limit) or 20, 100),
 	)
 
 
 @frappe.whitelist()
 def get_unit_hierarchy(force_arrangement: str):
 	"""Return the parent chain of an observed unit (for breadcrumbs)."""
+	frappe.has_permission("Force Arrangement", "read", force_arrangement, throw=True)
 	ancestors = get_ancestors("Force Arrangement", force_arrangement)
 	return [
 		frappe.db.get_value("Force Arrangement", name, ["name", "name_div"], as_dict=True)

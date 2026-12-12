@@ -4,9 +4,8 @@
 from __future__ import annotations
 
 import frappe
-from frappe import _
-
 from evaluation.activity_processing_engine.audit_trail import log_change
+from frappe import _
 
 
 def suggest_unit_links(activity_name: str, observed_force: str = None,
@@ -28,20 +27,31 @@ def suggest_unit_links(activity_name: str, observed_force: str = None,
 def link_activity_to_unit(activity_name: str, force_arrangement: str,
                           relationship: str = "observed",
                           notes: str = None, changed_by: str = None):
-    """يربط نشاط يومي بتشكيل عسكري بعد اعتماد المستخدم."""
+    """يربط نشاط يومي بتشكيل عسكري بعد اعتماد المستخدم.
+
+    The activity is usually submitted, so nothing is written on it except a
+    comment; the unit pointer is only moved forward (never to an older
+    observation).
+    """
+    frappe.db.savepoint("link_activity_unit")
     try:
-        activity = frappe.get_doc("Daily Activities", activity_name)
-        activity.force_arrangement_link = force_arrangement
-        activity.relationship_type = relationship
-        if notes:
-            activity.notes = (activity.notes or "") + "\n" + notes
-        activity.save(ignore_permissions=True)
+        activity = frappe.db.get_value("Daily Activities", activity_name, ["name", "date"], as_dict=True)
+        if not activity or not frappe.db.exists("Force Arrangement", force_arrangement):
+            return False
+        frappe.get_doc("Daily Activities", activity_name).add_comment(
+            "Info", _("Linked to unit {0} ({1}). {2}").format(force_arrangement, relationship, notes or "")
+        )
 
         # تحديث مؤشر التشكيل
-        unit = frappe.get_doc("Force Arrangement", force_arrangement)
-        unit.last_daily_activity = activity_name
-        unit.last_observed = activity.date or frappe.utils.now_datetime()
-        unit.save(ignore_permissions=True)
+        observed_on = activity.date or frappe.utils.now_datetime()
+        last = frappe.db.get_value("Force Arrangement", force_arrangement, "last_observed")
+        if not last or frappe.utils.get_datetime(observed_on) >= frappe.utils.get_datetime(last):
+            frappe.db.set_value(
+                "Force Arrangement",
+                force_arrangement,
+                {"last_daily_activity": activity_name, "last_observed": observed_on},
+                update_modified=False,
+            )
 
         log_change(
             entity_type="Force Arrangement",
@@ -54,5 +64,6 @@ def link_activity_to_unit(activity_name: str, force_arrangement: str,
         )
         return True
     except Exception:
-        frappe.db.rollback()
+        frappe.db.rollback(save_point="link_activity_unit")
+        frappe.log_error(title=f"Could not link {activity_name} to {force_arrangement}")
         return False

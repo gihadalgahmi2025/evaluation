@@ -27,7 +27,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "نوع الكيان",
-   "options": "\nPersonality\nLocation\nForce Unit\nOrganization\nEvent\nOther",
+   "options": "\nPersonality\nLocation\nForce Unit\nForce Arrangement\nDaily Activities\nOrganization\nEvent\nOther",
    "reqd": 1
   },
   {
@@ -43,7 +43,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "الإجراء",
-   "options": "\ncreated_pending\nlinked\nqueued_for_review\nreview_approved\nreview_rejected\nreview_merged\nreview_archived\nupdated",
+   "options": "\ncreated_pending\nlinked\nlinked_activity\nprocessed\nqueued_for_review\nreview_approved\nreview_rejected\nreview_merged\nreview_archived\nupdated",
    "reqd": 1
   },
   {
@@ -99,7 +99,7 @@
  ],
  "istable": 0,
  "links": [],
- "modified": "2026-11-04 00:00:00.000000",
+ "modified": "2026-12-10 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Data Review Center",
  "name": "Data Change Log",

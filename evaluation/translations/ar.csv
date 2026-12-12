@@ -75,8 +75,8 @@ Casualty Equipment Line,سطر خسائر العتاد
 Personality,شخصية
 Personality Dependent,تابع الشخصية
 Army Chief,قائد عسكري
-Employee Education,المؤهل العلمي
-Employee External Work History,الخبرة العملية
+Personality Education,المؤهل العلمي
+Personality Work History,الخبرة العملية
 Military Rank,الرتبة العسكرية
 Gender,الجنس
 Unit Ranking,ترتيب الوحدات

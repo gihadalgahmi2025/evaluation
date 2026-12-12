@@ -7,7 +7,7 @@ from __future__ import annotations
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import cint, flt, get_datetime, now_datetime
+from frappe.utils import get_datetime, now_datetime
 
 VALID_STATUS = ("Planned", "Approved", "Active", "Completed", "Cancelled", "Deferred")
 VALID_TRANSITIONS = {
@@ -89,12 +89,14 @@ def validate_operation(doc, method=None):
 def sync_targets_with_operation(operation: str):
 	"""Copy the operation's linked targets onto the target documents."""
 	doc = frappe.get_doc("Operation Order", operation)
+	doc.check_permission("write")
 	updated = 0
 	for row in doc.linked_targets:
+		if not frappe.has_permission("Target", "write", row.target):
+			continue
 		current = frappe.db.get_value("Target", row.target, "operation_order")
 		if current != operation:
 			frappe.db.set_value("Target", row.target, "operation_order", operation,
 								update_modified=False)
 			updated += 1
-	frappe.db.commit()
 	return updated

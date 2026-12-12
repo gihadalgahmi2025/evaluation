@@ -17,15 +17,11 @@ downstream records (the link is stored back on the activity).
 from __future__ import annotations
 
 import frappe
+from evaluation.activity_processing_engine import process_activity
+from evaluation.utils import geojson_point
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import cint, cstr, flt, getdate, now_datetime, nowdate
-
-from evaluation.utils import CONFIDENCE_LEVELS
-
-from evaluation.activity_processing_engine import (
-    process_activity,
-)
+from frappe.utils import cint, flt, getdate, now_datetime, nowdate
 
 
 class DailyActivities(Document):
@@ -123,21 +119,31 @@ def validate_activity(doc, method=None):
 # Submit / cancel side effects
 # ---------------------------------------------------------------------------
 def after_submit_activity(doc, method=None):
-	"""Fan-out: update the unit, raise intel / targets."""
+	"""Fan-out: update the unit, raise intel / targets.
+
+	Idempotent - the links written back on the activity (``auto_intel_report``,
+	``linked_target``) are re-read from the database so a retried submit never
+	creates a second report or target.
+	"""
 	update_observed_unit(doc)
 
 	# --- Activity Processing Engine: extract entities and queue for review ---
 	try:
 		process_activity(doc)
-	except Exception as exc:
-		frappe.log_error(f"Activity Processing Engine failed for {doc.name}: {exc}", "Evaluation Engine")
+	except Exception:
+		frappe.log_error(title=f"Activity Processing Engine failed for {doc.name}", reference_doctype=doc.doctype,
+						 reference_name=doc.name)
+
+	links = frappe.db.get_value("Daily Activities", doc.name, ["auto_intel_report", "linked_target"], as_dict=True) or {}
+	doc.auto_intel_report = links.get("auto_intel_report") or doc.auto_intel_report
+	doc.linked_target = links.get("linked_target") or doc.linked_target
 
 	if cint(doc.generates_intel):
 		report = doc.auto_intel_report
 		if not report or not frappe.db.exists("Intel Report", report):
 			report = _make_intel_report(doc)
-			frappe.db.set_value("Daily Activities", doc.name, "auto_intel_report", report,
-								update_modified=False)
+			doc.auto_intel_report = report
+			frappe.db.set_value("Daily Activities", doc.name, "auto_intel_report", report, update_modified=False)
 
 	if cint(doc.generates_target):
 		_make_target(doc, silent=True)
@@ -167,23 +173,60 @@ def update_observed_unit(doc):
 
 
 def on_cancel_activity(doc, method=None):
-	"""Reverse the link on the observed unit so no stale pointers remain."""
-	if doc.military_division:
-		unit = frappe.db.get_value(
-			"Force Arrangement", doc.military_division, "last_daily_activity"
+	"""Undo what ``after_submit_activity`` did.
+
+	* the observed unit falls back to its previous latest observation
+	* draft intel reports / targets raised automatically are deleted; submitted
+	  ones are left alone (they have a life of their own) and reported.
+	"""
+	if doc.military_division and frappe.db.get_value(
+		"Force Arrangement", doc.military_division, "last_daily_activity"
+	) == doc.name:
+		previous = frappe.get_all(
+			"Daily Activities",
+			filters={"military_division": doc.military_division, "docstatus": 1, "name": ("!=", doc.name)},
+			fields=["name", "date"],
+			order_by="date desc, creation desc",
+			limit=1,
 		)
-		if unit == doc.name:
-			frappe.db.set_value(
-				"Force Arrangement", doc.military_division,
-				{"last_daily_activity": None},
-				update_modified=False,
-			)
+		frappe.db.set_value(
+			"Force Arrangement",
+			doc.military_division,
+			{
+				"last_daily_activity": previous[0].name if previous else None,
+				"last_observed": previous[0].date if previous else None,
+			},
+			update_modified=False,
+		)
+
+	kept = []
+	for doctype, fieldname in (("Intel Report", "auto_intel_report"), ("Target", "linked_target")):
+		name = doc.get(fieldname)
+		if not name or not frappe.db.exists(doctype, name):
+			continue
+		if frappe.db.get_value(doctype, name, "docstatus") == 0:
+			frappe.db.set_value("Daily Activities", doc.name, fieldname, None, update_modified=False)
+			if doctype == "Target":
+				frappe.db.set_value("Intel Report", {"linked_target": name}, "linked_target", None, update_modified=False)
+			else:
+				frappe.db.set_value("Target", {"intel_source": name}, "intel_source", None, update_modified=False)
+			frappe.delete_doc(doctype, name, ignore_permissions=True, force=True)
+		else:
+			kept.append(f"{_(doctype)} {name}")
+	if kept:
+		frappe.msgprint(
+			_("These submitted documents were raised from this observation and were not cancelled: {0}").format(
+				", ".join(kept)
+			),
+			alert=True,
+		)
 
 
 # ---------------------------------------------------------------------------
 # Downstream document creation
 # ---------------------------------------------------------------------------
 def _make_intel_report(doc) -> str:
+	lat, lon = geojson_point(doc.spread_map)
 	report = frappe.new_doc("Intel Report")
 	report.update(
 		{
@@ -194,16 +237,12 @@ def _make_intel_report(doc) -> str:
 			"subject": doc.the_topic,
 			"enemy_unit": None,
 			"observed_force": doc.military_division,
-			"latitude": doc.spread_map and frappe.db.get_value(
-				"Geolocation", doc.spread_map, "latitude"
-			) or None,
-			"longitude": doc.spread_map and frappe.db.get_value(
-				"Geolocation", doc.spread_map, "longitude"
-			) or None,
+			"latitude": lat,
+			"longitude": lon,
 			"governorate": doc.governorate_name,
 			"directorate": doc.directorate_name,
 			"insulation": doc.insulation,
-			"details": doc.text_summary or doc.notes,
+			"details": doc.text_summary or doc.notes or doc.the_topic,
 			"source_daily_activity": doc.name,
 			"evaluation_unit": doc.evaluation_unit,
 			"generates_target": cint(doc.generates_target),
@@ -220,6 +259,10 @@ def _make_target(doc, silent: bool = False) -> str:
 	if doc.linked_target and frappe.db.exists("Target", doc.linked_target):
 		return doc.linked_target
 
+	lat, lon = geojson_point(doc.spread_map)
+	reliability = (
+		frappe.db.get_value("Intel Report", doc.auto_intel_report, "reliability") if doc.auto_intel_report else None
+	)
 	target = frappe.new_doc("Target")
 	target.update(
 		{
@@ -227,23 +270,25 @@ def _make_target(doc, silent: bool = False) -> str:
 			"governorate": doc.governorate_name,
 			"directorate": doc.directorate_name,
 			"insulation": doc.insulation,
+			"latitude": lat,
+			"longitude": lon,
 			"assigned_unit": doc.military_division,
-			"priority": "Medium",
-			"confidence": "Probable",
+			"confidence": "Medium",
+			"source_reliability": reliability or "B",
 			"evaluation_unit": doc.evaluation_unit,
-			"source": doc.auto_intel_report,
+			"intel_source": doc.auto_intel_report,
 			"valid_from": doc.date,
 		}
 	)
 	target.flags.ignore_permissions = True
 	target.insert()
-	frappe.db.set_value("Daily Activities", doc.name, "linked_target", target.name,
-						update_modified=False)
+	doc.linked_target = target.name
+	frappe.db.set_value("Daily Activities", doc.name, "linked_target", target.name, update_modified=False)
+	if doc.auto_intel_report:
+		frappe.db.set_value("Intel Report", doc.auto_intel_report, "linked_target", target.name, update_modified=False)
 	if not silent:
 		frappe.msgprint(
-			_("Draft target {0} created").format(
-				f'<a href="/app/target/{target.name}">{target.name}</a>'
-			),
+			_("Draft target {0} created").format(f'<a href="/app/target/{target.name}">{target.name}</a>'),
 			alert=True,
 		)
 	return target.name

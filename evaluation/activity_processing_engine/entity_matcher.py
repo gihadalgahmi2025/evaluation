@@ -4,10 +4,9 @@
 from __future__ import annotations
 
 import re
-from typing import List, Optional, Tuple
+from typing import List
 
 import frappe
-from frappe import _
 
 
 def normalize_arabic_name(name: str) -> str:
@@ -50,7 +49,9 @@ class EntityMatcher:
         if not query:
             return []
         # جلب السجلات التي تبدأ بالحرف الأول لتقليل النطاق
-        first = query[0]
+        first = query.strip()[:1]
+        if not first or first in "%_\\":
+            return []
         rows = frappe.get_all(
             self.doctype,
             fields=[self.name_field, "name"],
@@ -72,13 +73,13 @@ class EntityMatcher:
         return scored[:limit]
 
 
-def match_person(query: str, limit: int = 5) -> List[dict]:
-    return EntityMatcher("Personality", "person_name").find_candidates(query, limit=limit)
+def match_person(query: str, limit: int = 5, threshold: float = 0.45) -> List[dict]:
+    return EntityMatcher("Personality", "personality_name").find_candidates(query, limit=limit, threshold=threshold)
 
 
-def match_location(query: str, limit: int = 5) -> List[dict]:
-    return EntityMatcher("Geolocation", "location_name").find_candidates(query, limit=limit)
+def match_location(query: str, limit: int = 5, threshold: float = 0.45) -> List[dict]:
+    return EntityMatcher("Geolocation", "name1").find_candidates(query, limit=limit, threshold=threshold)
 
 
-def match_unit(query: str, limit: int = 5) -> List[dict]:
-    return EntityMatcher("Force Arrangement", "name_div").find_candidates(query, limit=limit)
+def match_unit(query: str, limit: int = 5, threshold: float = 0.45) -> List[dict]:
+    return EntityMatcher("Force Arrangement", "name_div").find_candidates(query, limit=limit, threshold=threshold)

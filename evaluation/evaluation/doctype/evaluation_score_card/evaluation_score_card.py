@@ -26,11 +26,10 @@ import ast
 import operator
 
 import frappe
+from evaluation.utils import clamp
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import cstr, flt, getdate, nowdate
-
-from evaluation.utils import clamp
+from frappe.utils import cint, cstr, flt, getdate, nowdate
 
 #: whitelisted operators for formula criteria (no builtins, no imports)
 _ALLOWED_BINOPS = {
@@ -38,17 +37,45 @@ _ALLOWED_BINOPS = {
 	ast.Sub: operator.sub,
 	ast.Mult: operator.mul,
 	ast.Div: operator.truediv,
-	ast.Pow: operator.pow,
+	ast.Pow: lambda base, exp: _safe_pow(base, exp),
 	ast.Mod: operator.mod,
 }
+#: formulas are tiny; anything bigger is almost certainly abuse
+MAX_FORMULA_LENGTH = 500
+MAX_EXPONENT = 10
+#: callables a formula may use - looked up here, never from a caller's namespace
+_ALLOWED_FUNCTIONS = {"min": min, "max": max, "round": round, "abs": abs}
+
+
+def _safe_pow(base, exponent):
+	if abs(flt(exponent)) > MAX_EXPONENT or abs(flt(base)) > 1e6:
+		raise ValueError(_("Exponent too large in formula"))
+	return operator.pow(base, exponent)
 _ALLOWED_UNARY = {ast.UAdd: operator.pos, ast.USub: operator.neg}
 
 
 class EvaluationScoreCard(Document):
 	def validate(self):
+		self.prevent_edit_when_approved()
 		compute_total(self, None)
 		validate_subject(self)
 		self.status = self.status or "Draft"
+
+	def on_update(self):
+		refresh_ranking(self)
+
+	def on_trash(self):
+		self.flags.ranking_removed = True
+		refresh_ranking(self)
+
+	def prevent_edit_when_approved(self):
+		"""An approved (frozen) card may not be changed except to re-open it by a manager."""
+		previous = self.get_doc_before_save()
+		if not previous or previous.status != "Approved" or self.flags.allow_frozen_edit:
+			return
+		if self.status != "Approved" and "Evaluation Manager" in frappe.get_roles():
+			return
+		frappe.throw(_("Approved score cards are frozen and cannot be edited."))
 
 	# ------------------------------------------------------------------ api
 	@frappe.whitelist()
@@ -170,18 +197,20 @@ def normalize_value(criterion, value: float) -> float:
 
 def safe_eval(expression: str, namespace: dict) -> float:
 	"""Evaluate a small arithmetic expression without ``eval``."""
+	if len(expression) > MAX_FORMULA_LENGTH:
+		raise ValueError(_("Formula is too long (max {0} characters)").format(MAX_FORMULA_LENGTH))
 	tree = ast.parse(expression, mode="eval")
 	return _eval_node(tree.body, namespace)
 
 
 def _eval_node(node, namespace):
 	if isinstance(node, ast.Constant):
-		if isinstance(node.value, (int, float)):
+		if isinstance(node.value, (int, float)) and not isinstance(node.value, bool):
 			return node.value
 		raise ValueError(_("Only numbers are allowed in formulas"))
 
 	if isinstance(node, ast.Name):
-		if node.id in namespace:
+		if node.id in namespace and not callable(namespace[node.id]):
 			return namespace[node.id]
 		raise ValueError(_("Unknown name {0} in formula").format(node.id))
 
@@ -194,8 +223,8 @@ def _eval_node(node, namespace):
 		return _ALLOWED_UNARY[type(node.op)](_eval_node(node.operand, namespace))
 
 	if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
-		fn = namespace.get(node.func.id)
-		if callable(fn):
+		fn = _ALLOWED_FUNCTIONS.get(node.func.id)
+		if fn and not node.keywords:
 			return fn(*[_eval_node(a, namespace) for a in node.args])
 
 	raise ValueError(_("Unsupported expression in formula"))
@@ -205,36 +234,34 @@ def _eval_node(node, namespace):
 # Ranking
 # ---------------------------------------------------------------------------
 def refresh_ranking(doc, method=None):
-	"""Assign a dense rank inside (subject_type, period) after every save."""
-	if doc.docstatus == 2:
-		return
+	"""Re-rank every card in the same (subject_type, period, evaluation unit) bucket.
 
-	rows = frappe.db.sql(
-		"""
-		SELECT name, total_score
-		FROM `tabEvaluation Score Card`
-		WHERE subject_type = %s
-		  AND IFNULL(period_from, '1000-01-01') = IFNULL(%s, '1000-01-01')
-		  AND IFNULL(period_to, '9999-12-31') = IFNULL(%s, '9999-12-31')
-		  AND evaluation_unit = %s
-		  AND docstatus < 2
-		ORDER BY total_score DESC, modified ASC
-		""",
-		(doc.subject_type, doc.period_from, doc.period_to, doc.evaluation_unit),
-		as_dict=True,
+	Competition ranking ("1, 2, 2, 4"); ties keep the oldest card first.  NULL
+	periods and NULL evaluation units are treated as their own bucket.
+	"""
+	card = frappe.qb.DocType("Evaluation Score Card")
+	query = (
+		frappe.qb.from_(card)
+		.select(card.name, card.total_score, card.rank)
+		.where(card.subject_type == doc.subject_type)
+		.where(card.docstatus < 2)
+		.orderby(card.total_score, order=frappe.qb.desc)
+		.orderby(card.creation)
 	)
+	for fieldname in ("period_from", "period_to", "evaluation_unit"):
+		column = card[fieldname]
+		query = query.where(column.isnull() if not doc.get(fieldname) else column == doc.get(fieldname))
+	if doc.flags.ranking_removed or doc.docstatus == 2:
+		query = query.where(card.name != doc.name)
 
-	rank = 0
-	previous = None
-	for index, row in enumerate(rows, start=1):
+	rank, previous = 0, None
+	for index, row in enumerate(query.run(as_dict=True), start=1):
 		if previous is None or flt(row.total_score) < flt(previous):
-			rank = index
-			previous = row.total_score
+			rank, previous = index, row.total_score
+		if cint(row.rank) != rank:
+			frappe.db.set_value("Evaluation Score Card", row.name, "rank", rank, update_modified=False)
 		if row.name == doc.name:
-			if flt(doc.rank) != rank:
-				frappe.db.set_value("Evaluation Score Card", doc.name, "rank", rank,
-									update_modified=False)
-			return
+			doc.rank = rank
 
 
 @frappe.whitelist()
@@ -242,6 +269,7 @@ def build_score_card(subject_type: str, subject: str, criteria_group: str,
 					 evaluation_unit: str, period_from: str | None = None,
 					 period_to: str | None = None) -> str:
 	"""Create a draft score card pre-filled from a criteria group."""
+	frappe.has_permission("Evaluation Score Card", "create", throw=True)
 	if not frappe.db.exists("Evaluation Criteria Group", criteria_group):
 		frappe.throw(_("Criteria Group {0} does not exist").format(criteria_group))
 

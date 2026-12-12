@@ -7,9 +7,6 @@ import re
 from dataclasses import dataclass, field
 from typing import List, Optional
 
-import frappe
-from frappe import _
-
 
 @dataclass
 class ExtractedPerson:

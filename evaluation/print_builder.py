@@ -5,7 +5,6 @@
 from __future__ import annotations
 
 import frappe
-from frappe import _
 
 BASE_STYLE = """
 <style>
@@ -38,7 +37,7 @@ PRINT_FORMATS = [
 			<div class="grid">
 				<div class="cell"><div class="label">Target ID</div><div class="value">{{ doc.name }}</div></div>
 				<div class="cell"><div class="label">Type</div><div class="value">{{ doc.target_type or "-" }}</div></div>
-				<div class="cell"><div class="label">Priority</div><div class="value">{{ doc.priority }} ({{ doc.priority_score }})</div></div>
+				<div class="cell"><div class="label">Priority</div><div class="value">{{ doc.priority_range or "-" }} ({{ doc.priority_score or 0 }})</div></div>
 				<div class="cell"><div class="label">Confidence</div><div class="value">{{ doc.confidence or "-" }}</div></div>
 				<div class="cell"><div class="label">Easting / Northing</div><div class="value">{{ doc.latitude or "-" }}, {{ doc.longitude or "-" }}</div></div>
 				<div class="cell"><div class="label">MGRS</div><div class="value">{{ doc.mgrs or "-" }}</div></div>
@@ -77,7 +76,7 @@ PRINT_FORMATS = [
 				<div class="cell"><div class="label">Observation Date</div><div class="value">{{ frappe.utils.format_date(doc.start_of_event) }}</div></div>
 				<div class="cell"><div class="label">Collection Side</div><div class="value">{{ doc.activity_side }}</div></div>
 				<div class="cell"><div class="label">Observer</div><div class="value">{{ doc.activity_worker or "-" }}</div></div>
-				<div class="cell"><div class="label">Observed Unit</div><div class="value">{{ frappe.utils.get_force_display_name(doc.military_division) }}</div></div>
+				<div class="cell"><div class="label">Observed Unit</div><div class="value">{{ get_force_display_name(doc.military_division) if doc.military_division else "-" }}</div></div>
 				<div class="cell"><div class="label">Governorate</div><div class="value">{{ doc.governorate_name or "-" }}</div></div>
 				<div class="cell"><div class="label">Inferred Posture</div><div class="value">{{ doc.inferred_posture or "-" }}</div></div>
 			</div>
@@ -179,16 +178,35 @@ PRINT_FORMATS = [
 ]
 
 
+def _render_html(spec) -> str:
+	return BASE_STYLE + spec["html"].replace(
+		"{{ classification_bar }}",
+		'<div class="classification">HANDLE VIA SECURE CHANNELS</div>',
+	)
+
+
 def build_print_formats():
-	created = 0
+	"""Create the app's print formats and refresh their HTML on migrate.
+
+	These are standard formats owned by the app (to customise one, duplicate
+	it); fixes to the templates therefore have to reach existing sites.
+	"""
+	created = updated = 0
 	for spec in PRINT_FORMATS:
-		if frappe.db.exists("Print Format", spec["name"]):
-			continue
+		html = _render_html(spec)
 		try:
-			html = BASE_STYLE + spec["html"].replace(
-				"{{ classification_bar }}",
-				'<div class="classification">HANDLE VIA SECURE CHANNELS</div>',
-			)
+			if frappe.db.exists("Print Format", spec["name"]):
+				doc = frappe.get_doc("Print Format", spec["name"])
+				if doc.standard != "Yes" or doc.module != "Evaluation":
+					continue
+				if doc.html == html and doc.custom_format:
+					continue
+				doc.html = html
+				doc.custom_format = 1
+				doc.flags.ignore_permissions = True
+				doc.save(ignore_permissions=True)
+				updated += 1
+				continue
 			frappe.get_doc(
 				{
 					"doctype": "Print Format",
@@ -198,11 +216,11 @@ def build_print_formats():
 					"standard": "Yes",
 					"print_format_type": "Jinja",
 					"html": html,
-					"custom_format": 0,
+					"custom_format": 1,
 				}
 			).insert(ignore_permissions=True, set_name=spec["name"])
 			created += 1
 		except Exception as exc:  # noqa: BLE001
 			frappe.log_error(title=f"Evaluation print format {spec['name']}", message=str(exc))
 	frappe.db.commit()
-	return created
+	return created + updated

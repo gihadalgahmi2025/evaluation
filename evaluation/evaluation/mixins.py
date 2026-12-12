@@ -21,6 +21,7 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 from frappe.utils import cint, cstr, strip_html
+from frappe.utils.nestedset import NestedSet
 
 WHITESPACE_RE = re.compile(r"\s+")
 ARABIC_DIACRITICS_RE = re.compile(r"[\u0617-\u061A\u064B-\u0652]")
@@ -46,6 +47,38 @@ class CodeMixin:
 		value = "".join(CodeMixin.TRANSLITERATION.get(ch, ch) for ch in value)
 		value = re.sub(r"[^0-9A-Za-z]+", separator, value).strip(separator)
 		return value.upper()[:max_length].strip(separator)
+
+
+class TreeMixin(NestedSet):
+	"""Nested-set behaviour for the app's tree doctypes.
+
+	* keeps ``lft`` / ``rgt`` up to date (descendant queries, row-level scope)
+	* a node that has children but is not flagged ``is_group`` (legacy data) is
+	  promoted to a group instead of raising "cannot be a leaf node"
+	* the parent of a new / moved node is flagged ``is_group`` so the tree view
+	  shows it as expandable
+	* deletion runs the controller's own ``on_trash`` (e.g. the linked-record
+	  guard of :class:`MasterRecord`) before the nested-set clean-up
+	"""
+
+	def validate_ledger(self, group_identifier="is_group"):
+		if not self.meta.has_field(group_identifier) or self.get(group_identifier):
+			return
+		if frappe.db.exists(self.doctype, {self.nsm_parent_field: self.name}):
+			self.db_set(group_identifier, 1, update_modified=False)
+
+	def on_update(self):
+		super().on_update()
+		parent = self.get(self.nsm_parent_field)
+		if parent and self.meta.has_field("is_group"):
+			if not frappe.db.get_value(self.doctype, parent, "is_group"):
+				frappe.db.set_value(self.doctype, parent, "is_group", 1, update_modified=False)
+
+	def on_trash(self, allow_root_deletion=False):
+		following = super(NestedSet, self)
+		if hasattr(following, "on_trash"):
+			following.on_trash()
+		NestedSet.on_trash(self)
 
 
 class MasterRecord(CodeMixin, Document):
@@ -124,6 +157,8 @@ def find_links(doctype: str, name: str, limit: int = 20) -> list[dict]:
 	The result is capped at ``limit`` rows so the check stays cheap on big sites;
 	child tables are reported with their parent DocType.
 	"""
+	frappe.has_permission(doctype, "read", name, throw=True)
+	limit = min(cint(limit) or 20, 100)
 	link_fields = get_link_fields(doctype)
 	if not link_fields:
 		return []
@@ -134,6 +169,9 @@ def find_links(doctype: str, name: str, limit: int = 20) -> list[dict]:
 	for df in link_fields:
 		if df.parent == doctype:
 			# self referencing tree/link fields are expected, ignore them
+			continue
+		if not frappe.has_permission(df.parent, "read"):
+			# never reveal the existence of records the user cannot read
 			continue
 
 		rows = frappe.get_all(

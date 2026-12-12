@@ -10,7 +10,15 @@ from __future__ import annotations
 
 import frappe
 from frappe import _
-from frappe.utils import add_days, cint, flt, now_datetime, nowdate
+from frappe.utils import (
+	add_days,
+	add_to_date,
+	cint,
+	escape_html,
+	getdate,
+	now_datetime,
+	nowdate,
+)
 
 LOG_TITLE = "Evaluation scheduled job"
 
@@ -45,8 +53,9 @@ def refresh_observation_freshness():
 		limit_page_length=0,
 	)
 	stale = 0
+	threshold = getdate(threshold)
 	for unit in units:
-		is_stale = not unit.last_observed or unit.last_observed < threshold
+		is_stale = not unit.last_observed or getdate(unit.last_observed) < threshold
 		if is_stale:
 			stale += 1
 			if unit.observation_confidence != "Doubtful":
@@ -54,7 +63,6 @@ def refresh_observation_freshness():
 					"Force Arrangement", unit.name,
 					{"observation_confidence": "Doubtful"}, update_modified=False,
 				)
-	frappe.db.commit()
 	_log(f"refresh_observation_freshness: {stale}/{len(units)} units stale")
 	return stale
 
@@ -103,7 +111,7 @@ def flag_stale_intel():
 		filters={
 			"docstatus": 0,
 			"report_datetime": ("<", cutoff),
-			"linked_target": ("in", [None, ""]),
+			"linked_target": ("is", "not set"),
 		},
 		fields=["name", "subject", "evaluation_unit"],
 		limit_page_length=200,
@@ -126,7 +134,6 @@ def flag_stale_intel():
 			message=_build_stale_intel_message(rows),
 			reference_doctype="Intel Report",
 			reference_name=rows[0].name,
-			now=True,
 		)
 	_log(f"flag_stale_intel: {len(stale)} reports flagged")
 	return len(stale)
@@ -135,15 +142,10 @@ def flag_stale_intel():
 def purge_old_status_logs(days: int = 365):
 	"""Delete target status log rows older than a year."""
 	cutoff = add_days(nowdate(), -cint(days))
-	deleted = frappe.db.sql(
-		"""
-		DELETE FROM `tabTarget Status Log`
-		WHERE changed_on < %s
-		""",
-		(cutoff,),
-	)
-	frappe.db.commit()
-	count = deleted or 0
+	filters = {"parenttype": "Target", "changed_on": ("<", cutoff)}
+	count = frappe.db.count("Target Status Log", filters)
+	if count:
+		frappe.db.delete("Target Status Log", filters)
 	_log(f"purge_old_status_logs: {count} rows removed")
 	return count
 
@@ -179,7 +181,7 @@ def morning_intel_digest():
 		if not recipients:
 			continue
 
-		since = frappe.utils.add_to_date(now_datetime(), hours=-24)
+		since = add_to_date(now_datetime(), hours=-24)
 		stats = {
 			"observations": frappe.db.count(
 				"Daily Activities", {"evaluation_unit": unit, "docstatus": 1,
@@ -190,7 +192,12 @@ def morning_intel_digest():
 								 "report_datetime": (">", since)}
 			),
 			"targets": frappe.db.count(
-				"Target", {"evaluation_unit": unit, "status": "Active"}
+				"Target",
+				{
+					"evaluation_unit": unit,
+					"docstatus": ("<", 2),
+					"workflow_state": ("not in", ["Draft", "Rejected", "Closed"]),
+				},
 			),
 			"critical_threats": frappe.db.count(
 				"Threat Assessment", {"evaluation_unit": unit,
@@ -204,7 +211,6 @@ def morning_intel_digest():
 			recipients=recipients,
 			subject=_("Evaluation morning digest - {0}").format(unit),
 			message=_build_digest_message(unit, stats),
-			now=True,
 		)
 		sent += 1
 	_log(f"morning_intel_digest: {sent} digests sent")
@@ -216,6 +222,8 @@ def morning_intel_digest():
 # ---------------------------------------------------------------------------
 def _unit_recipients(unit: str) -> list[str]:
 	"""Users that should receive notifications for an evaluation unit."""
+	if not frappe.db.has_column("User", "evaluation_units"):
+		return []
 	users = frappe.get_all(
 		"User",
 		filters={
@@ -223,15 +231,21 @@ def _unit_recipients(unit: str) -> list[str]:
 			"user_type": "System User",
 			"evaluation_units": ("like", f"%{unit}%"),
 		},
-		pluck="email",
-		limit_page_length=50,
+		fields=["email", "evaluation_units"],
+		limit_page_length=0,
 	)
-	return [u for u in users if u]
+	# LIKE is only a pre-filter: "Unit 1" must not match "Unit 10"
+	recipients = []
+	for user in users:
+		assigned = {u.strip() for u in (user.evaluation_units or "").replace("\n", ",").split(",")}
+		if unit in assigned and user.email:
+			recipients.append(user.email)
+	return recipients[:50]
 
 
 def _build_digest_message(unit: str, stats: dict) -> str:
 	return f"""
-	<h3>{_('Evaluation morning digest')} - {unit}</h3>
+	<h3>{_('Evaluation morning digest')} - {escape_html(unit)}</h3>
 	<table class="table table-bordered" style="width:auto">
 		<tr><td>{_('Observations (24h)')}</td><td><b>{stats['observations']}</b></td></tr>
 		<tr><td>{_('New intel (24h)')}</td><td><b>{stats['intel']}</b></td></tr>
@@ -243,7 +257,7 @@ def _build_digest_message(unit: str, stats: dict) -> str:
 
 def _build_stale_intel_message(rows: list) -> str:
 	items = "".join(
-		f"<li><a href='/app/intel-report/{r.name}'>{r.name}</a> - {r.subject}</li>"
+		f"<li><a href='/app/intel-report/{r.name}'>{r.name}</a> - {escape_html(r.subject or '')}</li>"
 		for r in rows[:50]
 	)
 	return f"<p>{_('These intel reports have not produced a target for 14 days:')}</p><ul>{items}</ul>"

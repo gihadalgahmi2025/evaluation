@@ -9,12 +9,11 @@ row level permissions (see :mod:`evaluation.permissions`).
 from __future__ import annotations
 
 import frappe
+from evaluation.evaluation.mixins import MasterRecord, TreeMixin
 from frappe import _
 
-from evaluation.evaluation.mixins import MasterRecord
 
-
-class EvaluationUnit(MasterRecord):
+class EvaluationUnit(TreeMixin, MasterRecord):
 	title_field = "unit_name"
 	active_field = "is_default"
 	prevent_delete_if_linked = True

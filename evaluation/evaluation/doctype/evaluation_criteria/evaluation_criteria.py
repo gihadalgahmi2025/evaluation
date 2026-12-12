@@ -5,10 +5,9 @@
 from __future__ import annotations
 
 import frappe
-from frappe import _
-from frappe.utils import flt, cstr
-
 from evaluation.evaluation.mixins import MasterRecord
+from frappe import _
+from frappe.utils import cstr, flt
 
 VALID_TYPES = ("Numeric", "Boolean", "Percentage", "Formula")
 
@@ -63,7 +62,7 @@ def invalidate_criteria_cache():
 @frappe.whitelist()
 def get_criteria_for(applies_to: str) -> list[dict]:
 	"""Return the active criteria of a subject type, ordered for display."""
-	return frappe.get_all(
+	return frappe.get_list(
 		"Evaluation Criteria",
 		filters={"applies_to": applies_to, "is_active": 1},
 		fields=[
@@ -86,6 +85,7 @@ def test_expression(expression: str, value: float = 0, max_value: float = 100,
 		safe_eval,
 	)
 
+	frappe.has_permission("Evaluation Criteria", "read", throw=True)
 	if not (expression or "").strip():
 		frappe.throw(_("Please provide an expression to test"))
 
