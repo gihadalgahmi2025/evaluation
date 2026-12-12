@@ -12,18 +12,18 @@ frappe.ui.form.on("Personality", {
 				"Verified": "green"
 			}[frm.doc.verification_status] || "grey";
 			frm.dashboard.set_message(
-				`<span class="indicator indicator-${status_color}">حالة التحقق: ${frm.doc.verification_status}</span>`,
+				`<span class="indicator indicator-${status_color}">${__("Verification Status")}: ${__(frm.doc.verification_status)}</span>`,
 				true
 			);
 		}
 
 		// زر عرض الأنشطة المرتبطة
 		if (!frm.is_new()) {
-			frm.add_custom_button(__("الأنشطة المرتبطة بهذا الشخص"), function () {
+			frm.add_custom_button(__("Activities Linked to This Person"), function () {
 				frappe.set_route("List", "Daily Activities", {
 					"person_links.personality": frm.doc.name
 				});
-			}, __("الأنشطة"));
+			}, __("Activities"));
 		}
 	}
 });

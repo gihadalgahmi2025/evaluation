@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 
 import frappe
+from frappe import _
 from frappe.utils import flt, nowdate
 
 MAX_LABEL = 140
@@ -22,7 +23,7 @@ def _label(raw_text: str | None, latitude, longitude, mgrs: str | None) -> str:
 		return f"{flt(latitude):.5f}, {flt(longitude):.5f}"
 	if mgrs:
 		return f"MGRS {mgrs.strip().upper()}"[:MAX_LABEL]
-	return (raw_text or "").strip()[:MAX_LABEL] or "إحداثية غير محددة"
+	return (raw_text or "").strip()[:MAX_LABEL] or _("Unspecified coordinate")
 
 
 def _point(latitude, longitude) -> str | None:

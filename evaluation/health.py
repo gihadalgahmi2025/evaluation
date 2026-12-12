@@ -17,6 +17,8 @@ import frappe
 MODULES = (
 	"Evaluation",
 	"Reconnaissance",
+	"Activity Processing Engine",
+	"Data Review Center",
 	"Order Of Battle",
 	"Targeting",
 	"Operations",
@@ -68,8 +70,10 @@ def run_checks(verbose: bool = True) -> dict:
 
 	# ----------------------------------------------------------------- surfaces
 	surfaces = (
-		("Workspaces", frappe.db.count("Workspace", {"module": ("in", MODULES)}), 6),
-		("Reports", frappe.db.count("Report", {"module": ("in", MODULES)}), 15),
+		("Workspaces", frappe.db.count("Workspace", {"module": ("in", MODULES)}), 8),
+		("Sidebars", frappe.db.count("Sidebar", {"module": ("in", MODULES), "standard": 1}), 8),
+		("Dock", frappe.db.count("Dock", {"app": "evaluation", "standard": 1}), 1),
+		("Reports", frappe.db.count("Report", {"module": ("in", MODULES)}), 19),
 		("Print Formats", frappe.db.count("Print Format", {"module": "Evaluation"}), 4),
 		("Workflows", frappe.db.count("Workflow", {"document_type": ("in", [
 			"Daily Activities", "Intel Report", "Target", "Operation Order",

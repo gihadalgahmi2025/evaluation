@@ -15,9 +15,9 @@ frappe.ui.form.on("Target", {
 
 		// زر عرض التقرير الاستخباراتي المصدر
 		if (frm.doc.intel_source) {
-			frm.add_custom_button(__("عرض التقرير الاستخباراتي المصدر"), function () {
+			frm.add_custom_button(__("View Source Intel Report"), function () {
 				frappe.set_route("Form", "Intel Report", frm.doc.intel_source);
-			}, __("التقارير"));
+			}, __("Reports"));
 		}
 	},
 

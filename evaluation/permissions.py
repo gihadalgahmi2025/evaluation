@@ -40,7 +40,6 @@ SCOPED_DOCTYPES = (
 	"Army Chief",
 	"Casualty Report",
 	"Daily Activities",
-	"Enemy Order of Battle",
 	"Evaluation Score Card",
 	"Force Arrangement",
 	"Intel Report",
@@ -307,3 +306,20 @@ __all__ = [
 	"scrub_doc_for_user",
 	"validate_unit_scope",
 ]
+
+
+def check_app_permission() -> bool:
+	"""Whether the Evaluation tile shows on the apps screen and its dock opens.
+
+	Used by ``add_to_apps_screen`` in hooks.py. Website users never see it; desk users
+	need one of the app's roles (or System Manager), so the tile is not offered to
+	people who would land on empty workspaces.
+	"""
+	if frappe.session.user == "Administrator":
+		return True
+	if frappe.get_cached_value("User", frappe.session.user, "user_type") != "System User":
+		return False
+	from evaluation.setup_data import DEFAULT_ROLES
+
+	allowed = {role[0] for role in DEFAULT_ROLES} | {"System Manager"}
+	return bool(allowed & set(frappe.get_roles()))

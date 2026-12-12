@@ -59,7 +59,7 @@
   }
  ],
  "links": [],
- "modified": "2026-07-01 13:39:20.963492",
+ "modified": "2026-12-12 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Evaluation",
  "name": "Readiness Metric",
@@ -107,5 +107,6 @@
  "sort_order": "ASC",
  "states": [],
  "title_field": "metric_name",
- "track_changes": 1
+ "track_changes": 1,
+ "translated_doctype": 1
 }

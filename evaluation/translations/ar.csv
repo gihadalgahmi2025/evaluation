@@ -35,9 +35,7 @@ Movement Method,طريقة الحركة
 Geographic Spread,الانتشار الجغرافي
 Tactic spread,الانتشار التكتيكي
 Management spread,الانتشار الإداري
-Enemy Order of Battle,ترتيب معركة العدو
 Force Arrangement,تشكيل القوات
-Military Divisions,الفرق العسكرية
 Division Size,حجم التشكيل
 Division Type,نوع التشكيل
 Division Type Row,سطر نوع التشكيل
@@ -107,7 +105,7 @@ Confidence,الثقة
 Active,نشط
 Inactive,غير نشط
 Suspended,موقوف
-Left,منسحب
+Left,ترك
 Approved,معتمد
 Rejected,مرفوض
 Draft,مسودة
@@ -127,7 +125,6 @@ Observed Unit Name,اسم الوحدة المرصودة
 Estimated Size,الحجم المقدر
 Estimated Strength,القوة المقدرة
 Unit Type,نوع الوحدة
-Evaluation Unit Name,اسم وحدة التقييم
 Abbreviation,الاختصار
 Is Default,افتراضي
 Parent Evaluation Unit,وحدة التقييم الأم
@@ -166,34 +163,25 @@ Weather,الطقس
 Snapshot Lines,سطور اللقطة
 Linked Activities,الأنشطة المرتبطة
 Target Name,اسم الهدف
-Target Number,رقم الهدف
 Latitude,خط العرض
 Longitude,خط الطول
 MGRS,إحداثيات MGRS
-Elevation,الارتفاع
 Directorate,المديرية
 Priority Score,درجة الأولوية
-Collateral Risk,خطر الأضرار الجانبية
-Recommended Fire,النيران الموصى بها
 Restrike Recommended,إعادة الضرب موصى بها
 No Strike,محظور الضرب
 Valid From,صالح من
 Valid Until,صالح حتى
-CARVER Lines,سطور كارفر
-BDA Lines,سطور تقييم الأضرار
-Status Log,سجل الحالة
 Source,المصدر
 Assigned Unit,الوحدة المكلفة
 Location,الموقع
 Location on Map,الموقع على الخريطة
-Person Full Name,الاسم الكامل
 First Name,الاسم الأول
 Middle Name,الاسم الأوسط
 Last Name,اسم العائلة
 Full Name,الاسم الكامل
 Date of Birth,تاريخ الميلاد
 Date of Joining,تاريخ الالتحاق
-Rank Name,اسم الرتبة
 Military Rank Name,اسم الرتبة العسكرية
 Mobile,الجوال
 Personal Email,البريد الشخصي
@@ -205,7 +193,6 @@ Passport Number,رقم الجواز
 Image,الصورة
 Direct Supervisor,المدير المباشر
 Military Division,التشكيل العسكري
-Designation,المسمى الوظيفي
 Financial Number,الرقم المالي
 Personality Number,رقم الشخصية
 Education,المؤهل العلمي
@@ -283,10 +270,804 @@ Out of Contact,خارج التماس
 In Contact,في التماس
 Encircled,محاصر
 Surrounded,مطوق
-km,كم
-day,يوم
-days,أيام
 Record in use,السجل قيد الاستخدام
 Duplicate observation,رصد مكرر
 Invalid supervisor,مدير غير صالح
-No-strike target,هدف محظور الضرب
+ and {0} more, و{0} أخرى
+1 (lowest) to 5 (highest),من 1 (الأدنى) إلى 5 (الأعلى)
+A critical priority target has been nominated.,تم ترشيح هدف ذي أولوية حرجة.
+A No-Strike target cannot be approved.,لا يمكن اعتماد هدف محظور الضرب.
+A person cannot report to themselves,لا يمكن أن يكون الشخص مرجعًا لنفسه
+A target was raised to Critical priority.,تم رفع أولوية هدف إلى حرجة.
+A unit cannot be its own parent,لا يمكن أن تكون الوحدة أمًّا لنفسها
+Abbreviation {0} is already used by {1},الاختصار {0} مستخدم بالفعل في {1}
+Active Criteria,المعايير النشطة
+Active Days,أيام النشاط
+Active Observers,المراقبون النشطون
+Active Targets,الأهداف النشطة
+Active targets,الأهداف النشطة
+Activities,الأنشطة
+Activities by Side,الأنشطة حسب الجهة
+Activities Linked to This Person,الأنشطة المرتبطة بهذا الشخص
+Activities Observed for This Formation,الأنشطة المرصودة لهذا التشكيل
+Activity Intelligence Report,تقرير استخبارات الأنشطة
+Activity Name,اسم النشاط
+Activity processed by the Activity Processing Engine,تمت معالجة النشاط بواسطة محرك معالجة الأنشطة
+Activity Processing Engine,محرك معالجة الأنشطة
+Activity Side Name,اسم جهة النشاط
+Activity {0} linked to the formation,تم ربط النشاط {0} بالتشكيل
+Add at least one criterion to the group,أضف معيارًا واحدًا على الأقل إلى المجموعة
+Add to Transit,إضافة إلى العبور
+Additional details,تفاصيل إضافية
+Address & Contacts,معلومات الاتصال والعنوان
+Adjustment,التعديل
+Administrative,إداري
+Administrative Spread Points,نقاط الانتشار الإداري
+Admiralty,تصنيف الأميرالية
+Affected Unit,الوحدة المتأثرة
+Air Defence,الدفاع الجوي
+Air Defence Battery,بطارية دفاع جوي
+Air Defence Gun,مدفع دفاع جوي
+Air Defence Missile,صاروخ دفاع جوي
+Airfield,مطار عسكري
+Ammo Critical,ذخيرة حرجة
+ammunition,الذخيرة
+Ammunition Depot,مستودع ذخيرة
+Ammunition Lines,سطور الذخيرة
+Ammunition Stocks,مخزون الذخيرة
+An active operation must have assigned enemy units,يجب أن تكون للعملية النشطة وحدات معادية مسندة
+An intel source is mandatory before approving a target.,مصدر الاستخبارات إلزامي قبل اعتماد الهدف.
+An observation for {0} on {1} with the same topic already exists: {2},يوجد بالفعل رصد لـ {0} بتاريخ {1} بنفس الموضوع: {2}
+Anti-Tank Guided Missile,صاروخ موجه مضاد للدروع
+Approval Decision,قرار الاعتماد
+Approve,موافقة
+Approved score cards are frozen and cannot be edited.,بطاقات التقييم المعتمدة مجمدة ولا يمكن تعديلها.
+Armoured,مدرعات
+Army,جيش
+Army Commander,قائد الجيش
+Army Group,مجموعة جيوش
+Artillery,مدفعية
+Artillery 122mm,مدفعية 122 ملم
+Artillery 130mm,مدفعية 130 ملم
+Artillery 152mm,مدفعية 152 ملم
+Artillery 155mm,مدفعية 155 ملم
+Artillery Battery,بطارية مدفعية
+Assessed By,قيّمه
+Assessed On,تاريخ التقييم
+Assessment,التقييم
+Assessment Date,تاريخ التقييم
+Assessment date cannot be in the future,لا يمكن أن يكون تاريخ التقييم في المستقبل
+Assessment Datetime,تاريخ ووقت التقييم
+Assigned Enemy Units,الوحدات المعادية المسندة
+"Audit log records cannot be deleted, to preserve the integrity of the history.",لا يمكن حذف سجلات التدقيق، للمحافظة على سلامة السجل التاريخي.
+Auto Intel Report,تقرير استخباري تلقائي
+Automatic candidate (similarity {0}),مرشح تلقائي (تشابه {0})
+Automatically linked to activity {0} (similarity {1}),مرتبط تلقائيًا بالنشاط {0} (تشابه {1})
+Average Score,متوسط الدرجة
+Avg Score,متوسط الدرجة
+Avg Strength,متوسط القوة
+Avg Strength After,متوسط القوة بعد الخسائر
+Avg Strength Pct,متوسط نسبة القوة
+Avg Threat Score,متوسط درجة التهديد
+Aviation,طيران
+Bank,مصرف
+Bank A/C No.,رقم الحساب المصرفي
+Bank Details,تفاصيل البنك
+Bank Name,اسم البنك
+Baseline,خط الأساس
+Battalion,كتيبة
+Battle Damage Assessment,تقييم أضرار المعركة
+BDA Assessment Lines,سطور تقييم الأضرار
+BDA assessment recommends a follow up strike.,يوصي تقييم الأضرار بضربة لاحقة.
+Best Score,أفضل درجة
+Bio / Cover Letter,السيرة الذاتية / رسالة الغلاف
+Bridge,جسر
+Brigade,لواء
+Brigadier General,عميد
+Cannot delete {0} <b>{1}</b>: it is linked to {2}.<br>Deactivate it instead.,لا يمكن حذف {0} <b>{1}</b>: إنه مرتبط بـ {2}.<br>قم بتعطيله بدلًا من ذلك.
+Cannot move an operation from {0} to {1},لا يمكن نقل العملية من {0} إلى {1}
+Capability (1-5),القدرة (1-5)
+Capability Status,حالة القدرة
+Captain,نقيب
+CARVER Analysis,تحليل كارفر
+CARVER Analysis Lines,سطور تحليل كارفر
+CARVER score must be between {0} and {1},يجب أن تكون درجة كارفر بين {0} و{1}
+CARVER Total,مجموع كارفر
+Cash,نقد
+Casualties,الخسائر
+Changed By,تم التغيير بواسطة
+Changed On,تاريخ التغيير
+Chemical,كيميائي
+Cheque,شيك
+Circular reporting chain detected at {0},تم اكتشاف تسلسل مرجعي دائري عند {0}
+Class,الصنف
+Class / Percentage,الفئة / النسبة المئوية
+Class Code,رمز الصنف
+Class I - Subsistence,الصنف الأول - الإعاشة
+Class II - Clothing & Individual Equipment,الصنف الثاني - الملابس والتجهيزات الفردية
+Class III - POL (Fuel & Lubricants),الصنف الثالث - الوقود والزيوت
+Class IV - Construction Materials,الصنف الرابع - مواد البناء والتحصين
+Class IX - Repair Parts,الصنف التاسع - قطع الغيار
+Class Name,اسم الصنف
+Class V - Ammunition,الصنف الخامس - الذخيرة
+Class VI - Personal Demand Items,الصنف السادس - المواد الشخصية
+Class VII - Major End Items,الصنف السابع - المعدات الرئيسية
+Class VIII - Medical Supplies,الصنف الثامن - الإمدادات الطبية
+Class X - Non-Military Programs,الصنف العاشر - البرامج غير العسكرية
+Click the map to add a spread point and a table row. Delete a marker or a row to update both.,انقر على الخريطة لإضافة نقطة انتشار وسطر في الجدول. احذف علامة أو سطرًا لتحديث الاثنين معًا.
+"Click the map to fill latitude and longitude, or type coordinates to place the marker.",انقر على الخريطة لتعبئة خط العرض وخط الطول، أو اكتب الإحداثيات لوضع العلامة.
+Collection Side,جهة الرصد
+Colonel,عقيد
+Combat Effectiveness,الفعالية القتالية
+Combat Effectiveness Lines,سطور الفعالية القتالية
+Command and Control,القيادة والسيطرة
+Command Post,مركز قيادة
+Command Relationship,علاقة القيادة
+Commander Intent,نية القائد
+Commitment %,نسبة الزج %
+Communications,الاتصالات
+Communications Integrity,سلامة الاتصالات
+Communications Node,عقدة اتصالات
+Concept of Operations,مفهوم العمليات
+Confidence (%),الثقة (%)
+Confidence Level,مستوى الثقة
+Confirmation Date,تاريخ التأكيد
+Contact Status,حالة التماس
+Contract End Date,تاريخ نهاية العقد
+Contribution %,المساهمة %
+Coordinates (latitude/longitude or MGRS) are mandatory before approving a target.,الإحداثيات (خط العرض/خط الطول أو MGRS) إلزامية قبل اعتماد الهدف.
+Corporal,عريف
+Corps,فيلق
+Cost to Company (CTC),التكلفة على الشركة (CTC)
+Create Daily Activities,إنشاء نشاط يومي
+Create Evaluation Score Card,إنشاء بطاقة تقييم
+Create Evaluation Unit,إنشاء وحدة تقييم
+Create Force Arrangement,إنشاء تشكيل قوات
+Create Intel Report,إنشاء تقرير استخباري
+Create Score Card,إنشاء بطاقة تقييم
+Create Target,إنشاء هدف
+Created from observation {0}{1},أُنشئ من الرصد {0}{1}
+created_pending,أُنشئ بانتظار الاعتماد
+Creates Intel,ينشئ تقريرًا استخباريًا
+Creator of the report,منشئ التقرير
+Credibility,المصداقية
+Criteria Group {0} does not exist,مجموعة المعايير {0} غير موجودة
+Criterion,المعيار
+Criterion Type must be one of {0},يجب أن يكون نوع المعيار أحد: {0}
+Criterion {0} already exists for {1},المعيار {0} موجود بالفعل لـ {1}
+Criterion {0} is listed twice in this group,المعيار {0} مدرج مرتين في هذه المجموعة
+Critical Ammo,ذخيرة حرجة
+Critical Level,المستوى الحرج
+Critical target nominated: {0},تم ترشيح هدف حرج: {0}
+Critical target: {0},هدف حرج: {0}
+Critical Threats,التهديدات الحرجة
+Critical threats,التهديدات الحرجة
+Current Address Is,العنوان الحالي هو
+Current Posture,الوضع الحالي
+Daily Consumption,الاستهلاك اليومي
+Daily Observation,الرصد اليومي
+Damage Level,مستوى الضرر
+Data Change Log,سجل تغييرات البيانات
+Data Review Center,مركز المراجعة والاعتماد
+Data Review Decision,قرار مراجعة البيانات
+Data Review Queue,قائمة مراجعة البيانات
+Data Review Queue Report,تقرير قائمة مراجعة البيانات
+Date and Time of Registration,تاريخ ووقت التسجيل
+Date of Birth & Date of Joining,تاريخ الميلاد وتاريخ الالتحاق
+Date of Birth cannot be in the future,لا يمكن أن يكون تاريخ الميلاد في المستقبل
+Date of Issue,تاريخ الإصدار
+Date Of Retirement,تاريخ التقاعد
+Days of Supply,أيام الإمداد
+Decided By,تم اتخاذ القرار بواسطة
+Decided On,تاريخ القرار
+Decision,القرار
+Decision Record,سجل القرار
+Decisions taken by reviewers on items in the data review queue.,القرارات التي اتخذها المراجعون على عناصر قائمة مراجعة البيانات.
+Default Spread Type,نوع الانتشار الافتراضي
+Default Visible,ظاهر افتراضيًا
+Dependency Division Size,حجم التشكيل التابع له
+Dependency Division Type,نوع التشكيل التابع له
+Depends On Task Code,يعتمد على رمز المهمة
+Desired Effect,الأثر المطلوب
+Desk user of this person - grants access to the records of this person's Evaluation Unit.,مستخدم النظام المرتبط بهذا الشخص - يمنحه صلاحية الوصول إلى سجلات وحدة التقييم الخاصة به.
+Detailed Classifications,التصنيفات التفصيلية
+Detective,الكاشف
+Detective Rate,نسبة الكشف
+Directorate Name,اسم المديرية
+Directorates Name,اسم المديرية
+Discipline,الانضباط
+Distinct Units,الوحدات المختلفة
+Division,فرقة
+Division Type Name,اسم نوع التشكيل
+Divorced,مطلق
+Draft target {0} created,تم إنشاء مسودة الهدف {0}
+DTG,مجموعة التاريخ والوقت
+Due,الموعد النهائي
+Duplicate criterion,معيار مكرر
+Duplicate phase: {0},مرحلة مكررة: {0}
+Easting / Northing,الإحداثي الشرقي / الشمالي
+Echelon,المستوى
+Educational Qualification,المؤهلات العلمية
+Emergency Contact,الاتصال في حالات الطوارئ
+Emergency Contact Name,اسم جهة اتصال الطوارئ
+Emergency Phone,هاتف حالات الطوارئ
+Employee,الموظف
+Employee Number,رقم الموظف
+End Datetime,تاريخ ووقت الانتهاء
+End Datetime cannot be earlier than Start Datetime,لا يمكن أن يكون تاريخ ووقت الانتهاء قبل تاريخ ووقت البدء
+"Enemy observation report. Submitting updates observed enemy units, intel, targets, and situation from this record.",تقرير رصد العدو. يؤدي اعتماده إلى تحديث الوحدات المعادية المرصودة والاستخبارات والأهداف والموقف انطلاقًا من هذا السجل.
+Enemy operation you are tracking. Link Daily Activities to its tasks instead of typing task codes.,عملية العدو التي تتابعها. اربط الأنشطة اليومية بمهامها بدلًا من كتابة رموز المهام.
+"Enemy order of battle: identity, estimated strength, spread, readiness, posture and sustainment. Updated from Daily Activities.",ترتيب معركة العدو: الهوية والقوة المقدرة والانتشار والجاهزية والوضع والإسناد اللوجستي. يُحدَّث من الأنشطة اليومية.
+Enemy personality dossier used in scoring and intelligence on the enemy order of battle.,ملف شخصية معادية يُستخدم في التقييم والاستخبارات على ترتيب معركة العدو.
+Enemy situation compiled from Daily Activities against Force Arrangement (enemy order of battle).,موقف العدو مجمّعًا من الأنشطة اليومية مقابل تشكيل القوات (ترتيب معركة العدو).
+Enemy target with CARVER analysis and BDA assessment. Subject to approval workflow.,هدف معادٍ مع تحليل كارفر وتقييم الأضرار. يخضع لسير عمل الاعتماد.
+Enemy Unit,الوحدة المعادية
+Enemy Unit Identity,هوية الوحدة المعادية
+Energy,الطاقة
+Engagement Force Name,اسم قوة الاشتباك
+Engineering,الهندسة
+Engineering Support,الإسناد الهندسي
+Entities extracted,الكيانات المستخرجة
+Entities extracted successfully.,تم استخراج الكيانات بنجاح.
+Entity,كيان
+Entity Match Candidate,مرشح مطابقة الكيان
+Entity Summary,ملخص الكيانات
+Equipment Availability,توفر العتاد
+Equipment Losses,خسائر العتاد
+Equipment Serviceability,صلاحية العتاد
+Estimated Readiness,الجاهزية المقدرة
+Eval Unit,وحدة التقييم
+Evaluation app initialised successfully.,تمت تهيئة تطبيق التقييم بنجاح.
+Evaluation Commander,قائد التقييم
+Evaluation Designation Name,اسم المسمى الوظيفي
+Evaluation Fires Officer,ضابط النيران
+Evaluation Intel Officer,ضابط الاستخبارات
+Evaluation Logistics Officer,ضابط الإمداد
+Evaluation Manager,مدير التقييم
+Evaluation morning digest,الملخص الصباحي للتقييم
+Evaluation morning digest - {0},الملخص الصباحي للتقييم - {0}
+Evaluation Ops Officer,ضابط العمليات
+Evaluation Overview,نظرة عامة على التقييم
+Evaluation Score Trend,اتجاه درجات التقييم
+Evaluation Setup,إعداد التقييم
+Evaluation Unit Details,تفاصيل وحدة التقييم
+Evaluation Units,وحدات التقييم
+Evaluation User,مستخدم التقييم
+Evaluation: {0} stale intel report(s) in {1},التقييم: {0} تقرير استخباري متقادم في {1}
+Evidence of the level of training,شواهد مستوى التدريب
+Exit,خروج
+Exit Interview Held On,أجريت مقابلة الخروج
+Exponent too large in formula,الأس كبير جدًا في المعادلة
+Extract and Review Entities,استخراج الكيانات ومراجعتها
+Extracted,تم الاستخراج
+Extracted Value,القيمة المستخرجة
+Extracting entities from the activity...,جارٍ استخراج الكيانات من النشاط...
+Extraction Complete,اكتمل الاستخراج
+Factor,العامل
+Factor Group,مجموعة العامل
+Factor Name,اسم العامل
+Family Background,معلومات عن العائلة
+Field Marshal,مشير
+Field recon and other collection on the enemy. Daily Activities can create these automatically when you submit an observation.,الاستطلاع الميداني وغيره من وسائل جمع المعلومات عن العدو. يمكن للأنشطة اليومية إنشاؤها تلقائيًا عند اعتماد الرصد.
+Filled automatically from the observation date.,يُعبأ تلقائيًا من تاريخ الرصد.
+Filled when you link a task from the observed operation. Use Load tasks from operation.,"يُعبأ عند ربط مهمة من العملية المرصودة. استخدم ""تحميل المهام من العملية""."
+Final Value,القيمة النهائية
+Final Value After Approval,القيمة النهائية بعد الاعتماد
+Fire Support,الإسناد الناري
+Fire Support Assets,وسائط الإسناد الناري
+Fire Support Units,وحدات الإسناد الناري
+First Lieutenant,ملازم أول
+First Observation,أول رصد
+Force Unit,وحدة قوات
+Formation,التشكيل
+Formation linked: {0},تم ربط التشكيل: {0}
+Formation pending review: {0},تشكيل بانتظار المراجعة: {0}
+Formations,التشكيلات
+Formula error,خطأ في المعادلة
+Formula errors,أخطاء المعادلة
+Formula Expression is required for Formula criteria,تعبير المعادلة مطلوب لمعايير المعادلة
+Formula is too long (max {0} characters),المعادلة طويلة جدًا (الحد الأقصى {0} حرفًا)
+Fresh (under 1 hour),حديث (أقل من ساعة)
+From Status,من الحالة
+Fuel Depot,مستودع وقود
+Fuel Reserves,احتياطي الوقود
+General Staff,هيئة الأركان العامة
+Generated {0},أُنشئ في {0}
+Generated {0} by {1},أُنشئ في {0} بواسطة {1}
+Generates Target,ينشئ هدفًا
+Geographic Dependency,التبعية الجغرافية
+Geographic Spread Points,نقاط الانتشار الجغرافي
+Geography,الجغرافيا
+Getting Ready,الاستعداد
+"Good morning,",صباح الخير،
+Governorate Name,اسم المحافظة
+Governorates Name,اسم المحافظة
+Graduate,جامعي
+Group applies to {0} but the card evaluates {1},المجموعة تنطبق على {0} لكن البطاقة تقيّم {1}
+"Group {0} applies to {1}, not {2}",المجموعة {0} تنطبق على {1} وليس على {2}
+Guided Missile Fists,قبضات الصواريخ الموجهة
+HANDLE VIA SECURE CHANNELS,يُتداول عبر القنوات الآمنة فقط
+Headquarters,مقر قيادة
+Health Details,تفاصيل الحالة الصحية
+Here is the overnight reconnaissance picture for {0}:,إليك صورة الاستطلاع الليلية لـ {0}:
+"Here you can maintain family details like name and occupation of parent, spouse and children",هنا يمكنك إدراج تفاصيل عائلية مثل اسم العائلة ومهنة الزوج، الوالدين والأطفال
+"Here you can maintain height, weight, allergies, medical concerns etc",هنا يمكنك ادراج تفاصيل عن الحالة الصحية مثل الطول والوزن، الحساسية، المخاوف الطبية
+IBAN,رقم الآيبان (IBAN)
+Include Groups,تضمين المجموعات
+Individual,فرد
+Infantry,مشاة
+Inferred Posture,الوضع المستنتج
+Infers Posture,يستنتج الوضع
+Influencer,المؤثر
+Influencer Rate,نسبة التأثير
+Information,المعلومات
+Infrastructure,البنية التحتية
+Insulation Name,اسم العزلة
+Insulations,العزل
+Insulations Name,اسم العزلة
+Intel by Source,الاستخبارات حسب المصدر
+Intel Produced,التقارير الاستخبارية المنتجة
+Intel Raised,التقارير الاستخبارية المرفوعة
+Intel report {0} submitted,تم اعتماد التقرير الاستخباري {0}
+Intelligence,الاستخبارات
+Intelligence Analyst,محلل استخبارات
+Intelligence Links,الروابط الاستخبارية
+Intelligence Source,المصدر الاستخباري
+Intelligence Support,الإسناد الاستخباري
+Intent (1-5),النية (1-5)
+INTREP,تقرير استخباري
+Invalid expression: {0},تعبير غير صالح: {0}
+Invalid review decision: {0},قرار مراجعة غير صالح: {0}
+Invalid status: {0},حالة غير صالحة: {0}
+Item Group,مجموعة الصنف
+Item Name,اسم السلعة
+"Items awaiting human review and approval before they are added to the central records (persons, locations, formations, etc.).",عناصر بانتظار المراجعة والاعتماد البشري قبل إضافتها إلى السجلات المركزية (أشخاص، مواقع، تشكيلات، إلخ).
+Items Pending Review,عناصر بانتظار المراجعة
+Joined,الالتحاق
+Joining,الانضمام
+KIA,قتيل
+Last Activity,آخر نشاط
+Last Daily Activity,آخر نشاط يومي
+Last Evaluated,آخر تقييم
+Last Observation,آخر رصد
+Last Observed,آخر رصد
+Last Report,آخر تقرير
+Last Situation Report,آخر تقرير موقف
+Latitude must be between -90 and 90,يجب أن يكون خط العرض بين -90 و90
+Launchers,منصات إطلاق
+Layer Key,مفتاح الطبقة
+Layer Name,اسم الطبقة
+Leadership Quality,جودة القيادة
+Legacy placeholder. Use Force Arrangement geolocation fields or the COP page.,عنصر قديم محتفظ به للتوافق. استخدم حقول الموقع الجغرافي في تشكيل القوات أو صفحة خريطة الموقف العملياتي المشترك.
+Lieutenant Colonel,مقدم
+Lieutenant General,فريق
+linked,تم الربط
+Linked Activity,النشاط المرتبط
+Linked Target,الهدف المرتبط
+Linked Targets,الأهداف المرتبطة
+Linked to unit {0} ({1}). {2},مرتبط بالوحدة {0} ({1}). {2}
+linked_activity,تم ربط النشاط
+Location Map,خريطة الموقع
+Location: {0},الموقع: {0}
+Logistics,الإمداد
+logistics,الإمداد
+Logistics and Ammunition,الإمداد والذخيرة
+Logistics and Sustainment,الإمداد والإسناد
+Logistics Lines,سطور الإمداد
+Logistics Officer,ضابط إمداد
+Logistics Pipeline,خط الإمداد
+Logistics Support,الإسناد اللوجستي
+Longitude must be between -180 and 180,يجب أن يكون خط الطول بين -180 و180
+Lowest Score,أدنى درجة
+Major General,لواء
+Major/Optional Subjects,المواد الرئيسية والاختيارية التي تم دراستها
+Manning Level,مستوى الملاك
+Manoeuvre Forces,قوات المناورة
+Map Snapshot Hash,بصمة لقطة الخريطة
+Married,متزوج
+Match Score,درجة التطابق
+Matched Record,السجل المطابق
+Matched Record Type,نوع السجل المطابق
+Max Capability,أقصى قدرة
+Max Intent,أقصى نية
+Max Opportunity,أقصى فرصة
+Max Value (normalization),القيمة القصوى (للتطبيع)
+Max Value is required for {0} criteria,القيمة القصوى مطلوبة لمعايير {0}
+Means of Transport,وسيلة النقل
+Mechanized Infantry,مشاة ميكانيكية
+Medical,طبي
+Medical Corps,السلاح الطبي
+Medical Support,الإسناد الطبي
+Merge,دمج
+Merge Into,دمج في
+Merged,تم الدمج
+Merged into {0},تم الدمج في {0}
+Metric,المقياس
+Metric Name,اسم المقياس
+MGRS Coordinates,إحداثيات MGRS
+MIA,مفقود
+Military Police,الشرطة العسكرية
+Missile Launcher,منصة إطلاق صواريخ
+Missile Platforms,منصات صاروخية
+Mobility,الحركية
+Mobility / Transport,الحركية / النقل
+Moral and Political Guidance,التوجيه المعنوي والسياسي
+Morale,الروح المعنوية
+Mortar 120mm,هاون 120 ملم
+Mortar 60mm,هاون 60 ملم
+Mortar 81mm,هاون 81 ملم
+Most Dangerous COA (MDCOA),مسار العمل الأخطر (MDCOA)
+Most Likely COA (MLCOA),مسار العمل الأرجح (MLCOA)
+Movement and Roads,الحركة والطرق
+Multiple Launch Rocket System,راجمة صواريخ
+Name Road,اسم الطريق
+NATO Rating,تصنيف الناتو
+Naval,بحرية
+Never observed,لم يُرصد مطلقًا
+New intel (24h),استخبارات جديدة (24 ساعة)
+"New record created from activity {0}, awaiting approval",سجل جديد أُنشئ من النشاط {0} بانتظار الاعتماد
+New Workplace,مكان العمل الجديد
+No entities extracted,لا توجد كيانات مستخرجة
+No Match,لا يوجد تطابق
+No observation for {0},لا يوجد رصد لـ {0}
+Nominate Target,ترشيح هدف
+Nominates Target,يرشح هدفًا
+Notice (days),إشعار (أيام)
+Objective,الهدف
+Objective (Mission),الهدف (المهمة)
+Observation Confidence,ثقة الرصد
+Observation Date,تاريخ الرصد
+Observation date cannot be in the future,لا يمكن أن يكون تاريخ الرصد في المستقبل
+Observation Topic,موضوع الرصد
+Observation Trend,اتجاه الرصد
+Observations,الرصد
+Observations (24h),الرصد (24 ساعة)
+Observations Today,رصد اليوم
+Observed Activity Type,نوع النشاط المرصود
+Observed Combat Elements,العناصر القتالية المرصودة
+Observed Commanders,القادة المرصودون
+Observed Commitment %,نسبة الزج المرصودة %
+Observed Enemy Command,قيادة العدو المرصودة
+Observed Enemy Operation,عملية العدو المرصودة
+Observed enemy unit,الوحدة المعادية المرصودة
+Observed Engagement Elements,عناصر الاشتباك المرصودة
+Observed Reinforcements,التعزيزات المرصودة
+Observed Status,الحالة المرصودة
+Observed Strength Change,تغير القوة المرصود
+Observed Unit,الوحدة المرصودة
+Observed Unit Name is required,اسم الوحدة المرصودة مطلوب
+Observed Units,الوحدات المرصودة
+Observer,المراقب
+Observers,المراقبون
+Offer Date,تاريخ العرض
+Old Parent,الأصل القديم
+Old Value,القيمة السابقة
+On Hand,متوفر
+Only draft score cards can be rebuilt from a group,لا يمكن إعادة بناء بطاقات التقييم من مجموعة إلا وهي مسودة
+Only numbers are allowed in formulas,يُسمح بالأرقام فقط في المعادلات
+Only submitted observations can be processed.,لا يمكن معالجة إلا الرصد المعتمد.
+Open COP Map,فتح خريطة الموقف العملياتي
+Open Evaluation,فتح التقييم
+Open Intel,الاستخبارات المفتوحة
+Open report,فتح التقرير
+Open Setup,فتح الإعداد
+Operation Name,اسم العملية
+Operation Task Code,رمز مهمة العملية
+Operation Task Links,روابط مهام العملية
+Operation Task Row,سطر مهمة العملية
+Operation Type,نوع العملية
+Operational,عملياتي
+Operations Officer,ضابط عمليات
+Operations Overview,نظرة عامة على العمليات
+Operations Running,العمليات الجارية
+Opportunity (1-5),الفرصة (1-5)
+Organization,منظمة
+Overall Threat,التهديد الإجمالي
+Overall Threat Level,مستوى التهديد الإجمالي
+Owned,مملوك
+Parent Activity Side,جهة النشاط الأم
+Parent Target Category,تصنيف الهدف الأم
+Parent Unit,الوحدة الأم
+Passport Details,تفاصيل جواز السفر
+Pending Processing,بانتظار المعالجة
+Pending Reviews,المراجعات المعلقة
+Pending Reviews Count,عدد المراجعات المعلقة
+Period To cannot be earlier than Period From,"لا يمكن أن يكون ""إلى تاريخ"" قبل ""من تاريخ"""
+Permanent Address Is,العنوان الدائم هو
+Person linked: {0},تم ربط الشخص: {0}
+Person pending review: {0},شخص بانتظار المراجعة: {0}
+Personnel and equipment losses against an observed enemy unit.,خسائر الأفراد والعتاد لوحدة معادية مرصودة.
+Personnel Casualties,خسائر الأفراد
+Personnel Concentrations,تجمعات الأفراد
+Personnel Strength,قوة الأفراد
+Phase Name,اسم المرحلة
+Phase Order,ترتيب المرحلة
+Phases,المراحل
+Place of Issue,مكان الإصدار
+Platoon,فصيلة
+Please enter a first name or the full name,يرجى إدخال الاسم الأول أو الاسم الكامل
+Please provide an expression to test,يرجى إدخال تعبير لاختباره
+Please select the {0} this score card evaluates,يرجى اختيار {0} الذي تقيّمه بطاقة التقييم هذه
+Please set {0} before moving the target to {1},يرجى تعيين {0} قبل نقل الهدف إلى {1}
+"Possible matches for entities extracted from activities, shown to the user to pick one or to confirm there is no match.",المطابقات المحتملة للكيانات المستخرجة من الأنشطة، تُعرض على المستخدم لاختيار أحدها أو تأكيد عدم وجود تطابق.
+Post Graduate,دراسات عليا
+Posture,الوضع
+Posture Breakdown,توزيع الأوضاع
+POW,أسير
+Power Station,محطة كهرباء
+Previous Posture,الوضع السابق
+Previous Work Experience,خبرة العمل السابق
+Priority Analysis,تحليل الأولوية
+Priority Range,نطاق الأولوية
+Priority score,درجة الأولوية
+Processed,تمت المعالجة
+processed,تمت المعالجة
+Proposed Value,القيمة المقترحة
+Qualification,المؤهل
+Quantity Lost,الكمية المفقودة
+queued_for_review,أُدرج للمراجعة
+Radar,رادار
+Radar Site,موقع رادار
+Rank units by evaluation score cards.,ترتيب الوحدات حسب بطاقات التقييم.
+readiness,الجاهزية
+Readiness Changes,تغيرات الجاهزية
+Readiness Lines,سطور الجاهزية
+Readiness Metrics,مقاييس الجاهزية
+Readiness Pct,نسبة الجاهزية
+Readiness Snapshot,لقطة الجاهزية
+Realist,الواقعي
+Realist Rate,النسبة الواقعية
+Reason for Leaving,سبب ترك العمل
+Recompute Priorities,إعادة حساب الأولويات
+Recon Overview,نظرة عامة على الاستطلاع
+Reconnaissance Controller,مسؤول الاستطلاع
+Red Supply Lines,سطور الإمداد الحمراء
+Regiment,فوج
+Reinforcement Force Name,اسم قوة التعزيز
+Reject,رفض
+Relation,علاقة
+Reliability,الموثوقية
+Relieving Date,تاريخ إنهاء الخدمة
+Remarks,ملاحظات
+Rented,مؤجر
+Report datetime cannot be in the future,لا يمكن أن يكون تاريخ ووقت التقرير في المستقبل
+Reported,تاريخ الإبلاغ
+Reported by {0} on {1},أبلغ عنه {0} في {1}
+Reporting Source,مصدر الإبلاغ
+Reports to,إرسال التقارير إلى
+"Reports: {0} created, {1} updated",التقارير: أُنشئ {0}، وحُدّث {1}
+Resignation Letter Date,تاريخ رسالة الاستقالة
+Restrike,إعادة الضرب
+Restrike Needed,يحتاج إعادة ضرب
+Resulting,الناتج
+Review Decision,قرار المراجعة
+Review ID,رقم المراجعة
+Review Item,عنصر المراجعة
+Review item {0} was already decided ({1}).,تم البت في عنصر المراجعة {0} مسبقًا ({1}).
+Review Setup Workspace,مراجعة مساحة عمل الإعداد
+review_approved,اعتُمد بعد المراجعة
+review_archived,أُرشف بعد المراجعة
+review_merged,دُمج بعد المراجعة
+review_rejected,رُفض بعد المراجعة
+Reviewed,تمت مراجعته
+Reviewed By,تمت المراجعة بواسطة
+Reviewed On,تاريخ المراجعة
+Reviewer Notes,ملاحظات المراجع
+Road and Movement Waypoints,نقاط الطرق ومسارات الحركة
+Row {0}: CARVER criterion {1} is listed twice,السطر {0}: معيار كارفر {1} مدرج مرتين
+Row {0}: CARVER score must be between {1} and {2},السطر {0}: يجب أن تكون درجة كارفر بين {1} و{2}
+Row {0}: casualty count cannot be negative,السطر {0}: لا يمكن أن يكون عدد الخسائر سالبًا
+"Row {0}: criterion {1} applies to {2}, not {3}",السطر {0}: المعيار {1} ينطبق على {2} وليس على {3}
+Row {0}: quantity lost cannot be negative,السطر {0}: لا يمكن أن تكون الكمية المفقودة سالبة
+Row {0}: unit {1} appears twice in the snapshot,السطر {0}: الوحدة {1} مكررة في اللقطة
+Row {0}: {1} must be between 1 and {2},السطر {0}: يجب أن يكون {1} بين 1 و{2}
+rows must be a list of objects,يجب أن تكون السطور قائمة من الكائنات
+Salary,الراتب
+Salary Currency,عملة الراتب
+Salary Mode,طريقة تحصيل الراتب
+School Location,موقع المدرسة
+School/University,مدرسة / جامعة
+Score,الدرجة
+Score (1-5),الدرجة (1-5)
+Score card {0} approved,تم اعتماد بطاقة التقييم {0}
+Score Cards,بطاقات التقييم
+Score Cards by Unit,بطاقات التقييم حسب الوحدة
+Scoring,التقييم بالدرجات
+Second Lieutenant,ملازم ثانٍ
+Sector,القطاع
+Secure,تأمين
+Seize,استيلاء
+Select the Personality to merge into,اختر الشخصية المراد الدمج فيها
+Self-Propelled Guns,مدافع ذاتية الحركة
+Sergeant,رقيب
+Share Pct,النسبة
+Short biography for website and other publications.,نبذة على موقع الويب وغيره من المنشورات.
+Signal,إشارة
+Signals,الإشارة
+Single,أعزب
+SITREP,تقرير الموقف
+Situation Reports,تقارير الموقف
+Soldier,جندي
+Some criteria could not be evaluated:<br>{0},تعذر تقييم بعض المعايير:<br>{0}
+Source Activity,النشاط المصدر
+Source Daily Activity,النشاط اليومي المصدر
+Source Reliability,موثوقية المصدر
+Source Type,نوع المصدر
+Special,خاص
+Special Forces,قوات خاصة
+Specialized,تخصصي
+Spread,الانتشار
+Spread Changes,تغيرات الانتشار
+Spread Map,خريطة الانتشار
+Spread Type,نوع الانتشار
+Squad,حضيرة
+Staff Sergeant,رقيب أول
+Standby Type,نوع الجاهزية
+Start Datetime,تاريخ ووقت البدء
+Status Change Log,سجل تغير الحالة
+Status History,سجل الحالات
+Strength,القوة
+strength,القوة
+Strength %,نسبة القوة %
+Strength % After,نسبة القوة بعد الخسائر %
+Strength Distribution,توزيع القوة
+Strength Pct,نسبة القوة
+Sub Units,الوحدات الفرعية
+Sub-units must belong to the same Evaluation Unit as their parent ({0}),يجب أن تتبع الوحدات الفرعية وحدة التقييم نفسها التي تتبعها الوحدة الأم ({0})
+Submit for Review,إرسال للمراجعة
+Supply Point,نقطة إمداد
+Supporting Observation,الرصد الداعم
+Sustainment,الإسناد اللوجستي
+Tactical Spread,الانتشار التكتيكي
+Tactical Spread Points,نقاط الانتشار التكتيكي
+Tank,دبابة
+Target ID,رقم الهدف
+Target is protected from strike; cannot be approved.,الهدف محمي من الضرب؛ لا يمكن اعتماده.
+Target Nominations,ترشيحات الأهداف
+Target Status Funnel,مسار حالات الأهداف
+Targeteer,ضابط استهداف
+Targeting Board,لوحة الاستهداف
+Targets,أهداف
+Targets by Priority,الأهداف حسب الأولوية
+Targets Generated,الأهداف المنشأة
+Targets Raised,الأهداف المرفوعة
+Task Code,رمز المهمة
+Task Description,وصف المهمة
+Task Type,نوع المهمة
+Task {0} is due before it starts,موعد إنجاز المهمة {0} يسبق موعد بدئها
+Task {0} starts before the operation,المهمة {0} تبدأ قبل بدء العملية
+Team,فريق
+Text and Notes,النص والملاحظات
+The date cannot be in the future.,لا يمكن أن يكون التاريخ في المستقبل.
+The Employee Name,اسم الموظف
+The Force Arrangement this report is about. Fills the evaluation unit when empty.,تشكيل القوات الذي يتناوله هذا التقرير. يعبئ وحدة التقييم إذا كانت فارغة.
+The Line,الخط
+The report details cannot be empty,لا يمكن أن تكون تفاصيل التقرير فارغة
+The total weight of the group must be greater than zero,يجب أن يكون الوزن الإجمالي للمجموعة أكبر من صفر
+Theatre Command,قيادة مسرح العمليات
+These intel reports have not produced a target for 14 days:,لم تُنتج هذه التقارير الاستخبارية أي هدف منذ 14 يومًا:
+These submitted documents were raised from this observation and were not cancelled: {0},أُنشئت هذه المستندات المعتمدة من هذا الرصد ولم يتم إلغاؤها: {0}
+This score card is already approved,بطاقة التقييم هذه معتمدة بالفعل
+Threat,التهديد
+Threat Factor,عامل التهديد
+Threat Level Trend,اتجاه مستوى التهديد
+Threat Lines,سطور التهديد
+Threat picture for an observed sector. Start from the sector; the system fills what it can from the enemy picture.,صورة التهديد لقطاع مرصود. ابدأ بالقطاع، وسيعبئ النظام ما يمكنه من صورة العدو.
+Threat Score,درجة التهديد
+Time Sensitive,حساس للوقت
+Time Sensitive Target,هدف حساس للوقت
+Time Sensitive Target (TST),هدف حساس للوقت (TST)
+Time Sensitive Targets get a 6 hour window automatically. Targets past this time are closed by the daily job.,تحصل الأهداف الحساسة للوقت تلقائيًا على نافذة مدتها 6 ساعات. تُغلق المهمة اليومية الأهداف التي تتجاوز هذه المدة.
+To Status,إلى الحالة
+Total Casualties,إجمالي الخسائر
+Total Experience,مجموع الخبرة
+Total KIA,إجمالي القتلى
+Total Observations,إجمالي الرصد
+Total Pending Reviews,إجمالي المراجعات المعلقة
+total score,الدرجة الكلية
+Total WIA,إجمالي الجرحى
+Training Level,مستوى التدريب
+Training Proficiency,الكفاءة التدريبية
+Trainings,دورات تدريبية
+Transferred from {0} to {1},نُقل من {0} إلى {1}
+Transportation,مواصلات
+Trigger Condition,شرط التفعيل
+Troop Carriers,ناقلات جند
+Troop Concentration,تجمع قوات
+Trucks,شاحنات
+Tunnel,نفق
+Type Combat Effectiveness,نوع الفعالية القتالية
+Type Name,اسم النوع
+Type Train,نوع التدريب
+Typical,النموذجي
+"Undeletable audit trail of every integration between daily activities and the central records (personnel, formations, locations).",سجل تدقيق غير قابل للحذف لكل عملية تكامل بين الأنشطة اليومية والسجلات المركزية (الأفراد، التشكيلات، المواقع).
+Under Graduate,دون الجامعي
+Unit,وحدة
+Unit Code,رمز الوحدة
+Unit Image,صورة الوحدة
+Unit Name,اسم الوحدة
+Unit responsible for this target; drives row level access.,الوحدة المسؤولة عن هذا الهدف؛ وتحدد صلاحيات الوصول إلى السجل.
+Unit Snapshot,لقطة الوحدات
+Unit {0} has not been observed recently.,لم تُرصد الوحدة {0} مؤخرًا.
+Unit-based,على مستوى الوحدة
+Units,الوحدات
+Units Reported,الوحدات المبلغ عنها
+Unknown name {0} in formula,اسم غير معروف {0} في المعادلة
+Unknown report: {0},تقرير غير معروف: {0}
+Unmanned Aerial System,طائرة مسيّرة
+Unresolved location: {0},موقع غير محدد: {0}
+Unspecified coordinate,إحداثية غير محددة
+Unsupported expression in formula,تعبير غير مدعوم في المعادلة
+updated,تم التحديث
+User {0} is already linked to {1},المستخدم {0} مرتبط بالفعل بـ {1}
+"Uses value (the entered score) and max_value. Example: min(value * 1.2, max_value). Result is 0–100.","يستخدم value (الدرجة المدخلة) وmax_value. مثال: min(value * 1.2, max_value). الناتج من 0 إلى 100."
+Valid Until cannot be earlier than Valid From,"لا يمكن أن يكون ""صالح حتى"" قبل ""صالح من"""
+Valid Upto,صالح حتى
+Validate,مصادقة
+Validity window expired,انتهت نافذة الصلاحية
+Vehicle Park,مرآب آليات
+Verification Status,حالة التحقق
+View Linked Formation,عرض التشكيل المرتبط
+View Source Intel Report,عرض التقرير الاستخباري المصدر
+View Unit Ranking,عرض ترتيب الوحدات
+View Unit Ranking Report,عرض تقرير ترتيب الوحدات
+Warrant Officer,مساعد
+Water Treatment Plant,محطة معالجة مياه
+Weapons Serviceability,صلاحية الأسلحة
+Weekday,يوم من أيام الأسبوع
+Weight cannot exceed 100,لا يمكن أن يتجاوز الوزن 100
+Weight must be greater than zero,يجب أن يكون الوزن أكبر من صفر
+Weight Override,تجاوز الوزن
+"Weighted score of an enemy personality, chief, or unit. Title and period fill automatically if left blank.",الدرجة الموزونة لشخصية أو قائد أو وحدة معادية. يُعبأ العنوان والفترة تلقائيًا إذا تُركا فارغين.
+WIA,جريح
+Widowed,أرمل
+Workplace,مكان العمل
+Year of Passing,سنة التخرج
+You are not allowed to save records for Evaluation Unit {0},غير مسموح لك بحفظ سجلات لوحدة التقييم {0}
+You are not permitted to run report {0},غير مصرح لك بتشغيل التقرير {0}
+You need one of these roles to continue: {0},تحتاج إلى أحد هذه الأدوار للمتابعة: {0}
+Z-Index,ترتيب الطبقة
+"{0} added to the review queue, awaiting approval",أُدرج {0} في قائمة المراجعة بانتظار الاعتماد
+{0} targets updated,تم تحديث {0} هدفًا
+Confidential,سري
+Entities Extracted,تم استخراج الكيانات
+Entity Extraction Summary,ملخص استخراج الكيانات
+Evaluation Access,صلاحيات التقييم
+Evaluation Units (comma separated),وحدات التقييم (مفصولة بفواصل)
+Evaluation Units this user can access. Leave blank for all units allowed by role.,وحدات التقييم التي يمكن لهذا المستخدم الوصول إليها. اتركه فارغًا لإتاحة جميع الوحدات التي يسمح بها الدور.
+Extraction Confidence,درجة ثقة الاستخراج
+Intel Clearance Level,مستوى التصريح الاستخباري
+Normalized Name,الاسم الموحد
+Restricted,مقيد
+Secret,سري للغاية
+Unclassified,غير مصنف
+Under Review,قيد المراجعة
+Unverified,غير متحقق منه
+Active Operations,العمليات النشطة
+Active Personalities,الشخصيات النشطة
+Activities Generating Intel,أنشطة تولّد معلومات استخبارية
+Activities Generating Targets,أنشطة تولّد أهدافاً
+Activities Pending Review,أنشطة بانتظار المراجعة
+Degraded Units,وحدات متدهورة القدرة
+Estimated Enemy Strength,القوة البشرية المقدّرة للعدو
+Estimated head count. A formation holds the sum of its sub-units.,العدد التقديري للأفراد. يحمل التشكيل مجموع وحداته الفرعية.
+Intel Reports to Approve,تقارير استخبارية بانتظار الاعتماد
+Leave empty to inherit it from the parent unit.,اتركه فارغاً ليُورَث من الوحدة الأم.
+Military Grid Reference System coordinate.,إحداثي نظام الإسناد الشبكي العسكري (MGRS).
+No-Strike List,قائمة حظر الاستهداف
+Order of Battle Overview,نظرة عامة على ترتيب المعركة
+Pending Activity Reviews,مراجعات الأنشطة المعلّقة
+Personnel Overview,نظرة عامة على الأفراد
+Processed Activities,الأنشطة المعالَجة
+Records,السجلات
+Score Cards to Approve,بطاقات تقييم بانتظار الاعتماد
+Targets to Approve,أهداف بانتظار الاعتماد
+Time-Sensitive Targets,الأهداف الحساسة للوقت
+Units Not Recently Observed,وحدات لم تُرصد مؤخراً
+Watch List,قائمة المتابعة
+{} active,{} نشطة
+{} critical,{} حرجة
+{} degraded,{} متدهورة
+{} open,{} مفتوحة
+{} pending,{} معلّقة
+{} to approve,{} بانتظار الاعتماد

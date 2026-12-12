@@ -1,0 +1,250 @@
+{
+ "charts": [
+  {
+   "chart_name": "Strength Distribution",
+   "label": "Strength Distribution"
+  },
+  {
+   "chart_name": "Capability Status",
+   "label": "Capability Status"
+  },
+  {
+   "chart_name": "Posture Breakdown",
+   "label": "Posture Breakdown"
+  }
+ ],
+ "content": "[{\"id\": \"order_000\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Observed Units\", \"col\": 3}}, {\"id\": \"order_001\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Estimated Enemy Strength\", \"col\": 3}}, {\"id\": \"order_002\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Avg Strength\", \"col\": 3}}, {\"id\": \"order_003\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Degraded Units\", \"col\": 3}}, {\"id\": \"order_004\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Strength Distribution\", \"col\": 6}}, {\"id\": \"order_005\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Capability Status\", \"col\": 6}}, {\"id\": \"order_006\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Posture Breakdown\", \"col\": 6}}, {\"id\": \"order_007\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"order_008\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Degraded Units\", \"col\": 3}}, {\"id\": \"order_009\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Units Not Recently Observed\", \"col\": 3}}, {\"id\": \"order_010\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"order_011\", \"type\": \"card\", \"data\": {\"card_name\": \"Records\", \"col\": 4}}, {\"id\": \"order_012\", \"type\": \"card\", \"data\": {\"card_name\": \"Reports\", \"col\": 4}}, {\"id\": \"order_013\", \"type\": \"card\", \"data\": {\"card_name\": \"Setup\", \"col\": 4}}]",
+ "creation": "2026-12-12 16:00:00.000000",
+ "custom_blocks": [],
+ "description": "The enemy order of battle: formations, strength, posture, capability and sustainment.",
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "shield-half",
+ "idx": 0,
+ "indicator_color": "gray",
+ "is_hidden": 0,
+ "label": "Order Of Battle",
+ "links": [
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Records",
+   "link_count": 1,
+   "link_to": "",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Force Arrangement",
+   "link_count": 0,
+   "link_to": "Force Arrangement",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Reports",
+   "link_count": 3,
+   "link_to": "",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Order of Battle Summary",
+   "link_count": 0,
+   "link_to": "Order of Battle Summary",
+   "link_type": "Report",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Force Comparison",
+   "link_count": 0,
+   "link_to": "Force Comparison",
+   "link_type": "Report",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Logistics Readiness",
+   "link_count": 0,
+   "link_to": "Logistics Readiness",
+   "link_type": "Report",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Setup",
+   "link_count": 7,
+   "link_to": "",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Division Size",
+   "link_count": 0,
+   "link_to": "Division Size",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Division Type",
+   "link_count": 0,
+   "link_to": "Division Type",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Combat Posture",
+   "link_count": 0,
+   "link_to": "Combat Posture",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Engagement Force",
+   "link_count": 0,
+   "link_to": "Engagement Force",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Reinforcement Force",
+   "link_count": 0,
+   "link_to": "Reinforcement Force",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Fire Support Unit Type",
+   "link_count": 0,
+   "link_to": "Fire Support Unit Type",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Supply Class",
+   "link_count": 0,
+   "link_to": "Supply Class",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-12-12 16:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Order Of Battle",
+ "name": "Order Of Battle",
+ "number_cards": [
+  {
+   "label": "Observed Units",
+   "number_card_name": "Observed Units"
+  },
+  {
+   "label": "Estimated Enemy Strength",
+   "number_card_name": "Estimated Enemy Strength"
+  },
+  {
+   "label": "Avg Strength",
+   "number_card_name": "Avg Strength"
+  },
+  {
+   "label": "Degraded Units",
+   "number_card_name": "Degraded Units"
+  }
+ ],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 5.0,
+ "shortcuts": [
+  {
+   "color": "Orange",
+   "doc_view": "List",
+   "format": "{} degraded",
+   "label": "Degraded Units",
+   "link_to": "Force Arrangement",
+   "stats_filter": "[[\"Force Arrangement\", \"capability_status\", \"=\", \"Degraded\", false]]",
+   "type": "DocType"
+  },
+  {
+   "color": "Gray",
+   "doc_view": "List",
+   "format": "",
+   "label": "Units Not Recently Observed",
+   "link_to": "Force Arrangement",
+   "stats_filter": "[[\"Force Arrangement\", \"observation_confidence\", \"=\", \"Doubtful\", false]]",
+   "type": "DocType"
+  }
+ ],
+ "standard": 1,
+ "title": "Order Of Battle",
+ "type": "Workspace"
+}

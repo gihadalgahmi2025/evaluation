@@ -1,6 +1,6 @@
 {
   "name": "evaluation",
-  "version": "0.1.0",
+  "version": "2.0.0",
   "description": "Enemy reconnaissance: order of battle, daily observations, targets, and situation",
   "private": true,
   "scripts": {

@@ -1,0 +1,225 @@
+{
+ "charts": [
+  {
+   "chart_name": "Evaluation Score Trend",
+   "label": "Evaluation Score Trend"
+  },
+  {
+   "chart_name": "Score Cards by Unit",
+   "label": "Score Cards by Unit"
+  }
+ ],
+ "content": "[{\"id\": \"evalua000\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Evaluation Units\", \"col\": 3}}, {\"id\": \"evalua001\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Score Cards\", \"col\": 3}}, {\"id\": \"evalua002\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Average Score\", \"col\": 3}}, {\"id\": \"evalua003\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Active Criteria\", \"col\": 3}}, {\"id\": \"evalua004\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Evaluation Score Trend\", \"col\": 6}}, {\"id\": \"evalua005\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Score Cards by Unit\", \"col\": 6}}, {\"id\": \"evalua006\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"evalua007\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Score Cards to Approve\", \"col\": 3}}, {\"id\": \"evalua008\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"evalua009\", \"type\": \"card\", \"data\": {\"card_name\": \"Records\", \"col\": 4}}, {\"id\": \"evalua010\", \"type\": \"card\", \"data\": {\"card_name\": \"Reports\", \"col\": 4}}, {\"id\": \"evalua011\", \"type\": \"card\", \"data\": {\"card_name\": \"Setup\", \"col\": 4}}]",
+ "creation": "2026-12-12 16:00:00.000000",
+ "custom_blocks": [],
+ "description": "Evaluate units and personalities: criteria, score cards, readiness and combat power.",
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "gauge",
+ "idx": 0,
+ "indicator_color": "blue",
+ "is_hidden": 0,
+ "label": "Evaluation",
+ "links": [
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Records",
+   "link_count": 2,
+   "link_to": "",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Evaluation Unit",
+   "link_count": 0,
+   "link_to": "Evaluation Unit",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Evaluation Score Card",
+   "link_count": 0,
+   "link_to": "Evaluation Score Card",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Reports",
+   "link_count": 3,
+   "link_to": "",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Unit Ranking",
+   "link_count": 0,
+   "link_to": "Unit Ranking",
+   "link_type": "Report",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Combat Power Index",
+   "link_count": 0,
+   "link_to": "Combat Power Index",
+   "link_type": "Report",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Criteria Weights",
+   "link_count": 0,
+   "link_to": "Criteria Weights",
+   "link_type": "Report",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Setup",
+   "link_count": 5,
+   "link_to": "",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Evaluation Criteria",
+   "link_count": 0,
+   "link_to": "Evaluation Criteria",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Evaluation Criteria Group",
+   "link_count": 0,
+   "link_to": "Evaluation Criteria Group",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Readiness Metric",
+   "link_count": 0,
+   "link_to": "Readiness Metric",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Combat Effectiveness Type",
+   "link_count": 0,
+   "link_to": "Combat Effectiveness Type",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Combat Power Weight",
+   "link_count": 0,
+   "link_to": "Combat Power Weight",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-12-12 16:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Evaluation",
+ "name": "Evaluation",
+ "number_cards": [
+  {
+   "label": "Evaluation Units",
+   "number_card_name": "Evaluation Units"
+  },
+  {
+   "label": "Score Cards",
+   "number_card_name": "Score Cards"
+  },
+  {
+   "label": "Average Score",
+   "number_card_name": "Average Score"
+  },
+  {
+   "label": "Active Criteria",
+   "number_card_name": "Active Criteria"
+  }
+ ],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 1.0,
+ "shortcuts": [
+  {
+   "color": "Orange",
+   "doc_view": "List",
+   "format": "{} to approve",
+   "label": "Score Cards to Approve",
+   "link_to": "Evaluation Score Card",
+   "stats_filter": "[[\"Evaluation Score Card\", \"status\", \"=\", \"Reviewed\", false]]",
+   "type": "DocType"
+  }
+ ],
+ "standard": 1,
+ "title": "Evaluation",
+ "type": "Workspace"
+}

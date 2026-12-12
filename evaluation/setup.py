@@ -86,6 +86,10 @@ def after_migrate():
 	create_reports()
 	create_dashboards()
 	create_print_formats()
+	# notification / email template texts are translatable Jinja since 0.1;
+	# refresh the app-owned records (see notification_builder)
+	create_notifications()
+	create_email_templates()
 
 
 def before_uninstall():
@@ -163,7 +167,7 @@ CUSTOM_FIELDS = [
 		"dt": "Daily Activities",
 		"fieldname": "entity_extraction_done",
 		"fieldtype": "Check",
-		"label": "تم استخراج الكيانات",
+		"label": "Entities Extracted",
 		"insert_after": "notes",
 		"default": "0",
 	},
@@ -171,7 +175,7 @@ CUSTOM_FIELDS = [
 		"dt": "Daily Activities",
 		"fieldname": "extraction_summary",
 		"fieldtype": "Small Text",
-		"label": "ملخص استخراج الكيانات",
+		"label": "Entity Extraction Summary",
 		"insert_after": "entity_extraction_done",
 		"read_only": 1,
 	},
@@ -179,7 +183,7 @@ CUSTOM_FIELDS = [
 		"dt": "Personality",
 		"fieldname": "normalized_name",
 		"fieldtype": "Data",
-		"label": "الاسم الموحد",
+		"label": "Normalized Name",
 		"insert_after": "personality_name",
 		"read_only": 1,
 	},
@@ -187,7 +191,7 @@ CUSTOM_FIELDS = [
 		"dt": "Personality",
 		"fieldname": "extraction_confidence",
 		"fieldtype": "Percent",
-		"label": "درجة ثقة الاستخراج",
+		"label": "Extraction Confidence",
 		"insert_after": "normalized_name",
 		"default": "0",
 	},
@@ -195,7 +199,7 @@ CUSTOM_FIELDS = [
 		"dt": "Personality",
 		"fieldname": "verification_status",
 		"fieldtype": "Select",
-		"label": "حالة التحقق",
+		"label": "Verification Status",
 		"options": "\nUnverified\nUnder Review\nVerified",
 		"insert_after": "extraction_confidence",
 		"default": "Unverified",
@@ -203,10 +207,26 @@ CUSTOM_FIELDS = [
 ]
 
 
+#: Arabic labels shipped by older versions. Source labels are English now (the
+#: Arabic text lives in ``locale/ar.po``); these are replaced on migrate unless
+#: the site has customised the label.
+LEGACY_CUSTOM_FIELD_LABELS = {
+	"entity_extraction_done": "تم استخراج الكيانات",
+	"extraction_summary": "ملخص استخراج الكيانات",
+	"normalized_name": "الاسم الموحد",
+	"extraction_confidence": "درجة ثقة الاستخراج",
+	"verification_status": "حالة التحقق",
+}
+
+
 def create_custom_fields():
 	for spec in CUSTOM_FIELDS:
 		name = f"{spec['dt']}-{spec['fieldname']}"
 		if frappe.db.exists("Custom Field", name):
+			legacy = LEGACY_CUSTOM_FIELD_LABELS.get(spec["fieldname"])
+			if legacy and frappe.db.get_value("Custom Field", name, "label") == legacy:
+				frappe.db.set_value("Custom Field", name, "label", spec["label"])
+				frappe.clear_cache(doctype=spec["dt"])
 			continue
 		doc = frappe.get_doc({"doctype": "Custom Field", **spec})
 		doc.insert(ignore_permissions=True)
@@ -282,9 +302,7 @@ def _is_valid_doctype_link(row) -> bool:
 
 TREE_DOCTYPES = (
 	"Evaluation Unit",
-	"Enemy Order of Battle",
 	"Force Arrangement",
-	"Military Divisions",
 	"Personality",
 	"Activity Side",
 	"Target Category",

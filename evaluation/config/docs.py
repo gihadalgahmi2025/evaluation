@@ -17,7 +17,9 @@ long_description = """
 | --- | --- |
 | **Evaluation** | Score cards, criteria, readiness and combat power |
 | **Reconnaissance** | Daily observations, geography and spread analysis |
-| **Order Of Battle** | Enemy order of battle, force arrangement, logistics, fires |
+| **Activity Processing Engine** | Entity extraction from daily activities |
+| **Data Review Center** | Review of extracted data before it reaches the central records |
+| **Order Of Battle** | Force Arrangement (the single enemy order of battle tree), logistics, fires |
 | **Targeting** | Target nomination, CARVER analysis, battle damage assessment |
 | **Operations** | Operation orders, intel, situation reports, threat, casualties |
 | **Personnel** | Persons under evaluation, ranks, branches, dependents |

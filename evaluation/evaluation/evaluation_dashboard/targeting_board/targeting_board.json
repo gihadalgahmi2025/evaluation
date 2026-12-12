@@ -7,7 +7,7 @@
    "card": "Time Sensitive"
   },
   {
-   "card": "Critical Threats"
+   "card": "No Strike"
   }
  ],
  "charts": [
@@ -18,10 +18,6 @@
   {
    "chart": "Target Status Funnel",
    "width": "Half"
-  },
-  {
-   "chart": "Threat Level Trend",
-   "width": "Half"
   }
  ],
  "creation": "2026-11-05 06:13:20.830450",
@@ -31,7 +27,7 @@
  "idx": 0,
  "is_default": 0,
  "is_standard": 1,
- "modified": "2026-11-04 18:14:12.264931",
+ "modified": "2026-12-12 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "Evaluation",
  "name": "Targeting Board",

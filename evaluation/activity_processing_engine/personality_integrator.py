@@ -34,7 +34,7 @@ def create_or_link_personality(raw_name: str, normalized_name: str, source_activ
             action="linked",
             source_activity=source_activity,
             new_value=raw_name,
-            notes=f"مرتبط تلقائياً بالنشاط {source_activity} (تشابه {candidates[0]['score']})",
+            notes=_("Automatically linked to activity {0} (similarity {1})").format(source_activity, candidates[0]["score"]),
         )
         return {
             "personality": personality,
@@ -64,7 +64,7 @@ def create_or_link_personality(raw_name: str, normalized_name: str, source_activ
         action="created_pending",
         source_activity=source_activity,
         new_value=raw_name,
-        notes=f"سجل جديد تم إنشاؤه من النشاط {source_activity} بانتظار الاعتماد",
+        notes=_("New record created from activity {0}, awaiting approval").format(source_activity),
     )
 
     return {

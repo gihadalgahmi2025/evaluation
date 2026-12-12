@@ -1,0 +1,7 @@
+evaluation/report_builder.py,evaluation.gettext_extractors.extract_specs
+evaluation/print_builder.py,evaluation.gettext_extractors.extract_specs
+evaluation/setup_data.py,evaluation.gettext_extractors.extract_setup_data
+evaluation/notification_builder.py,evaluation.gettext_extractors.extract_specs
+evaluation/setup.py,evaluation.gettext_extractors.extract_specs
+evaluation/**/number_card/*/*.json,evaluation.gettext_extractors.extract_json_labels
+evaluation/**/*_dashboard/*/*.json,evaluation.gettext_extractors.extract_json_labels

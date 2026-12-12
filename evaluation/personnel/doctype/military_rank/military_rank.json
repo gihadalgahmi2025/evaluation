@@ -21,7 +21,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-06-07 21:18:14.703014",
+ "modified": "2026-12-12 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Personnel",
  "name": "Military Rank",
@@ -75,5 +75,6 @@
  "sort_order": "DESC",
  "states": [],
  "title_field": "rank_name",
- "track_changes": 1
+ "track_changes": 1,
+ "translated_doctype": 1
 }

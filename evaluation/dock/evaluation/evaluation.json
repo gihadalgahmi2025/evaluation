@@ -1,0 +1,79 @@
+{
+ "app": "evaluation",
+ "creation": "2026-12-12 16:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Dock",
+ "idx": 0,
+ "items": [
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "evaluation-soft",
+   "link_to": "Evaluation",
+   "link_type": "Sidebar",
+   "title": "Evaluation"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "reconnaissance-soft",
+   "link_to": "Reconnaissance",
+   "link_type": "Sidebar",
+   "title": "Reconnaissance"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "activity-processing-soft",
+   "link_to": "Activity Processing Engine",
+   "link_type": "Sidebar",
+   "title": "Activity Processing Engine"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "data-review-soft",
+   "link_to": "Data Review Center",
+   "link_type": "Sidebar",
+   "title": "Data Review Center"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "order-of-battle-soft",
+   "link_to": "Order Of Battle",
+   "link_type": "Sidebar",
+   "title": "Order Of Battle"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "targeting-soft",
+   "link_to": "Targeting",
+   "link_type": "Sidebar",
+   "title": "Targeting"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "operations-soft",
+   "link_to": "Operations",
+   "link_type": "Sidebar",
+   "title": "Operations"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "personnel-soft",
+   "link_to": "Personnel",
+   "link_type": "Sidebar",
+   "title": "Personnel"
+  }
+ ],
+ "modified": "2026-12-12 16:00:00.000000",
+ "modified_by": "Administrator",
+ "name": "evaluation",
+ "owner": "Administrator",
+ "standard": 1,
+ "user": ""
+}

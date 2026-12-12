@@ -1,76 +1,71 @@
 {
- "description": "مساحة عمل محرك معالجة الأنشطة — استخراج الكيانات من الأنشطة اليومية وتغذية السجلات المركزية",
+ "charts": [
+  {
+   "chart_name": "Observation Trend",
+   "label": "Observation Trend"
+  }
+ ],
+ "content": "[{\"id\": \"activi000\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Observations Today\", \"col\": 3}}, {\"id\": \"activi001\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Total Pending Reviews\", \"col\": 3}}, {\"id\": \"activi002\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Observation Trend\", \"col\": 12}}, {\"id\": \"activi003\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"activi004\", \"type\": \"card\", \"data\": {\"card_name\": \"Records\", \"col\": 4}}]",
+ "creation": "2026-12-12 16:00:00.000000",
+ "custom_blocks": [],
+ "description": "Activity processing engine: extract entities from daily activities and feed the central records.",
+ "docstatus": 0,
  "doctype": "Workspace",
  "for_user": "",
  "hide_custom": 0,
- "icon": "gears",
+ "icon": "cpu",
+ "idx": 0,
+ "indicator_color": "cyan",
  "is_hidden": 0,
- "label": "المحرك المعالج للأنشطة",
- "link": "/app/activity-processing-engine",
- "module": "Activity Processing Engine",
- "name": "Activity Processing Engine",
- "public": 1,
- "quick_links": [],
- "show_sidebar": 1,
- "sort_order": 10,
- "title": "المحرك المعالج للأنشطة",
- "type": "Link",
+ "label": "Activity Processing Engine",
  "links": [
   {
-   "dependencies": null,
-   "group": null,
-   "label": "قائمة المراجعة (بيانات معلق)",
-   "link_doctype": "Data Review Queue",
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Records",
+   "link_count": 1,
+   "link_to": "",
    "link_type": "DocType",
-   "only_for": null,
-   "onboard": 0
+   "onboard": 0,
+   "only_for": "",
+   "type": "Card Break"
   },
   {
-   "dependencies": null,
-   "group": null,
-   "label": "قرارات المراجعة",
-   "link_doctype": "Data Review Decision",
-   "link_type": "DocType",
-   "only_for": null,
-   "onboard": 0
-  },
-  {
-   "dependencies": null,
-   "group": null,
-   "label": "سجل التغييرات",
-   "link_doctype": "Data Change Log",
-   "link_type": "DocType",
-   "only_for": null,
-   "onboard": 0
-  },
-  {
-   "dependencies": null,
-   "group": null,
-   "label": "مرشحات المطابقة",
-   "link_doctype": "Entity Match Candidate",
-   "link_type": "DocType",
-   "only_for": null,
-   "onboard": 0
-  },
-  {
-   "dependencies": null,
-   "group": null,
-   "label": "تقرير كيانات النشاط",
-   "link_doctype": "Activity Intelligence Report",
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Activity Intelligence Report",
+   "link_count": 0,
+   "link_to": "Activity Intelligence Report",
    "link_type": "Report",
-   "only_for": null,
-   "onboard": 0
-  },
-  {
-   "dependencies": null,
-   "group": null,
-   "label": "تقرير قائمة المراجعة",
-   "link_doctype": "Data Review Queue Report",
-   "link_type": "Report",
-   "only_for": null,
-   "onboard": 0
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
   }
  ],
- "cards": [],
- "charts": []
+ "modified": "2026-12-12 16:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Activity Processing Engine",
+ "name": "Activity Processing Engine",
+ "number_cards": [
+  {
+   "label": "Observations Today",
+   "number_card_name": "Observations Today"
+  },
+  {
+   "label": "Total Pending Reviews",
+   "number_card_name": "Total Pending Reviews"
+  }
+ ],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 3.0,
+ "shortcuts": [],
+ "standard": 1,
+ "title": "Activity Processing Engine",
+ "type": "Workspace"
 }

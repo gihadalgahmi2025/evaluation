@@ -3,6 +3,7 @@
 > **استطلاع العدو: ترتيب المعركة، الأنشطة اليومية، الأهداف، والموقف**
 > تطبيق متكامل مبني على **Frappe Framework v16**
 
+[![Version](https://img.shields.io/badge/version-2.0.0-brightgreen)](CHANGELOG.md)
 [![Frappe](https://img.shields.io/badge/Frappe-v16-blue)]()
 [![Python](https://img.shields.io/badge/Python-3.14-blue)]()
 [![Node](https://img.shields.io/badge/Node-24-green)]()
@@ -69,6 +70,7 @@
 
 | المكوّن | الإصدار |
 | --- | --- |
+| تطبيق Evaluation | **2.0.0** — راجع [سجل التغييرات](CHANGELOG.md) |
 | Frappe Framework | **v16** (تم التحقق من التثبيت والاختبارات على 16.65.0) |
 | Python | **3.14** (`>=3.14,<3.15`) |
 | Node.js | **24** |
@@ -120,9 +122,9 @@ bench --site mysite.local execute evaluation.bootstrap.bootstrap
 - ✅ الحقول المخصصة (نطاق الوحدة، التصنيف الأمني)
 - ✅ 6 سير عمل مع الحالات والانتقالات
 - ✅ البيانات المرجعية: 12 تشكيلاً، 15 نوع وحدة، 11 وضعاً قتالياً، 10 أصناف تموين، 16 رتبة، 18 نوع هدف...
-- ✅ 6 مساحات عمل (Workspaces)
+- ✅ تنقل سطح المكتب: 8 مساحات عمل (Workspaces) و 8 أشرطة جانبية (Sidebars) وشريط التطبيق (Dock)
 - ✅ 17 تقريراً
-- ✅ 4 لوحات معلومات + 11 رسماً بيانياً + 19 بطاقة رقم
+- ✅ 7 لوحات معلومات + 13 رسماً بيانياً + 21 بطاقة رقم
 - ✅ 5 قوالب طباعة
 - ✅ 4 إشعارات + قالبا بريد
 
@@ -165,16 +167,22 @@ bench build --app evaluation && bench restart
 و `Employee External Work History`؛ أصبحت الآن `Personality Education` و `Personality Work History`
 ويُستخدم `Gender` القياسي.
 
-**الوحدات الفرعية لا تظهر لمستخدم الوحدة الأم / شجرة فارغة** — الأشجار السبع (Evaluation Unit،
-Force Arrangement، Enemy Order of Battle، Personality، …) تعتمد على `lft/rgt`. يُعاد بناؤها تلقائياً
+**الوحدات الفرعية لا تظهر لمستخدم الوحدة الأم / شجرة فارغة** — الأشجار الخمس (Evaluation Unit،
+Force Arrangement، Personality، Activity Side، Target Category) تعتمد على `lft/rgt`. يُعاد بناؤها تلقائياً
 عند `migrate` (patch `rebuild_nested_sets`)، ويدوياً:
 
 ```bash
 bench --site <site> execute evaluation.setup.rebuild_trees
 ```
 
-**اختصارات مساحة العمل فارغة** — `bench --site <site> execute evaluation.workspace_builder.build_workspaces`
-يضيف الاختصارات الناقصة دون المساس بتخصيصاتك (أو مرّر `--kwargs '{"force": 1}'` لإعادة البناء كاملة).
+**الشريط الجانبي أو مساحة العمل لا تطابق نسخة التطبيق** — تُشحن كملفات JSON وتُزامَن مع `bench migrate`.
+لإعادة استيرادها يدوياً (مثلاً بعد استعادة نسخة احتياطية):
+
+```bash
+bench --site <site> execute evaluation.workspace_builder.import_navigation --kwargs '{"force": 1}'
+```
+
+تعديلاتك من واجهة سطح المكتب تُحفظ طبقةً فوق النسخة القياسية، ويلغيها زر *Reset*.
 
 ---
 
@@ -193,9 +201,10 @@ bench --site test_site run-tests --app evaluation
   والصلاحيات، وسلامة مسارات hooks.
 - الواجهات المسجّلة بـ `@frappe.whitelist()` تتحقق من صلاحيات المستخدم؛ لا تستخدم
   `ignore_permissions` في واجهة جديدة إلا بعد فحص صريح للصلاحية.
-- عناصر سطح المكتب (التقارير، المخططات، البطاقات، الإشعارات) تُشحن كملفات JSON قياسية؛
-  منشئات Python (`workspace_builder` …) تُنشئ الناقص فقط ولا تعدّل الموجود، فلا تضيع
-  تخصيصات الموقع عند `bench migrate`.
+- عناصر سطح المكتب (الأشرطة الجانبية، مساحات العمل، الـ Dock، المخططات، البطاقات، اللوحات)
+  تُشحن كملفات JSON قياسية يزامنها `bench migrate`؛ `workspace_builder` يعيد استيرادها فقط.
+  لتعديل التنقل عدّل ملفات JSON (لكل وحدة شريط جانبي واحد ومساحة عمل واحدة)، وارفع قيمة `modified`
+  ليستوردها `migrate`. اختبار `evaluation.tests.test_navigation` يتحقق من سلامة الروابط.
 
 ---
 
@@ -214,13 +223,14 @@ evaluation/
 │   ├── mixins.py                    # MasterRecord / CodeMixin
 │   ├── tasks.py                     # المهام المجدولة
 │   ├── boot.py                      # بيانات boot للواجهة
-│   ├── workspace_builder.py         # بناء المساحات واللوحات
+│   ├── workspace_builder.py         # إعادة استيراد ملفات التنقل (JSON)
 │   ├── report_builder.py            # بناء التقارير (17)
-│   ├── dashboard_builder.py         # واجهة للوحات
+│   ├── dashboard_builder.py         # اسم بديل لاستيراد اللوحات
 │   ├── notification_builder.py      # الإشعارات وقوالب البريد
 │   ├── print_builder.py             # قوالب الطباعة
 │   ├── patches/                     # ترقيات المخطط
-│   │   └── v0_1/
+│   │   ├── v0_1/
+│   │   └── v0_2/                    # دمج ترتيب المعركة + تنقل الوحدات
 │   ├── tests/                       # اختبارات الوحدة
 │   ├── evaluation/                  # وحدة التقييم
 │   ├── reconnaissance/              # وحدة الاستطلاع
@@ -228,8 +238,15 @@ evaluation/
 │   ├── targeting/                   # وحدة الأهداف
 │   ├── operations/                  # وحدة العمليات
 │   ├── personnel/                   # وحدة الأفراد
+│   ├── activity_processing_engine/  # محرك معالجة الأنشطة
+│   ├── data_review_center/          # مركز مراجعة البيانات
+│   │                                # (في كل وحدة: sidebar/ و workspace/)
+│   ├── dock/evaluation/             # شريط التطبيق (Dock)
+│   ├── public/icons/                # أيقونات الوحدات (SVG sprite)
 │   ├── public/js/                   # جافاسكربت الواجهة
-│   └── translations/                # ar.csv / en.csv
+│   ├── gettext_extractors.py        # استخراج نصوص المواصفات للترجمة
+│   └── translations/                # ar.csv (الترجمة العربية)
+├── babel_extractors.csv             # ربط ملفات المواصفات بمستخرجات الترجمة
 ├── patches.txt
 ├── pyproject.toml
 └── README.md
@@ -301,15 +318,13 @@ evaluation/
 
 ---
 
-### 3️⃣ Order Of Battle — ترتيب المعركة (17 DocType)
+### 3️⃣ Order Of Battle — ترتيب المعركة (15 DocType)
 
 الوحدة الأكبر — تصف قوة العدو بالكامل.
 
 | DocType | النوع | الوصف |
 | --- | --- | --- |
 | **Force Arrangement** | شجرة | **مركز التطبيق** — تشكيل القوات المرصود (67 حقلاً) |
-| Enemy Order of Battle | شجرة | الهيكل النظري لترتيب معركة العدو |
-| Military Divisions | شجرة | الفرق العسكرية |
 | Division Size | رئيسي | حجم التشكيل (فريق → جيش) |
 | Division Type | رئيسي | نوع التشكيل (مشاة، مدرع، مدفعية...) |
 | Combat Posture | رئيسي | الوضع القتالي (هجوم، دفاع، كمين...) |
@@ -435,17 +450,18 @@ CPI = (الجاهزية × 0.35) + (الإمداد × 0.25) + (الذخيرة ×
 
 ## الوحدات الفنية (DocTypes)
 
-### توزيع الـ 75 DocType
+### توزيع الـ 76 DocType
 
 | الوحدة | العدد |
 | --- | --- |
 | Evaluation | 11 |
 | Reconnaissance | 16 |
-| Order Of Battle | 17 |
+| Order Of Battle | 15 |
 | Targeting | 6 |
 | Operations | 15 |
-| Personnel | 10 |
-| **الإجمالي** | **75** |
+| Personnel | 9 |
+| Data Review Center | 4 |
+| **الإجمالي** | **76** |
 
 ### أنماط التسمية
 
@@ -460,7 +476,6 @@ CPI = (الجاهزية × 0.35) + (الإمداد × 0.25) + (الذخيرة ×
 | Threat Assessment | Naming Series | `THR-202600001` |
 | Personality | Naming Series | `PRS-00001` |
 | Force Arrangement | حسب الحقل | `3rd Armoured Brigade` |
-| Enemy Order of Battle | حسب الحقل | `Northern Corps` |
 | Evaluation Score Card | تعبير | `ESC-00001` |
 
 ---
@@ -557,7 +572,7 @@ doc_events = {
 ```
 
 - مدير النظام و Evaluation Manager: لا قيود
-- غيرهم: يرى وحدته ووحداتها الفرعية فقط في 12 DocType (Target، Intel Report، Daily Activities،
+- غيرهم: يرى وحدته ووحداتها الفرعية فقط في 11 DocType (Target، Intel Report، Daily Activities،
   Force Arrangement، Personality، …) — قائمة `SCOPED_DOCTYPES` في `evaluation/permissions.py`
 - **مستخدم بلا وحدة مُسندة لا يرى أي سجل** (الرفض هو الافتراضي) — أسند الوحدات من نموذج
   المستخدم ← قسم *Evaluation Access*
@@ -624,15 +639,18 @@ scrub_doc_for_user(doc)  # يحجب الإحداثيات في مكانها
 جميعها **Script Reports** (SQL + نطاق الوحدة عبر `report_builder.execute_report`) قابلة للتصفية
 والتصدير إلى Excel/CSV. تُعرض لكل مستخدم بيانات وحداته فقط، و *Criteria Weights* بيانات مرجعية عامة.
 
-### 6 مساحات عمل
+### التنقل: 8 وحدات
 
-`Evaluation` · `Reconnaissance` · `Order Of Battle` · `Targeting` · `Operations` · `Personnel`
+`Evaluation` · `Reconnaissance` · `Activity Processing Engine` · `Data Review Center` · `Order Of Battle` · `Targeting` · `Operations` · `Personnel`
 
-كل مساحة تحتوي: اختصارات، بطاقات روابط، رسوم بيانية، وبطاقات أرقام.
+يفتح التطبيق على `/desk/evaluation`، ويظهر في شاشة التطبيقات وفي الـ Dock بأيقونة لكل وحدة.
+لكل وحدة **شريط جانبي واحد** (الرئيسية، لوحة المعلومات، السجلات، عروض مصفّاة، التقارير، الإعداد)
+و**مساحة عمل واحدة** (بطاقات أرقام، رسوم بيانية، اختصارات بعدّادات). يظهر كل نوع مستند في
+شريط وحدته فقط؛ أي ظهور آخر له هو عرض مصفّى (مثل *Degraded Units* أو *Time-Sensitive Targets*).
 
-### 4 لوحات معلومات
+### 7 لوحات معلومات
 
-`Recon Overview` · `Targeting Board` · `Evaluation Overview` · `Operations Overview`
+`Evaluation Overview` · `Recon Overview` · `Pending Reviews` · `Order of Battle Overview` · `Targeting Board` · `Operations Overview` · `Personnel Overview`
 
 ### 5 قوالب طباعة
 
@@ -744,6 +762,17 @@ bench --site mysite.local clear-cache
 2. `bench --site mysite.local migrate`
 3. أضف الترجمة في `evaluation/translations/ar.csv`
 
+### الترجمة
+
+- **النص المصدر بالإنجليزية دائماً** (التسميات في JSON، و`_()` في بايثون، و`__()` في جافاسكربت، و`{{ _("...") }}` في قوالب الطباعة والإشعارات)، والعربية في `evaluation/translations/ar.csv` فقط. لا تكتب نصاً عربياً مصدراً.
+- الترجمات في Frappe **عامة على مستوى الموقع** وتطغى على ترجمات ERPNext/HRMS لنفس النص، فلا تُضف ترجمة لمصطلح عام بمعنى مختلف (مثل `Company`).
+- `babel_extractors.csv` يجعل `bench generate-pot-file --app evaluation` يلتقط النصوص المعرّفة في مواصفات بايثون (مساحات العمل، أعمدة التقارير، قوالب الطباعة، الإشعارات، الأدوار، حالات سير العمل، البيانات المرجعية).
+- اختبار `evaluation.tests.test_translations` يفشل إن وُجد نص غير مترجم أو نص مصدر عربي أو اختلاف في المتغيرات `{0}`:
+
+```bash
+bench --site mysite.local run-tests --module evaluation.tests.test_translations
+```
+
 ---
 
 ## الاختبارات
@@ -756,7 +785,7 @@ bench --site mysite.local run-tests --app evaluation
 bench --site mysite.local run-tests --module evaluation.tests.test_core
 ```
 
-**النتيجة الحالية: 175 اختباراً — كلها ناجحة ✅**
+**النتيجة الحالية: 196 اختباراً — كلها ناجحة ✅**
 
 تغطي الاختبارات:
 - الدوال المشتركة (تطبيع، نسب، مسافات، MGRS)
@@ -765,6 +794,7 @@ bench --site mysite.local run-tests --module evaluation.tests.test_core
 - مقياس التهديد
 - الصلاحيات ونطاق الوحدة
 - 54 اختبار تحقق مخطط لكل DocType
+- اكتمال الترجمة العربية وسلامتها
 
 ---
 

@@ -235,7 +235,6 @@ def _make_intel_report(doc) -> str:
 			"reliability": "B",
 			"credibility": "3",
 			"subject": doc.the_topic,
-			"enemy_unit": None,
 			"observed_force": doc.military_division,
 			"latitude": lat,
 			"longitude": lon,

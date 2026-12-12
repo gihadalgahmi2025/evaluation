@@ -39,20 +39,17 @@ def compute_casualties(doc, method=None):
 
 	# estimate the strength after the losses
 	base_strength = 100.0
+	ob_strength = None
 	if doc.force_arrangement:
-		base_strength = flt(
-			frappe.db.get_value("Force Arrangement", doc.force_arrangement, "strength_pct") or 100
-		)
-		# the head-count estimate lives on the linked Enemy Order of Battle node
-		ob_strength = None
-		linked_ob = frappe.db.get_value(
-			"Force Arrangement", doc.force_arrangement, "linked_enemy_ob"
-		)
-		if linked_ob:
-			ob_strength = flt(
-				frappe.db.get_value("Enemy Order of Battle", linked_ob, "estimated_strength")
-				or 0
-			) or None
+		force = frappe.db.get_value(
+			"Force Arrangement",
+			doc.force_arrangement,
+			["strength_pct", "estimated_strength"],
+			as_dict=True,
+		) or frappe._dict()
+		base_strength = flt(force.strength_pct or 100)
+		# losses are weighed against the unit's estimated head count when known
+		ob_strength = flt(force.estimated_strength) or None
 
 	losses = doc.total_kia + doc.total_wia * 0.5
 	if ob_strength:

@@ -6,11 +6,11 @@ frappe.ui.form.on("Force Arrangement", {
 	refresh: function (frm) {
 		// زر عرض الأنشطة المرتبطة بالتشكيل
 		if (!frm.is_new()) {
-			frm.add_custom_button(__("الأنشطة المرصودة لهذا التشكيل"), function () {
+			frm.add_custom_button(__("Activities Observed for This Formation"), function () {
 				frappe.set_route("List", "Daily Activities", {
 					military_division: frm.doc.name
 				});
-			}, __("الأنشطة"));
+			}, __("Activities"));
 		}
 	}
 });
