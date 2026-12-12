@@ -3,6 +3,7 @@
 > **استطلاع العدو: ترتيب المعركة، الأنشطة اليومية، الأهداف، والموقف**
 > تطبيق متكامل مبني على **Frappe Framework v16**
 
+[![Version](https://img.shields.io/badge/version-2.0.0-brightgreen)](CHANGELOG.md)
 [![Frappe](https://img.shields.io/badge/Frappe-v16-blue)]()
 [![Python](https://img.shields.io/badge/Python-3.14-blue)]()
 [![Node](https://img.shields.io/badge/Node-24-green)]()
@@ -69,6 +70,7 @@
 
 | المكوّن | الإصدار |
 | --- | --- |
+| تطبيق Evaluation | **2.0.0** — راجع [سجل التغييرات](CHANGELOG.md) |
 | Frappe Framework | **v16** (تم التحقق من التثبيت والاختبارات على 16.65.0) |
 | Python | **3.14** (`>=3.14,<3.15`) |
 | Node.js | **24** |

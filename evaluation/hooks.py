@@ -20,7 +20,7 @@ app_publisher = "Aljahmi"
 app_description = "Enemy reconnaissance: order of battle, daily observations, targets, and situation"
 app_email = "gihadalgahmi@gmail.com"
 app_license = "MIT"
-app_version = "0.1.0"
+app_version = "2.0.0"
 
 required_apps = ["frappe"]
 
