@@ -88,7 +88,7 @@ def install_demo_data(verbose: bool = True):
 
 
 def reset_demo_data():
-	"""Delete every document created by :func:`install_demo_data`."""
+	"""Refuse legacy cleanup because provenance cannot be verified."""
 	from evaluation.demo_data import delete_demo_data
 
 	return delete_demo_data()

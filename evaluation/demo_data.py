@@ -14,10 +14,9 @@ workspaces, dashboards and reports show meaningful numbers on a fresh install:
     Operation order, situation report, threat assessment, casualty report
     Score cards for the observed units
 
-Everything created is tagged with ``demo_data = 1`` (via a comment) and the
-names are recorded in :data:`CREATED` and persisted in the ``DefaultValue``
-table (key ``evaluation_demo_data``) so ``delete_demo_data()`` can undo it from
-any later request or ``bench execute`` call.
+Names are recorded in :data:`CREATED` and persisted in the ``DefaultValue``
+table (key ``evaluation_demo_data``). The legacy registry does not establish
+record ownership or track later modifications; cleanup is disabled.
 """
 
 from __future__ import annotations
@@ -529,38 +528,14 @@ def create_demo_data() -> dict:
 
 
 def delete_demo_data() -> dict:
-	"""Delete everything created by :func:`create_demo_data`.
+	"""Refuse legacy cleanup: a name registry cannot establish record ownership.
 
-	Works from any process: the record list is read from the persisted
-	registry. Records are removed newest-first so children go before their
-	parents, submitted documents are cancelled first, and failures are
-	reported instead of silently swallowed.
+	The old registry contains no immutable provenance or modification history.
+	Deletion is disabled even for demo sites until a verified cleanup mechanism
+	is available. No records or registry entries are changed by this function.
 	"""
-	_save_registry()
-	entries = _load_registry()
-	deleted: dict[str, int] = {}
-	failed: list[str] = []
-	remaining: list[list[str]] = []
-	for doctype, name in reversed(entries):
-		# a DocType removed by a later release (e.g. Enemy Order of Battle)
-		if not frappe.db.exists("DocType", doctype) or not frappe.db.exists(doctype, name):
-			continue
-		try:
-			doc = frappe.get_doc(doctype, name)
-			if doc.docstatus == 1:
-				doc.flags.ignore_permissions = True
-				doc.cancel()
-			frappe.delete_doc(doctype, name, force=1, ignore_permissions=True)
-			frappe.db.commit()
-			deleted[doctype] = deleted.get(doctype, 0) + 1
-		except Exception as exc:  # noqa: BLE001
-			frappe.db.rollback()
-			failed.append(f"{doctype} {name}: {type(exc).__name__}: {exc}")
-			remaining.append([doctype, name])
-	CREATED.clear()
-	if remaining:
-		frappe.db.set_default(REGISTRY_KEY, json.dumps(list(reversed(remaining))))
-	else:
-		frappe.db.set_default(REGISTRY_KEY, None)
-	frappe.db.commit()
-	return {"deleted": deleted, "failed": failed}
+	raise RuntimeError(
+		"Demo cleanup is disabled because the legacy registry cannot prove "
+		"record ownership or detect later changes. Do not delete records based "
+		"on the registry; restore a verified backup or use a disposable site."
+	)
