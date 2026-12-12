@@ -13,7 +13,6 @@ the schema and the desk surfaces are all in place.
 from __future__ import annotations
 
 import frappe
-from frappe import _
 
 MODULES = (
 	"Evaluation",
@@ -146,7 +145,12 @@ def _broken_reports() -> list[str]:
 
 @frappe.whitelist()
 def health():
-	"""Whitelisted variant for monitoring endpoints (``/api/method/evaluation.health.health``)."""
+	"""Whitelisted variant for monitoring endpoints (``/api/method/evaluation.health.health``).
+
+	Restricted to System Managers: the checks run every report and expose
+	internal configuration details.
+	"""
+	frappe.only_for("System Manager")
 	report = run_checks(verbose=False)
 	report["status"] = "ok" if report["failed"] == 0 else "degraded"
 	return report

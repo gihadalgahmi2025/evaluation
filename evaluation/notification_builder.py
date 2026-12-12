@@ -13,8 +13,8 @@ NOTIFICATIONS = [
 		"name": "New Critical Target",
 		"document_type": "Target",
 		"event": "Value Change",
-		"value_changed": "priority",
-		"condition": 'doc.priority == "Critical" and doc.docstatus < 2',
+		"value_changed": "priority_range",
+		"condition": 'doc.priority_range == "Critical" and doc.docstatus < 2',
 		"subject": _("Critical target nominated: {{ doc.target_name }}"),
 		"message": """
 			<p>A target was raised to <b>Critical</b> priority.</p>

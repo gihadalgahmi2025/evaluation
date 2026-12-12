@@ -15,15 +15,27 @@ workspaces, dashboards and reports show meaningful numbers on a fresh install:
     Score cards for the observed units
 
 Everything created is tagged with ``demo_data = 1`` (via a comment) and the
-names are recorded in :data:`CREATED` so ``delete_demo_data()`` can undo it.
+names are recorded in :data:`CREATED` and persisted in the ``DefaultValue``
+table (key ``evaluation_demo_data``) so ``delete_demo_data()`` can undo it from
+any later request or ``bench execute`` call.
 """
 
 from __future__ import annotations
 
+import json
+
 import frappe
-from frappe.utils import add_days, add_to_date, flt, now_datetime, nowdate
+from frappe.utils import add_days, add_to_date, now_datetime, nowdate
 
 CREATED: dict[str, list[str]] = {}
+REGISTRY_KEY = "evaluation_demo_data"
+
+CRITERIA_GROUP = "Standard Unit Evaluation"
+CRITERIA = [
+	("Combat Readiness", 40),
+	("Logistics Sustainment", 30),
+	("Command and Control", 30),
+]
 
 UNITS = [
 	{"unit_name": "Northern Directorate", "abbreviation": "ND", "is_group": 1},
@@ -62,6 +74,27 @@ FORCES = [
 
 def _record(doctype: str, name: str):
 	CREATED.setdefault(doctype, []).append(name)
+
+
+def _load_registry() -> list[list[str]]:
+	"""Return the persisted ``[[doctype, name], ...]`` list in creation order."""
+	raw = frappe.db.get_default(REGISTRY_KEY)
+	try:
+		return json.loads(raw) if raw else []
+	except ValueError:
+		return []
+
+
+def _save_registry():
+	"""Merge the in-memory :data:`CREATED` into the persisted registry."""
+	entries = _load_registry()
+	seen = {tuple(e) for e in entries}
+	for doctype, names in CREATED.items():
+		for name in names:
+			if (doctype, name) not in seen:
+				entries.append([doctype, name])
+				seen.add((doctype, name))
+	frappe.db.set_default(REGISTRY_KEY, json.dumps(entries))
 
 
 def _exists(doctype: str, name: str) -> bool:
@@ -254,24 +287,24 @@ def _create_targets():
 		{
 			"target_name": "Ammunition Depot Alpha",
 			"target_type": "Ammunition Depot",
-			"priority": "Critical",
-			"confidence": "Confirmed",
+			"reliability": "A",
+			"confidence": "High",
 			"unit": "5th Artillery Regiment",
 			"carver": [5, 4, 3, 5, 5, 4],
 		},
 		{
 			"target_name": "Command Post Bravo",
 			"target_type": "Command Post",
-			"priority": "High",
-			"confidence": "Probable",
+			"reliability": "B",
+			"confidence": "Medium",
 			"unit": "3rd Armoured Brigade",
 			"carver": [5, 3, 4, 4, 4, 3],
 		},
 		{
 			"target_name": "Bridge at KM 42",
 			"target_type": "Bridge",
-			"priority": "Medium",
-			"confidence": "Probable",
+			"reliability": "C",
+			"confidence": "Medium",
 			"unit": "9th Infantry Battalion",
 			"carver": [3, 5, 2, 3, 4, 5],
 		},
@@ -286,7 +319,7 @@ def _create_targets():
 				"doctype": "Target",
 				"target_name": spec["target_name"],
 				"target_type": spec["target_type"],
-				"priority": spec["priority"],
+				"source_reliability": spec["reliability"],
 				"confidence": spec["confidence"],
 				"assigned_unit": spec["unit"],
 				"evaluation_unit": "Northern Directorate",
@@ -296,7 +329,7 @@ def _create_targets():
 				"valid_until": add_to_date(now_datetime(), days=7),
 			}
 		)
-		for criterion, score in zip(criteria, spec["carver"]):
+		for criterion, score in zip(criteria, spec["carver"], strict=True):
 			doc.append("carver_lines", {"criterion": criterion, "score": score})
 		doc.flags.ignore_permissions = True
 		doc.insert()
@@ -420,8 +453,43 @@ def _create_operations():
 		_record("Casualty Report", doc.name)
 
 
+def _create_criteria():
+	"""Seed the criteria and group the demo score cards are built from."""
+	for criterion, weight in CRITERIA:
+		if _exists("Evaluation Criteria", criterion):
+			continue
+		doc = frappe.get_doc(
+			{
+				"doctype": "Evaluation Criteria",
+				"criterion_name": criterion,
+				"criterion_type": "Percentage",
+				"applies_to": "Force Arrangement",
+				"weight": weight,
+				"max_value": 100,
+				"is_active": 1,
+			}
+		)
+		doc.flags.ignore_permissions = True
+		doc.insert()
+		_record("Evaluation Criteria", doc.name)
+	if _exists("Evaluation Criteria Group", CRITERIA_GROUP):
+		return
+	group = frappe.get_doc(
+		{
+			"doctype": "Evaluation Criteria Group",
+			"group_name": CRITERIA_GROUP,
+			"applies_to": "Force Arrangement",
+			"is_active": 1,
+			"criteria_lines": [{"criterion": c} for c, _w in CRITERIA],
+		}
+	)
+	group.flags.ignore_permissions = True
+	group.insert()
+	_record("Evaluation Criteria Group", group.name)
+
+
 def _create_score_cards():
-	group = "Standard Unit Evaluation"
+	group = CRITERIA_GROUP
 	if not _exists("Evaluation Criteria Group", group):
 		return
 	for unit in ("3rd Armoured Brigade", "9th Infantry Battalion"):
@@ -480,6 +548,7 @@ def create_demo_data() -> dict:
 		("observations", _create_observations),
 		("targets", _create_targets),
 		("operations", _create_operations),
+		("criteria", _create_criteria),
 		("score_cards", _create_score_cards),
 		("personnel", _create_personnel),
 	]
@@ -493,23 +562,43 @@ def create_demo_data() -> dict:
 			frappe.db.rollback()
 			done[name] = f"{type(exc).__name__}: {exc}"
 			frappe.log_error(title=f"Evaluation demo data: {name}", message=frappe.get_traceback())
+		_save_registry()
+		frappe.db.commit()
 	return {"steps": done, "created": {k: len(v) for k, v in CREATED.items()}}
 
 
 def delete_demo_data() -> dict:
-	"""Delete everything created by :func:`create_demo_data`."""
-	deleted = {}
-	for doctype, names in CREATED.items():
-		count = 0
-		for name in names:
-			if not frappe.db.exists(doctype, name):
-				continue
-			try:
-				frappe.delete_doc(doctype, name, force=1, ignore_permissions=True)
-				count += 1
-			except Exception:  # noqa: BLE001
-				pass
-		deleted[doctype] = count
-	frappe.db.commit()
+	"""Delete everything created by :func:`create_demo_data`.
+
+	Works from any process: the record list is read from the persisted
+	registry. Records are removed newest-first so children go before their
+	parents, submitted documents are cancelled first, and failures are
+	reported instead of silently swallowed.
+	"""
+	_save_registry()
+	entries = _load_registry()
+	deleted: dict[str, int] = {}
+	failed: list[str] = []
+	remaining: list[list[str]] = []
+	for doctype, name in reversed(entries):
+		if not frappe.db.exists(doctype, name):
+			continue
+		try:
+			doc = frappe.get_doc(doctype, name)
+			if doc.docstatus == 1:
+				doc.flags.ignore_permissions = True
+				doc.cancel()
+			frappe.delete_doc(doctype, name, force=1, ignore_permissions=True)
+			frappe.db.commit()
+			deleted[doctype] = deleted.get(doctype, 0) + 1
+		except Exception as exc:  # noqa: BLE001
+			frappe.db.rollback()
+			failed.append(f"{doctype} {name}: {type(exc).__name__}: {exc}")
+			remaining.append([doctype, name])
 	CREATED.clear()
-	return deleted
+	if remaining:
+		frappe.db.set_default(REGISTRY_KEY, json.dumps(list(reversed(remaining))))
+	else:
+		frappe.db.set_default(REGISTRY_KEY, None)
+	frappe.db.commit()
+	return {"deleted": deleted, "failed": failed}

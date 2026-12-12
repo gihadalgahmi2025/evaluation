@@ -1,0 +1,21 @@
+{
+ "chart_name": "Pending Reviews Count",
+ "chart_type": "Group By",
+ "creation": "2026-11-04 00:00:00.000000",
+ "doctype": "Dashboard Chart",
+ "document_type": "Data Review Queue",
+ "filters_json": "[]",
+ "group_by_based_on": "status",
+ "group_by_type": "Count",
+ "idx": 0,
+ "is_standard": 1,
+ "last_synced_on": "2026-11-04 00:00:00.000000",
+ "modified": "2026-12-10 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Data Review Center",
+ "name": "Pending Reviews Count",
+ "owner": "Administrator",
+ "timeseries": 0,
+ "type": "Percentage",
+ "y_axis": []
+}

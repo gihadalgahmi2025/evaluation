@@ -23,3 +23,25 @@ frappe = ">=16.0.0,<17.0.0"
 
 [tool.bench.dev-dependencies]
 # package_name = "~=1.1.0"
+
+[tool.ruff]
+line-length = 110
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["F", "E9", "B", "I", "UP"]
+ignore = [
+    "B017",  # assertRaises(Exception) is fine in tests
+    "UP035", # typing.List etc. kept in older engine modules
+    "UP006",
+    "UP045",
+]
+typing-modules = ["frappe.types.DF"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["frappe", "evaluation"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "tab"
+docstring-code-format = true

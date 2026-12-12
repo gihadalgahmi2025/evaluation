@@ -14,19 +14,19 @@ personnel).  The controller:
 from __future__ import annotations
 
 import frappe
+from evaluation.evaluation.mixins import CodeMixin, TreeMixin
 from frappe import _
-from frappe.model.document import Document
 from frappe.utils import cint, cstr, getdate, nowdate
-
-from evaluation.evaluation.mixins import CodeMixin
 
 VALID_STATUS = ("Active", "Inactive", "Suspended", "Left")
 
 
-class Personality(CodeMixin, Document):
+class Personality(CodeMixin, TreeMixin):
 	def validate(self):
 		set_full_name(self, None)
-		self.personality_name = self.personality_name or self.get_full_name()
+		if not self.personality_name:
+			frappe.throw(_("Please enter a first name or the full name"))
+		self.validate_user_link()
 		validate_reports_to(self)
 		if self.date_of_birth and getdate(self.date_of_birth) > getdate(nowdate()):
 			frappe.throw(_("Date of Birth cannot be in the future"))
@@ -36,17 +36,34 @@ class Personality(CodeMixin, Document):
 	def before_save(self):
 		set_personnel_code(self, None)
 
+	def validate_user_link(self):
+		if not self.get("user_id"):
+			return
+		other = frappe.db.get_value(
+			"Personality", {"user_id": self.user_id, "name": ("!=", self.name)}, "name"
+		)
+		if other:
+			frappe.throw(_("User {0} is already linked to {1}").format(self.user_id, other))
+
 	def get_full_name(self) -> str:
 		parts = [self.salutation, self.first_name, self.middle_name, self.last_name]
 		return " ".join(p for p in parts if p).strip()
 
 
 def set_full_name(doc, method=None):
-	"""Compose the display name from salutation + name parts."""
-	doc.personality_name = doc.get_full_name() if hasattr(doc, "get_full_name") else " ".join(
-		cstr(part) for part in (doc.salutation, doc.first_name, doc.middle_name, doc.last_name)
-		if part
+	"""Compose the display name from salutation + name parts.
+
+	Records created with only ``personality_name`` (e.g. by the Activity
+	Processing Engine from free text) keep that name - an empty composition
+	never overwrites it.
+	"""
+	full_name = " ".join(
+		cstr(part).strip() for part in (doc.salutation, doc.first_name, doc.middle_name, doc.last_name) if part
 	).strip()
+	if doc.first_name or doc.last_name:
+		doc.personality_name = full_name
+	elif not doc.personality_name:
+		doc.personality_name = full_name
 
 
 def set_personnel_code(doc, method=None):
@@ -81,7 +98,8 @@ def validate_reports_to(doc):
 @frappe.whitelist()
 def get_org_chart(personality: str, depth: int = 3):
 	"""Nested dict of the reporting tree rooted at ``personality``."""
-	depth = cint(depth) or 3
+	frappe.has_permission("Personality", "read", personality, throw=True)
+	depth = min(cint(depth) or 3, 10)
 
 	def build(name: str, level: int) -> dict | None:
 		if level > depth or not frappe.db.exists("Personality", name):
@@ -99,7 +117,7 @@ def get_org_chart(personality: str, depth: int = 3):
 			"evaluation_unit": row.evaluation_unit,
 			"reports": [],
 		}
-		for child in frappe.get_all(
+		for child in frappe.get_list(
 			"Personality", filters={"reports_to": name}, pluck="name", limit_page_length=0
 		):
 			sub = build(child, level + 1)

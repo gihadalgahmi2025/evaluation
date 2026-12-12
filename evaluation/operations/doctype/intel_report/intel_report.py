@@ -81,15 +81,15 @@ def escalate_targets(doc, method=None):
 	target.update(
 		{
 			"target_name": doc.subject,
-			"target_category": None,
 			"latitude": doc.latitude,
 			"longitude": doc.longitude,
+			"mgrs": doc.mgrs,
 			"governorate": doc.governorate,
 			"directorate": doc.directorate,
 			"insulation": doc.insulation,
-			"priority": "High" if doc.reliability in ("A", "B") else "Medium",
-			"confidence": "Confirmed" if doc.reliability in ("A", "B") else "Probable",
-			"source": doc.name,
+			"confidence": "High" if doc.reliability in ("A", "B") else "Medium",
+			"source_reliability": doc.reliability,
+			"intel_source": doc.name,
 			"assigned_unit": doc.observed_force,
 			"evaluation_unit": doc.evaluation_unit,
 			"valid_from": doc.report_datetime,
@@ -97,24 +97,32 @@ def escalate_targets(doc, method=None):
 	)
 	target.flags.ignore_permissions = True
 	target.insert()
-	frappe.db.set_value("Intel Report", doc.name, "linked_target", target.name,
-						update_modified=False)
+	doc.linked_target = target.name
+	frappe.db.set_value("Intel Report", doc.name, "linked_target", target.name, update_modified=False)
+
+
+#: Admiralty source reliability -> Enemy Order of Battle confidence level
+RELIABILITY_TO_CONFIDENCE = {"A": "Confirmed", "B": "Confirmed", "C": "Probable", "D": "Probable"}
 
 
 @frappe.whitelist()
 def link_to_enemy_unit(report: str, enemy_unit: str):
 	doc = frappe.get_doc("Intel Report", report)
-	doc.check_permission("write")
-	doc.enemy_unit = enemy_unit
+	doc.check_permission("write" if doc.docstatus == 0 else "read")
+	ob = frappe.get_doc("Enemy Order of Battle", enemy_unit)
+	ob.check_permission("write")
 
-	ob = frappe.db.get_value(
-		"Enemy Order of Battle", enemy_unit,
-		["last_observed", "last_daily_activity"], as_dict=True
-	)
-	frappe.db.set_value(
-		"Enemy Order of Battle", enemy_unit,
-		{"last_observed": doc.report_datetime, "confidence_level": doc.reliability},
-		update_modified=False,
-	)
-	doc.save()
+	if doc.docstatus == 0:
+		doc.enemy_unit = enemy_unit
+		doc.save()
+	else:
+		doc.db_set("enemy_unit", enemy_unit)
+
+	if not ob.last_observed or get_datetime(doc.report_datetime) > get_datetime(ob.last_observed):
+		ob.db_set(
+			{
+				"last_observed": doc.report_datetime,
+				"confidence_level": RELIABILITY_TO_CONFIDENCE.get(doc.reliability, "Doubtful"),
+			}
+		)
 	return doc.name

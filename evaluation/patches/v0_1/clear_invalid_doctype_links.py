@@ -13,8 +13,6 @@ app, matching the metadata the app now ships.
 
 from __future__ import annotations
 
-import frappe
-
 
 def execute():
 	from evaluation.setup import clear_invalid_doctype_links

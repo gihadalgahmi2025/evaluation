@@ -11,31 +11,31 @@
 	"filters": [
 		{
 			"fieldname": "evaluation_unit",
-			"label": "Evaluation Unit",
 			"fieldtype": "Link",
+			"label": "Evaluation Unit",
 			"options": "Evaluation Unit"
 		},
 		{
 			"fieldname": "from_date",
-			"label": "From Date",
-			"fieldtype": "Date"
+			"fieldtype": "Date",
+			"label": "From Date"
 		},
 		{
 			"fieldname": "to_date",
-			"label": "To Date",
-			"fieldtype": "Date"
+			"fieldtype": "Date",
+			"label": "To Date"
 		}
 	],
 	"idx": 0,
 	"is_standard": "Yes",
 	"letter_head": null,
-	"modified": "2026-11-04 18:14:09.879810",
+	"modified": "2026-12-12 09:00:00.000000",
 	"modified_by": "Administrator",
 	"module": "Evaluation",
 	"name": "Unit Ranking",
 	"owner": "Administrator",
 	"prepared_report": 0,
-	"query": "SELECT\n\t\t\t\tesc.evaluation_unit            AS `Evaluation Unit`,\n\t\t\t\tCOUNT(*)                       AS `Cards`,\n\t\t\t\tROUND(AVG(esc.total_score), 2) AS `Average Score`,\n\t\t\t\tMAX(esc.total_score)           AS `Best Score`,\n\t\t\t\tMIN(esc.total_score)           AS `Lowest Score`,\n\t\t\t\tMAX(esc.modified)              AS `Last Evaluated`\n\t\t\tFROM `tabEvaluation Score Card` esc\n\t\t\tWHERE esc.docstatus < 2\n\t\t\t  AND (%(evaluation_unit)s IS NULL OR esc.evaluation_unit = %(evaluation_unit)s)\n\t\t\t  AND (%(from_date)s IS NULL OR esc.period_to >= %(from_date)s)\n\t\t\t  AND (%(to_date)s IS NULL OR esc.period_from <= %(to_date)s)\n\t\t\tGROUP BY esc.evaluation_unit\n\t\t\tORDER BY `Average Score` DESC",
+	"query": "SELECT\n\t\t\t\tesc.evaluation_unit            AS `Evaluation Unit`,\n\t\t\t\tCOUNT(*)                       AS `Cards`,\n\t\t\t\tROUND(AVG(esc.total_score), 2) AS `Average Score`,\n\t\t\t\tMAX(esc.total_score)           AS `Best Score`,\n\t\t\t\tMIN(esc.total_score)           AS `Lowest Score`,\n\t\t\t\tMAX(esc.modified)              AS `Last Evaluated`\n\t\t\tFROM `tabEvaluation Score Card` esc\n\t\t\tWHERE esc.docstatus < 2\n\t\t\t  AND {scope:esc}\n\t\t\t  AND (%(evaluation_unit)s IS NULL OR esc.evaluation_unit = %(evaluation_unit)s)\n\t\t\t  AND (%(from_date)s IS NULL OR esc.period_to >= %(from_date)s)\n\t\t\t  AND (%(to_date)s IS NULL OR esc.period_from <= %(to_date)s)\n\t\t\tGROUP BY esc.evaluation_unit\n\t\t\tORDER BY `Average Score` DESC",
 	"ref_doctype": "Evaluation Score Card",
 	"report_name": "Unit Ranking",
 	"report_type": "Script Report",

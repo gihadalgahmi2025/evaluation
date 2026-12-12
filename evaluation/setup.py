@@ -10,14 +10,50 @@ also be re-run from ``bench execute`` after a failed install.
 
 from __future__ import annotations
 
+from contextlib import contextmanager
+from functools import wraps
+
 import frappe
+from evaluation.setup_data import BOOTSTRAP_DOCS, DEFAULT_ROLES, WORKFLOWS
 from frappe import _
 
-from evaluation.setup_data import BOOTSTRAP_DOCS, DEFAULT_ROLES, WORKFLOWS
 
 # ---------------------------------------------------------------------------
 # Lifecycle hooks
 # ---------------------------------------------------------------------------
+@contextmanager
+def without_file_export():
+	"""Treat the site as non-developer while the app builds its desk records.
+
+	In developer mode Frappe writes every standard Report / Dashboard Chart /
+	Number Card / Dashboard / Workspace it saves back into the app folder
+	(``Wrote document file ...``), leaving ``apps/evaluation`` dirty after each
+	install or migrate and generating stray report ``.js`` files.  The shipped
+	JSON files are the source of truth, so the builders must never export.
+	"""
+	conf = frappe.local.conf
+	missing = object()
+	previous = conf.get("developer_mode", missing)
+	conf["developer_mode"] = 0
+	try:
+		yield
+	finally:
+		if previous is missing:
+			conf.pop("developer_mode", None)
+		else:
+			conf["developer_mode"] = previous
+
+
+def _no_file_export(fn):
+	@wraps(fn)
+	def wrapper(*args, **kwargs):
+		with without_file_export():
+			return fn(*args, **kwargs)
+
+	return wrapper
+
+
+@_no_file_export
 def after_install():
 	frappe.flags.in_install_app = "evaluation"
 	clear_invalid_doctype_links()
@@ -25,6 +61,7 @@ def after_install():
 	create_custom_fields()
 	create_workflows()
 	seed_reference_data()
+	rebuild_trees()
 	create_workspaces()
 	create_reports()
 	create_dashboards()
@@ -36,6 +73,7 @@ def after_install():
 	print(_("Evaluation app initialised successfully."))
 
 
+@_no_file_export
 def after_migrate():
 	clear_invalid_doctype_links()
 	create_roles()
@@ -142,7 +180,7 @@ CUSTOM_FIELDS = [
 		"fieldname": "normalized_name",
 		"fieldtype": "Data",
 		"label": "الاسم الموحد",
-		"insert_after": "person_name",
+		"insert_after": "personality_name",
 		"read_only": 1,
 	},
 	{
@@ -179,6 +217,7 @@ def create_custom_fields():
 # ---------------------------------------------------------------------------
 #: Modules owned by the evaluation app - used to scope the cleanup query.
 EVALUATION_MODULES = (
+	"Activity Processing Engine",
 	"Data Review Center",
 	"Evaluation",
 	"Operations",
@@ -190,28 +229,75 @@ EVALUATION_MODULES = (
 
 
 def clear_invalid_doctype_links():
-	"""Drop stale ``DocType Link`` rows for this app's doctypes.
+	"""Drop *invalid* ``DocType Link`` rows of this app's doctypes.
 
-	Frappe v16 validates every stored ``DocType Link`` row against its target
-	doctype when a Custom Field is created or the DocType is saved, which
-	fails install/migrate for links that point at doctypes or columns that
-	no longer exist.  The app ships without ``links`` metadata (Frappe
-	regenerates it on demand in the UI), so removing the stale rows from
-	previously installed sites keeps them consistent with the shipped
-	doctypes.
+	Frappe v16 re-validates every stored ``DocType Link`` row (see
+	``frappe.core.doctype.doctype.doctype.validate_links_table_fieldnames``)
+	whenever a Custom Field is created or a DocType is saved.  Rows left behind
+	by older versions of the app point at doctypes / columns that no longer
+	exist and block ``install-app`` / ``migrate``.  Valid rows - the form's
+	"Connections" panel - are kept.
 	"""
-	app_doctypes = frappe.db.sql(
-		"SELECT name FROM `tabDocType` WHERE module IN %s",
+	if not frappe.db.table_exists("DocType Link"):
+		return
+	rows = frappe.db.sql(
+		"""
+		SELECT dl.name, dl.link_doctype, dl.link_fieldname, dl.is_child_table,
+			dl.parent_doctype, dl.table_fieldname
+		FROM `tabDocType Link` dl
+		INNER JOIN `tabDocType` dt ON dt.name = dl.parent
+		WHERE dl.parenttype = 'DocType' AND dt.module IN %s
+		""",
 		(EVALUATION_MODULES,),
 		as_dict=True,
 	)
-	if not app_doctypes:
-		return
-	names = [d.name for d in app_doctypes]
-	frappe.db.sql(
-		"DELETE FROM `tabDocType Link` WHERE parent IN %s",
-		(names,),
-	)
+	invalid = [row.name for row in rows if not _is_valid_doctype_link(row)]
+	if invalid:
+		frappe.db.delete("DocType Link", {"name": ("in", invalid)})
+		print(f"Removed {len(invalid)} invalid DocType Link row(s)")
+
+
+def _is_valid_doctype_link(row) -> bool:
+	def has_column(doctype, fieldname):
+		return bool(
+			doctype
+			and fieldname
+			and frappe.db.exists("DocType", doctype)
+			and frappe.db.table_exists(doctype)
+			and frappe.db.has_column(doctype, fieldname)
+		)
+
+	if not has_column(row.link_doctype, row.link_fieldname):
+		return False
+	if row.is_child_table:
+		return bool(
+			row.parent_doctype
+			and row.table_fieldname
+			and frappe.db.exists(
+				"DocField", {"parent": row.parent_doctype, "fieldname": row.table_fieldname}
+			)
+		)
+	return True
+
+
+TREE_DOCTYPES = (
+	"Evaluation Unit",
+	"Enemy Order of Battle",
+	"Force Arrangement",
+	"Military Divisions",
+	"Personality",
+	"Activity Side",
+	"Target Category",
+)
+
+
+def rebuild_trees():
+	"""(Re)build the nested set of every tree doctype of the app."""
+	from frappe.utils.nestedset import rebuild_tree
+
+	for doctype in TREE_DOCTYPES:
+		if frappe.db.table_exists(doctype) and frappe.get_meta(doctype).has_field("lft"):
+			rebuild_tree(doctype)
 	frappe.db.commit()
 
 
@@ -334,10 +420,17 @@ def create_reports():
 
 
 def create_dashboards():
-	from evaluation.dashboard_builder import build_dashboards, build_number_cards
+	"""Sync the shipped chart / card / dashboard JSON, then add what is missing.
 
+	During ``install-app`` Frappe syncs dashboards only *after* ``after_install``
+	runs, so without the explicit sync the builder would try to create the
+	standard charts itself - which Frappe refuses outside developer mode.
+	"""
+	from evaluation.dashboard_builder import build_dashboards
+	from frappe.utils.dashboard import sync_dashboards
+
+	sync_dashboards("evaluation")
 	build_dashboards()
-	build_number_cards()
 
 
 def create_notifications():
