@@ -1,0 +1,243 @@
+{
+ "charts": [
+  {
+   "chart_name": "Intel by Source",
+   "label": "Intel by Source"
+  },
+  {
+   "chart_name": "Threat Level Trend",
+   "label": "Threat Level Trend"
+  }
+ ],
+ "content": "[{\"id\": \"operat000\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Operations Running\", \"col\": 3}}, {\"id\": \"operat001\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Open Intel\", \"col\": 3}}, {\"id\": \"operat002\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Situation Reports\", \"col\": 3}}, {\"id\": \"operat003\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Critical Threats\", \"col\": 3}}, {\"id\": \"operat004\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Intel by Source\", \"col\": 6}}, {\"id\": \"operat005\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Threat Level Trend\", \"col\": 6}}, {\"id\": \"operat006\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"operat007\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Active Operations\", \"col\": 3}}, {\"id\": \"operat008\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Critical Threats\", \"col\": 3}}, {\"id\": \"operat009\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Intel Reports to Approve\", \"col\": 3}}, {\"id\": \"operat010\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"operat011\", \"type\": \"card\", \"data\": {\"card_name\": \"Records\", \"col\": 4}}, {\"id\": \"operat012\", \"type\": \"card\", \"data\": {\"card_name\": \"Reports\", \"col\": 4}}, {\"id\": \"operat013\", \"type\": \"card\", \"data\": {\"card_name\": \"Setup\", \"col\": 4}}]",
+ "creation": "2026-12-12 16:00:00.000000",
+ "custom_blocks": [],
+ "description": "Plan operations and report intelligence, the situation, threats and casualties.",
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "map",
+ "idx": 0,
+ "indicator_color": "blue",
+ "is_hidden": 0,
+ "label": "Operations",
+ "links": [
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Records",
+   "link_count": 5,
+   "link_to": "",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Operation Order",
+   "link_count": 0,
+   "link_to": "Operation Order",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Intel Report",
+   "link_count": 0,
+   "link_to": "Intel Report",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Situation Report",
+   "link_count": 0,
+   "link_to": "Situation Report",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Threat Assessment",
+   "link_count": 0,
+   "link_to": "Threat Assessment",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Casualty Report",
+   "link_count": 0,
+   "link_to": "Casualty Report",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Reports",
+   "link_count": 4,
+   "link_to": "",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Situation Overview",
+   "link_count": 0,
+   "link_to": "Situation Overview",
+   "link_type": "Report",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Threat Matrix",
+   "link_count": 0,
+   "link_to": "Threat Matrix",
+   "link_type": "Report",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Intel Source Reliability",
+   "link_count": 0,
+   "link_to": "Intel Source Reliability",
+   "link_type": "Report",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Casualty Summary",
+   "link_count": 0,
+   "link_to": "Casualty Summary",
+   "link_type": "Report",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Setup",
+   "link_count": 1,
+   "link_to": "",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Situation Layer",
+   "link_count": 0,
+   "link_to": "Situation Layer",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-12-12 16:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Operations",
+ "name": "Operations",
+ "number_cards": [
+  {
+   "label": "Operations Running",
+   "number_card_name": "Operations Running"
+  },
+  {
+   "label": "Open Intel",
+   "number_card_name": "Open Intel"
+  },
+  {
+   "label": "Situation Reports",
+   "number_card_name": "Situation Reports"
+  },
+  {
+   "label": "Critical Threats",
+   "number_card_name": "Critical Threats"
+  }
+ ],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 7.0,
+ "shortcuts": [
+  {
+   "color": "Blue",
+   "doc_view": "List",
+   "format": "{} active",
+   "label": "Active Operations",
+   "link_to": "Operation Order",
+   "stats_filter": "[[\"Operation Order\", \"status\", \"=\", \"Active\", false]]",
+   "type": "DocType"
+  },
+  {
+   "color": "Red",
+   "doc_view": "List",
+   "format": "{} critical",
+   "label": "Critical Threats",
+   "link_to": "Threat Assessment",
+   "stats_filter": "[[\"Threat Assessment\", \"overall_threat_level\", \"=\", \"Critical\", false]]",
+   "type": "DocType"
+  },
+  {
+   "color": "Orange",
+   "doc_view": "List",
+   "format": "{} to approve",
+   "label": "Intel Reports to Approve",
+   "link_to": "Intel Report",
+   "stats_filter": "[[\"Intel Report\", \"workflow_state\", \"=\", \"Validated\", false]]",
+   "type": "DocType"
+  }
+ ],
+ "standard": 1,
+ "title": "Operations",
+ "type": "Workspace"
+}

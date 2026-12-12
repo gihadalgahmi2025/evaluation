@@ -1,0 +1,182 @@
+{
+ "charts": [
+  {
+   "chart_name": "Targets by Priority",
+   "label": "Targets by Priority"
+  },
+  {
+   "chart_name": "Target Status Funnel",
+   "label": "Target Status Funnel"
+  }
+ ],
+ "content": "[{\"id\": \"target000\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Active Targets\", \"col\": 3}}, {\"id\": \"target001\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Time Sensitive\", \"col\": 3}}, {\"id\": \"target002\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"No Strike\", \"col\": 3}}, {\"id\": \"target003\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Targets by Priority\", \"col\": 6}}, {\"id\": \"target004\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Target Status Funnel\", \"col\": 6}}, {\"id\": \"target005\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"target006\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Targets to Approve\", \"col\": 3}}, {\"id\": \"target007\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Time-Sensitive Targets\", \"col\": 3}}, {\"id\": \"target008\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"target009\", \"type\": \"card\", \"data\": {\"card_name\": \"Records\", \"col\": 4}}, {\"id\": \"target010\", \"type\": \"card\", \"data\": {\"card_name\": \"Reports\", \"col\": 4}}, {\"id\": \"target011\", \"type\": \"card\", \"data\": {\"card_name\": \"Setup\", \"col\": 4}}]",
+ "creation": "2026-12-12 16:00:00.000000",
+ "custom_blocks": [],
+ "description": "Nominate, validate and approve targets, and assess battle damage.",
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "crosshair",
+ "idx": 0,
+ "indicator_color": "orange",
+ "is_hidden": 0,
+ "label": "Targeting",
+ "links": [
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Records",
+   "link_count": 1,
+   "link_to": "",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Target",
+   "link_count": 0,
+   "link_to": "Target",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Reports",
+   "link_count": 3,
+   "link_to": "",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Target Priority Board",
+   "link_count": 0,
+   "link_to": "Target Priority Board",
+   "link_type": "Report",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "CARVER Matrix",
+   "link_count": 0,
+   "link_to": "CARVER Matrix",
+   "link_type": "Report",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "BDA Register",
+   "link_count": 0,
+   "link_to": "BDA Register",
+   "link_type": "Report",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Setup",
+   "link_count": 2,
+   "link_to": "",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Target Category",
+   "link_count": 0,
+   "link_to": "Target Category",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Target Type",
+   "link_count": 0,
+   "link_to": "Target Type",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-12-12 16:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Targeting",
+ "name": "Targeting",
+ "number_cards": [
+  {
+   "label": "Active Targets",
+   "number_card_name": "Active Targets"
+  },
+  {
+   "label": "Time Sensitive",
+   "number_card_name": "Time Sensitive"
+  },
+  {
+   "label": "No Strike",
+   "number_card_name": "No Strike"
+  }
+ ],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 6.0,
+ "shortcuts": [
+  {
+   "color": "Orange",
+   "doc_view": "List",
+   "format": "{} to approve",
+   "label": "Targets to Approve",
+   "link_to": "Target",
+   "stats_filter": "[[\"Target\", \"workflow_state\", \"=\", \"Validated\", false]]",
+   "type": "DocType"
+  },
+  {
+   "color": "Red",
+   "doc_view": "List",
+   "format": "{} open",
+   "label": "Time-Sensitive Targets",
+   "link_to": "Target",
+   "stats_filter": "[[\"Target\", \"is_tst\", \"=\", 1, false], [\"Target\", \"docstatus\", \"<\", 2, false]]",
+   "type": "DocType"
+  }
+ ],
+ "standard": 1,
+ "title": "Targeting",
+ "type": "Workspace"
+}

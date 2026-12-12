@@ -12,3 +12,5 @@ evaluation.patches.v0_1.rebuild_nested_sets
 evaluation.patches.v0_1.set_evaluation_unit_scope
 evaluation.patches.v0_1.update_report_definitions
 evaluation.patches.v0_1.reload_translated_workspaces
+evaluation.patches.v0_2.merge_duplicate_order_of_battle
+evaluation.patches.v0_2.install_module_navigation

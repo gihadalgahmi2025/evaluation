@@ -36,7 +36,6 @@
   "column_break_xky5l",
   "military_division",
   "column_break_xchy",
-  "military_divisions_name",
   "section_break_zduu",
   "augmentation_and_reduction_div",
   "amended_from",
@@ -219,13 +218,6 @@
   {
    "fieldname": "column_break_xchy",
    "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "military_divisions_name",
-   "fieldtype": "Link",
-   "hidden": 1,
-   "label": "Military Divisions Name",
-   "options": "Military Divisions"
   },
   {
    "fieldname": "readiness_changes_section",
@@ -424,11 +416,6 @@
    "link_fieldname": "source_daily_activity"
   },
   {
-   "group": "Forces",
-   "link_doctype": "Enemy Order of Battle",
-   "link_fieldname": "last_daily_activity"
-  },
-  {
    "group": "Situation Reports",
    "is_child_table": 1,
    "link_doctype": "Situation Activity Link",
@@ -437,7 +424,7 @@
    "table_fieldname": "linked_activities"
   }
  ],
- "modified": "2026-12-10 12:00:00.000000",
+ "modified": "2026-12-12 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "Reconnaissance",
  "name": "Daily Activities",

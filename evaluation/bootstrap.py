@@ -17,8 +17,9 @@ What it does
 3. creates workflow states / actions / workflows for the transactional doctypes
 4. seeds the reference tables (echelons, unit types, postures, supply classes,
    readiness metrics, target categories, fire support types ...)
-5. builds the six workspaces, dashboards, charts, number cards
-6. builds the seventeen query reports
+5. imports the module workspaces, sidebars, the dock, dashboards, charts and
+   number cards shipped as JSON (normally already synced by migrate)
+6. builds the reports
 7. builds the notifications, email templates and print formats
 
 Every step is idempotent, so it is safe to run on an existing site.

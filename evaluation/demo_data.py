@@ -8,7 +8,7 @@ workspaces, dashboards and reports show meaningful numbers on a fresh install:
     Evaluation Unit tree
       └── Northern Directorate
             └── Alpha Sector
-    Force Arrangement tree (enemy units) with posture, readiness, logistics
+    Force Arrangement tree (enemy units) with head count, posture, readiness, logistics
     Daily observations that generate intel reports and targets
     Targets with CARVER analysis and BDA
     Operation order, situation report, threat assessment, casualty report
@@ -45,27 +45,27 @@ UNITS = [
 
 FORCES = [
 	{
-		"name_div": "3rd Armoured Brigade", "size_div": "Brigade", "type": "Armoured",
+		"name_div": "3rd Armoured Brigade", "headcount": 3200, "size_div": "Brigade", "type": "Armoured",
 		"parent": None, "posture": "Defend", "strength": 86,
 		"readiness": 78, "logistics": 72, "ammo_days": 9,
 	},
 	{
-		"name_div": "12th Mechanized Battalion", "size_div": "Battalion", "type": "Mechanized Infantry",
+		"name_div": "12th Mechanized Battalion", "headcount": 650, "size_div": "Battalion", "type": "Mechanized Infantry",
 		"parent": "3rd Armoured Brigade", "posture": "Defend", "strength": 81,
 		"readiness": 74, "logistics": 66, "ammo_days": 7,
 	},
 	{
-		"name_div": "5th Artillery Regiment", "size_div": "Regiment", "type": "Artillery",
+		"name_div": "5th Artillery Regiment", "headcount": 900, "size_div": "Regiment", "type": "Artillery",
 		"parent": "3rd Armoured Brigade", "posture": "Reserve", "strength": 92,
 		"readiness": 88, "logistics": 80, "ammo_days": 14,
 	},
 	{
-		"name_div": "9th Infantry Battalion", "size_div": "Battalion", "type": "Infantry",
+		"name_div": "9th Infantry Battalion", "headcount": 600, "size_div": "Battalion", "type": "Infantry",
 		"parent": None, "posture": "Ambush", "strength": 68,
 		"readiness": 61, "logistics": 55, "ammo_days": 4,
 	},
 	{
-		"name_div": "2nd Recon Company", "size_div": "Company", "type": "Reconnaissance",
+		"name_div": "2nd Recon Company", "headcount": 120, "size_div": "Company", "type": "Reconnaissance",
 		"parent": None, "posture": "Screen", "strength": 95,
 		"readiness": 91, "logistics": 88, "ammo_days": 12,
 	},
@@ -127,6 +127,8 @@ def _create_forces():
 				"parent_force_arrangement": spec["parent"],
 				"evaluation_unit": "Northern Directorate",
 				"strength_pct": spec["strength"],
+				"estimated_strength": spec["headcount"],
+				"capability_status": "Full" if spec["strength"] >= 80 else "Degraded",
 				"current_posture": spec["posture"],
 				"date": nowdate(),
 				"observation_confidence": "Probable",
@@ -195,46 +197,6 @@ def _create_forces():
 		doc.flags.ignore_permissions = True
 		doc.insert()
 		_record("Force Arrangement", doc.name)
-
-
-def _create_enemy_ob():
-	root = "Northern Corps (Enemy)"
-	if not _exists("Enemy Order of Battle", root):
-		doc = frappe.get_doc(
-			{
-				"doctype": "Enemy Order of Battle",
-				"unit_name": root,
-				"unit_type": "Corps",
-				"estimated_strength": 24000,
-				"confidence_level": "Probable",
-				"evaluation_unit": "Northern Directorate",
-				"is_group": 1,
-			}
-		)
-		doc.flags.ignore_permissions = True
-		doc.insert()
-		_record("Enemy Order of Battle", doc.name)
-
-	for name, unit_type, strength in (
-		("11th Infantry Division", "Division", 9000),
-		("4th Armoured Division", "Division", 7500),
-	):
-		if _exists("Enemy Order of Battle", name):
-			continue
-		doc = frappe.get_doc(
-			{
-				"doctype": "Enemy Order of Battle",
-				"unit_name": name,
-				"unit_type": unit_type,
-				"estimated_strength": strength,
-				"confidence_level": "Confirmed",
-				"parent_enemy_ob": root,
-				"evaluation_unit": "Northern Directorate",
-			}
-		)
-		doc.flags.ignore_permissions = True
-		doc.insert()
-		_record("Enemy Order of Battle", doc.name)
 
 
 def _ensure_activity_side():
@@ -544,7 +506,6 @@ def create_demo_data() -> dict:
 	steps = [
 		("units", _create_units),
 		("forces", _create_forces),
-		("enemy_ob", _create_enemy_ob),
 		("observations", _create_observations),
 		("targets", _create_targets),
 		("operations", _create_operations),
@@ -581,7 +542,8 @@ def delete_demo_data() -> dict:
 	failed: list[str] = []
 	remaining: list[list[str]] = []
 	for doctype, name in reversed(entries):
-		if not frappe.db.exists(doctype, name):
+		# a DocType removed by a later release (e.g. Enemy Order of Battle)
+		if not frappe.db.exists("DocType", doctype) or not frappe.db.exists(doctype, name):
 			continue
 		try:
 			doc = frappe.get_doc(doctype, name)

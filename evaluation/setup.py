@@ -302,9 +302,7 @@ def _is_valid_doctype_link(row) -> bool:
 
 TREE_DOCTYPES = (
 	"Evaluation Unit",
-	"Enemy Order of Battle",
 	"Force Arrangement",
-	"Military Divisions",
 	"Personality",
 	"Activity Side",
 	"Target Category",

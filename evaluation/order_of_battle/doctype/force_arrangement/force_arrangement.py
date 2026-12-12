@@ -9,7 +9,12 @@ document points at one unit.  The controller keeps that spine consistent:
   and strength using the weights in ``Combat Power Weight``
 * keeps ``strength_pct`` inside 0-100
 * cascades the evaluation unit down the tree
+* rolls the estimated head count of sub-units up to their formations
 * maintains stale-observation flags
+
+It is the app's single order-of-battle tree: the former ``Enemy Order of
+Battle`` DocType duplicated it and was merged into it (see
+``evaluation.patches.v0_2.merge_duplicate_order_of_battle``).
 """
 
 from __future__ import annotations
@@ -18,7 +23,7 @@ import frappe
 from evaluation.evaluation.mixins import TreeMixin
 from evaluation.utils import clamp, weighted_average
 from frappe import _
-from frappe.utils import cint, flt, getdate, nowdate
+from frappe.utils import cint, cstr, flt, getdate, nowdate
 
 #: fallback weights used when the Combat Power Weight table is empty
 DEFAULT_WEIGHTS = {"readiness": 0.35, "logistics": 0.25, "ammunition": 0.20, "strength": 0.20}
@@ -32,6 +37,13 @@ class ForceArrangement(TreeMixin):
 	def on_update(self):
 		super().on_update()  # nested set
 		propagate_evaluation_unit(self)
+		roll_up_strength(self.parent_force_arrangement)
+		before = self.get_doc_before_save()
+		if before and before.parent_force_arrangement != self.parent_force_arrangement:
+			roll_up_strength(before.parent_force_arrangement)  # the unit moved away
+
+	def after_delete(self):
+		roll_up_strength(self.parent_force_arrangement)
 
 	# ------------------------------------------------------------------ api
 	@frappe.whitelist()
@@ -111,7 +123,7 @@ def validate_force(doc, method=None):
 
 
 def cstr_clean(value) -> str:
-	return (value or "").strip()
+	return cstr(value).strip()
 
 
 def propagate_evaluation_unit(doc):
@@ -125,6 +137,32 @@ def propagate_evaluation_unit(doc):
 		if not current:
 			frappe.db.set_value("Force Arrangement", name, "evaluation_unit",
 								doc.evaluation_unit, update_modified=False)
+
+
+def roll_up_strength(parent: str | None):
+	"""Give every ancestor of a unit the sum of its sub-units' estimated strength.
+
+	Formations whose sub-units carry no estimate keep their own figure.
+	"""
+	seen = set()
+	while parent and parent not in seen:
+		seen.add(parent)
+		total = sum(
+			cint(value)
+			for value in frappe.get_all(
+				"Force Arrangement",
+				filters={"parent_force_arrangement": parent},
+				pluck="estimated_strength",
+			)
+		)
+		current, grand_parent = frappe.db.get_value(
+			"Force Arrangement", parent, ["estimated_strength", "parent_force_arrangement"]
+		) or (None, None)
+		if total and cint(current) != total:
+			frappe.db.set_value(
+				"Force Arrangement", parent, "estimated_strength", total, update_modified=False
+			)
+		parent = grand_parent
 
 
 # ---------------------------------------------------------------------------
@@ -191,3 +229,42 @@ def recompute_all_indexes(evaluation_unit: str | None = None):
 								update_modified=False)
 			updated += 1
 	return updated
+
+
+@frappe.whitelist()
+def import_orbat(rows: list[dict] | str) -> int:
+	"""Bulk-create an order of battle.
+
+	``rows`` is a list of ``{name, parent, strength, size, type, evaluation_unit}``
+	objects, parents first. Existing units are skipped. Records are inserted with
+	the caller's own permissions (create + unit scope); sub-units inherit the
+	evaluation unit of their parent.
+	"""
+	frappe.has_permission("Force Arrangement", "create", throw=True)
+	rows = frappe.parse_json(rows) if isinstance(rows, str) else rows
+	if not isinstance(rows, list):
+		frappe.throw(_("rows must be a list of objects"))
+
+	created = 0
+	for row in rows:
+		if not isinstance(row, dict):
+			frappe.throw(_("rows must be a list of objects"))
+		name = cstr_clean(row.get("name"))
+		if not name or frappe.db.exists("Force Arrangement", name):
+			continue
+		doc = frappe.new_doc("Force Arrangement")
+		doc.update(
+			{
+				"name_div": name,
+				"parent_force_arrangement": row.get("parent"),
+				"estimated_strength": cint(row.get("strength")),
+				"evaluation_unit": row.get("evaluation_unit"),
+			}
+		)
+		if row.get("size") and frappe.db.exists("Division Size", row["size"]):
+			doc.size_div = row["size"]
+		if row.get("type") and frappe.db.exists("Division Type", row["type"]):
+			doc.append("type_div", {"type_div_name": row["type"]})
+		doc.insert()
+		created += 1
+	return created

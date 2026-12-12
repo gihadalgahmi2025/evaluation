@@ -125,3 +125,17 @@ def extract_setup_data(fileobj, keywords, comment_tags, options) -> Iterator[Mes
 
 #: reference DocTypes whose names are internal keys rather than display labels.
 UNTRANSLATED_REFERENCE_DOCTYPES = {"Combat Power Weight"}
+
+
+#: JSON documents Frappe has no extractor for -> the keys that hold their visible text
+JSON_LABEL_KEYS = {"Number Card": ("label",), "Dashboard": ("dashboard_name",)}
+
+
+def extract_json_labels(fileobj, keywords, comment_tags, options) -> Iterator[Message]:
+	"""Number Card labels and Dashboard names of the shipped JSON files."""
+	data = json.loads(fileobj.read().decode("utf-8"))
+	if not isinstance(data, dict):
+		return
+	for key in JSON_LABEL_KEYS.get(data.get("doctype"), ()):
+		if text := (data.get(key) or "").strip():
+			yield 0, "_", text, [f"{key} of a {data['doctype']}"]

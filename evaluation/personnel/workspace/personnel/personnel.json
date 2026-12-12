@@ -1,0 +1,167 @@
+{
+ "charts": [
+  {
+   "chart_name": "Rank Distribution",
+   "label": "Rank Distribution"
+  }
+ ],
+ "content": "[{\"id\": \"person000\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Personnel\", \"col\": 3}}, {\"id\": \"person001\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Active\", \"col\": 3}}, {\"id\": \"person002\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Rank Distribution\", \"col\": 12}}, {\"id\": \"person003\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"person004\", \"type\": \"card\", \"data\": {\"card_name\": \"Records\", \"col\": 4}}, {\"id\": \"person005\", \"type\": \"card\", \"data\": {\"card_name\": \"Reports\", \"col\": 4}}, {\"id\": \"person006\", \"type\": \"card\", \"data\": {\"card_name\": \"Setup\", \"col\": 4}}]",
+ "creation": "2026-12-12 16:00:00.000000",
+ "custom_blocks": [],
+ "description": "Dossiers of enemy personalities: identity, rank, affiliation and history.",
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "users",
+ "idx": 0,
+ "indicator_color": "cyan",
+ "is_hidden": 0,
+ "label": "Personnel",
+ "links": [
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Records",
+   "link_count": 1,
+   "link_to": "",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Personality",
+   "link_count": 0,
+   "link_to": "Personality",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Reports",
+   "link_count": 2,
+   "link_to": "",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Personnel Roster",
+   "link_count": 0,
+   "link_to": "Personnel Roster",
+   "link_type": "Report",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Rank Distribution",
+   "link_count": 0,
+   "link_to": "Rank Distribution",
+   "link_type": "Report",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Setup",
+   "link_count": 4,
+   "link_to": "",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Military Rank",
+   "link_count": 0,
+   "link_to": "Military Rank",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Evaluation Branch",
+   "link_count": 0,
+   "link_to": "Evaluation Branch",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Evaluation Designation",
+   "link_count": 0,
+   "link_to": "Evaluation Designation",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Evaluation Salutation",
+   "link_count": 0,
+   "link_to": "Evaluation Salutation",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-12-12 16:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Personnel",
+ "name": "Personnel",
+ "number_cards": [
+  {
+   "label": "Personnel",
+   "number_card_name": "Personnel"
+  },
+  {
+   "label": "Active",
+   "number_card_name": "Active"
+  }
+ ],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 8.0,
+ "shortcuts": [],
+ "standard": 1,
+ "title": "Personnel",
+ "type": "Workspace"
+}

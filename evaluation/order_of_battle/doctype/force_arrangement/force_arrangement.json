@@ -25,6 +25,8 @@
   "is_group",
   "parent_force_arrangement",
   "dependency_type_div",
+  "estimated_strength",
+  "capability_status",
   "evaluation_unit",
   "army_chief",
   "spread_tab",
@@ -63,21 +65,20 @@
   "last_sitrep",
   "last_daily_activity",
   "last_observed",
-  "linked_enemy_ob",
   "observation_confidence",
   "latitude",
   "location_section",
   "governorate_name",
   "directorate_name",
   "insulation",
+  "mgrs",
   "col_break_location",
   "location",
   "longitude",
   "connections_tab",
   "lft",
   "rgt",
-  "old_parent",
-  "amended_from"
+  "old_parent"
  ],
  "fields": [
   {
@@ -147,6 +148,20 @@
    "fieldtype": "Select",
    "label": "Dependency Division Type",
    "options": "\nOperational\nAdministrative"
+  },
+  {
+   "description": "Estimated head count. A formation holds the sum of its sub-units.",
+   "fieldname": "estimated_strength",
+   "fieldtype": "Int",
+   "label": "Estimated Strength",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "capability_status",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Capability Status",
+   "options": "\nFull\nDegraded\nDestroyed"
   },
   {
    "fieldname": "spread_tab",
@@ -448,13 +463,6 @@
    "read_only": 1
   },
   {
-   "fieldname": "linked_enemy_ob",
-   "fieldtype": "Link",
-   "label": "Linked Enemy OB",
-   "options": "Enemy Order of Battle",
-   "search_index": 1
-  },
-  {
    "allow_in_quick_entry": 1,
    "default": "Probable",
    "fieldname": "observation_confidence",
@@ -507,6 +515,12 @@
    "label": "Insulation",
    "options": "Insulation",
    "search_index": 1
+  },
+  {
+   "description": "Military Grid Reference System coordinate.",
+   "fieldname": "mgrs",
+   "fieldtype": "Data",
+   "label": "MGRS"
   },
   {
    "fieldname": "col_break_location",
@@ -566,11 +580,6 @@
    "link_fieldname": "force_arrangement"
   },
   {
-   "group": "Forces",
-   "link_doctype": "Enemy Order of Battle",
-   "link_fieldname": "linked_force_arrangement"
-  },
-  {
    "group": "Personnel",
    "link_doctype": "Personality",
    "link_fieldname": "branch"
@@ -589,7 +598,7 @@
    "table_fieldname": "assigned_forces"
   }
  ],
- "modified": "2026-12-10 12:00:00.000000",
+ "modified": "2026-12-12 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "Order Of Battle",
  "name": "Force Arrangement",

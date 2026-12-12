@@ -1,0 +1,242 @@
+{
+ "charts": [
+  {
+   "chart_name": "Observation Trend",
+   "label": "Observation Trend"
+  },
+  {
+   "chart_name": "Activities by Side",
+   "label": "Activities by Side"
+  }
+ ],
+ "content": "[{\"id\": \"reconn000\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Observations Today\", \"col\": 3}}, {\"id\": \"reconn001\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Pending Activity Reviews\", \"col\": 3}}, {\"id\": \"reconn002\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Active Observers\", \"col\": 3}}, {\"id\": \"reconn003\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Observation Trend\", \"col\": 6}}, {\"id\": \"reconn004\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Activities by Side\", \"col\": 6}}, {\"id\": \"reconn005\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"reconn006\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Activities Pending Review\", \"col\": 3}}, {\"id\": \"reconn007\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Activities Generating Targets\", \"col\": 3}}, {\"id\": \"reconn008\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"reconn009\", \"type\": \"card\", \"data\": {\"card_name\": \"Records\", \"col\": 4}}, {\"id\": \"reconn010\", \"type\": \"card\", \"data\": {\"card_name\": \"Reports\", \"col\": 4}}, {\"id\": \"reconn011\", \"type\": \"card\", \"data\": {\"card_name\": \"Geography\", \"col\": 4}}, {\"id\": \"reconn012\", \"type\": \"card\", \"data\": {\"card_name\": \"Setup\", \"col\": 4}}]",
+ "creation": "2026-12-12 16:00:00.000000",
+ "custom_blocks": [],
+ "description": "Collect daily observations of the enemy and the people and places they involve.",
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "binoculars",
+ "idx": 0,
+ "indicator_color": "orange",
+ "is_hidden": 0,
+ "label": "Reconnaissance",
+ "links": [
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Records",
+   "link_count": 3,
+   "link_to": "",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Daily Activities",
+   "link_count": 0,
+   "link_to": "Daily Activities",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Activity Worker",
+   "link_count": 0,
+   "link_to": "Activity Worker",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Activity Reporter",
+   "link_count": 0,
+   "link_to": "Activity Reporter",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Reports",
+   "link_count": 2,
+   "link_to": "",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Observation Coverage",
+   "link_count": 0,
+   "link_to": "Observation Coverage",
+   "link_type": "Report",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Observer Performance",
+   "link_count": 0,
+   "link_to": "Observer Performance",
+   "link_type": "Report",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Geography",
+   "link_count": 3,
+   "link_to": "",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Governorate",
+   "link_count": 0,
+   "link_to": "Governorate",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Governorate Directorate",
+   "link_count": 0,
+   "link_to": "Governorate Directorate",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Insulation",
+   "link_count": 0,
+   "link_to": "Insulation",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Setup",
+   "link_count": 2,
+   "link_to": "",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Activity Side",
+   "link_count": 0,
+   "link_to": "Activity Side",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Public Activity",
+   "link_count": 0,
+   "link_to": "Public Activity",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-12-12 16:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Reconnaissance",
+ "name": "Reconnaissance",
+ "number_cards": [
+  {
+   "label": "Observations Today",
+   "number_card_name": "Observations Today"
+  },
+  {
+   "label": "Pending Activity Reviews",
+   "number_card_name": "Pending Activity Reviews"
+  },
+  {
+   "label": "Active Observers",
+   "number_card_name": "Active Observers"
+  }
+ ],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 2.0,
+ "shortcuts": [
+  {
+   "color": "Orange",
+   "doc_view": "List",
+   "format": "{} pending",
+   "label": "Activities Pending Review",
+   "link_to": "Daily Activities",
+   "stats_filter": "[[\"Daily Activities\", \"workflow_state\", \"=\", \"Pending Review\", false]]",
+   "type": "DocType"
+  },
+  {
+   "color": "Red",
+   "doc_view": "List",
+   "format": "",
+   "label": "Activities Generating Targets",
+   "link_to": "Daily Activities",
+   "stats_filter": "[[\"Daily Activities\", \"generates_target\", \"=\", 1, false]]",
+   "type": "DocType"
+  }
+ ],
+ "standard": 1,
+ "title": "Reconnaissance",
+ "type": "Workspace"
+}

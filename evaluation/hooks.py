@@ -4,12 +4,14 @@
 
 Modules
 -------
-Evaluation       Evaluation units, criteria, score cards, readiness & combat power
-Reconnaissance   Daily observations, geography, spread layers
-Order Of Battle  Enemy order of battle, force arrangement, logistics, fire support
-Targeting        Targets, CARVER/BDA analysis, target categories
-Operations       Operations orders, intel, situation reports, threat, casualties
-Personnel        Persons under evaluation, ranks, affiliations, dependents
+Evaluation                  Evaluation units, criteria, score cards, readiness & combat power
+Reconnaissance              Daily observations, geography, spread layers
+Activity Processing Engine  Entity extraction from daily activities
+Data Review Center          Review of extracted data before it reaches the central records
+Order Of Battle             Force Arrangement (the enemy order of battle tree), logistics, fire support
+Targeting                   Targets, CARVER/BDA analysis, target categories
+Operations                  Operations orders, intel, situation reports, threat, casualties
+Personnel                   Persons under evaluation, ranks, affiliations, dependents
 """
 
 app_name = "evaluation"
@@ -27,11 +29,41 @@ required_apps = ["frappe"]
 # ---------------------------------------------------------------------------
 app_include_css = ["evaluation.bundle.css"]
 app_include_js = ["evaluation.bundle.js"]
+# soft module icons of the dock tiles and sidebar headers (`<name>-soft`)
+app_include_icons = ["/assets/evaluation/icons/evaluation-icons.svg"]
+
+# ---------------------------------------------------------------------------
+# Desk navigation (Frappe v16)
+# ---------------------------------------------------------------------------
+# Each module ships a Sidebar (`<module>/sidebar/`) and a standard Workspace that
+# is its landing page; the app's Dock (`dock/evaluation/`) lists the module
+# sidebars in the order of the intelligence cycle.
+# no `app_logo_url`: Navbar Settings picks the site logo from that hook, and one more
+# entry would replace the ERPNext logo with the Frappe one on sites that run both
+app_home = "/desk/evaluation"
+add_to_apps_screen = [
+	{
+		"name": "evaluation",
+		"logo": "/assets/evaluation/images/evaluation-logo.svg",
+		"title": "Evaluation",
+		"route": "/desk/evaluation",
+		"has_permission": "evaluation.permissions.check_app_permission",
+	}
+]
 
 doctype_js = {
 	"Daily Activities": "public/js/daily_activities.js",
 	"Force Arrangement": "public/js/force_arrangement.js",
 	"Personality": "public/js/personality.js",
+}
+
+# tree view settings (filters, quick-add fields) of the app's tree DocTypes
+doctype_tree_js = {
+	"Activity Side": "public/js/tree/activity_side_tree.js",
+	"Evaluation Unit": "public/js/tree/evaluation_unit_tree.js",
+	"Force Arrangement": "public/js/tree/force_arrangement_tree.js",
+	"Personality": "public/js/tree/personality_tree.js",
+	"Target Category": "public/js/tree/target_category_tree.js",
 }
 
 doctype_list_js = {
@@ -85,7 +117,6 @@ _SCOPED_DOCTYPES = (
 	"Army Chief",
 	"Casualty Report",
 	"Daily Activities",
-	"Enemy Order of Battle",
 	"Evaluation Score Card",
 	"Force Arrangement",
 	"Intel Report",
@@ -114,15 +145,14 @@ has_permission = {
 global_search_doctypes = {
 	"Default": [
 		{"doctype": "Target", "index": 1},
-		{"doctype": "Enemy Order of Battle", "index": 2},
-		{"doctype": "Force Arrangement", "index": 3},
-		{"doctype": "Daily Activities", "index": 4},
-		{"doctype": "Intel Report", "index": 5},
-		{"doctype": "Situation Report", "index": 6},
-		{"doctype": "Operation Order", "index": 7},
-		{"doctype": "Personality", "index": 8},
-		{"doctype": "Evaluation Unit", "index": 9},
-		{"doctype": "Threat Assessment", "index": 10},
+		{"doctype": "Force Arrangement", "index": 2},
+		{"doctype": "Daily Activities", "index": 3},
+		{"doctype": "Intel Report", "index": 4},
+		{"doctype": "Situation Report", "index": 5},
+		{"doctype": "Operation Order", "index": 6},
+		{"doctype": "Personality", "index": 7},
+		{"doctype": "Evaluation Unit", "index": 8},
+		{"doctype": "Threat Assessment", "index": 9},
 	]
 }
 

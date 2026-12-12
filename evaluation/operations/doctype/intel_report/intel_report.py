@@ -101,28 +101,33 @@ def escalate_targets(doc, method=None):
 	frappe.db.set_value("Intel Report", doc.name, "linked_target", target.name, update_modified=False)
 
 
-#: Admiralty source reliability -> Enemy Order of Battle confidence level
+#: Admiralty source reliability -> Force Arrangement observation confidence
 RELIABILITY_TO_CONFIDENCE = {"A": "Confirmed", "B": "Confirmed", "C": "Probable", "D": "Probable"}
 
 
 @frappe.whitelist()
-def link_to_enemy_unit(report: str, enemy_unit: str):
+def link_to_observed_force(report: str, force_arrangement: str):
+	"""Attach an intel report to the observed enemy unit it describes.
+
+	A newer report also refreshes the unit's ``last_observed`` and its
+	observation confidence (from the source reliability).
+	"""
 	doc = frappe.get_doc("Intel Report", report)
 	doc.check_permission("write" if doc.docstatus == 0 else "read")
-	ob = frappe.get_doc("Enemy Order of Battle", enemy_unit)
-	ob.check_permission("write")
+	force = frappe.get_doc("Force Arrangement", force_arrangement)
+	force.check_permission("write")
 
 	if doc.docstatus == 0:
-		doc.enemy_unit = enemy_unit
+		doc.observed_force = force_arrangement
 		doc.save()
 	else:
-		doc.db_set("enemy_unit", enemy_unit)
+		doc.db_set("observed_force", force_arrangement)
 
-	if not ob.last_observed or get_datetime(doc.report_datetime) > get_datetime(ob.last_observed):
-		ob.db_set(
+	if not force.last_observed or get_datetime(doc.report_datetime) > get_datetime(force.last_observed):
+		force.db_set(
 			{
 				"last_observed": doc.report_datetime,
-				"confidence_level": RELIABILITY_TO_CONFIDENCE.get(doc.reliability, "Doubtful"),
+				"observation_confidence": RELIABILITY_TO_CONFIDENCE.get(doc.reliability, "Doubtful"),
 			}
 		)
 	return doc.name
