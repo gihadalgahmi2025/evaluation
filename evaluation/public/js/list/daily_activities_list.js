@@ -7,25 +7,25 @@ frappe.listview_settings["Daily Activities"] = {
 	get_indicator: function (doc) {
 		if (doc.docstatus === 1) {
 			if (doc.entity_extraction_done) {
-				return [__("تم المعالجة"), "green", "entity_extraction_done,=,1"];
+				return [__("Processed"), "green", "entity_extraction_done,=,1"];
 			}
-			return [__("ينتظر المعالجة"), "orange", "entity_extraction_done,=,0"];
+			return [__("Pending Processing"), "orange", "entity_extraction_done,=,0"];
 		}
 		if (doc.docstatus === 2) {
-			return [__("ملغي"), "red", "docstatus,=,2"];
+			return [__("Cancelled"), "red", "docstatus,=,2"];
 		}
-		return [__("مسودة"), "blue", "docstatus,=,0"];
+		return [__("Draft"), "blue", "docstatus,=,0"];
 	},
 	format_indicator: function (doc) {
 		if (doc.docstatus === 1) {
 			if (doc.entity_extraction_done) {
-				return [__("تم المعالجة"), "green"];
+				return [__("Processed"), "green"];
 			}
-			return [__("ينتظر المعالجة"), "orange"];
+			return [__("Pending Processing"), "orange"];
 		}
 		if (doc.docstatus === 2) {
-			return [__("ملغي"), "red"];
+			return [__("Cancelled"), "red"];
 		}
-		return [__("مسودة"), "blue"];
+		return [__("Draft"), "blue"];
 	}
 };

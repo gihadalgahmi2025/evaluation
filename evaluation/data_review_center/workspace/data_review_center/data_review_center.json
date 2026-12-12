@@ -1,67 +1,135 @@
 {
- "description": "مركز المراجعة والاعتماد — مراجعة البيانات المستخرجة من الأنشطة اليومية قبل إضافتها للسجلات المركزية",
+ "charts": [
+  {
+   "chart_name": "Pending Reviews Count",
+   "label": "Pending Reviews Count"
+  }
+ ],
+ "content": "[{\"id\": \"blk000\", \"type\": \"shortcut\", \"data\": {\"col\": 3, \"shortcut_name\": \"Pending Reviews\"}}, {\"id\": \"blk001\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"blk002\", \"type\": \"number_card\", \"data\": {\"col\": 3, \"number_card_name\": \"Total Pending Reviews\"}}, {\"id\": \"blk003\", \"type\": \"chart\", \"data\": {\"col\": 6, \"chart_name\": \"Pending Reviews Count\"}}, {\"id\": \"blk004\", \"type\": \"card\", \"data\": {\"col\": 4, \"card_name\": \"Review\"}}, {\"id\": \"blk005\", \"type\": \"card\", \"data\": {\"col\": 4, \"card_name\": \"Reports\"}}]",
+ "creation": "2026-11-04 00:00:00.000000",
+ "description": "Data review center: review data extracted from daily activities before it is added to the central records.",
+ "docstatus": 0,
  "doctype": "Workspace",
  "for_user": "",
  "hide_custom": 0,
  "icon": "check-circle",
+ "idx": 0,
+ "indicator_color": "",
  "is_hidden": 0,
- "label": "مركز المراجعة والاعتماد",
- "link": "/app/data-review-center",
- "module": "Data Review Center",
- "name": "Data Review Center",
- "public": 1,
- "quick_links": [],
- "show_sidebar": 1,
- "sort_order": 20,
- "title": "مركز المراجعة والاعتماد",
- "type": "Link",
+ "label": "Data Review Center",
  "links": [
   {
-   "dependencies": null,
-   "group": null,
-   "label": "عناصر بانتظار المراجعة",
-   "link_doctype": "Data Review Queue",
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Review",
+   "link_count": 4,
+   "link_to": "",
    "link_type": "DocType",
-   "only_for": null,
-   "onboard": 0
+   "onboard": 0,
+   "only_for": "",
+   "type": "Card Break"
   },
   {
-   "dependencies": null,
-   "group": null,
-   "label": "قرارات الاعتماد المتخذة",
-   "link_doctype": "Data Review Decision",
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Items Pending Review",
+   "link_count": 0,
+   "link_to": "Data Review Queue",
    "link_type": "DocType",
-   "only_for": null,
-   "onboard": 0
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
   },
   {
-   "dependencies": null,
-   "group": null,
-   "label": "سجل التغييرات الكامل",
-   "link_doctype": "Data Change Log",
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Approval Decisions Taken",
+   "link_count": 0,
+   "link_to": "Data Review Decision",
    "link_type": "DocType",
-   "only_for": null,
-   "onboard": 0
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
   },
   {
-   "dependencies": null,
-   "group": null,
-   "label": "مرشحات التطابق المحتملة",
-   "link_doctype": "Entity Match Candidate",
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Full Change Log",
+   "link_count": 0,
+   "link_to": "Data Change Log",
    "link_type": "DocType",
-   "only_for": null,
-   "onboard": 0
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
   },
   {
-   "dependencies": null,
-   "group": null,
-   "label": "تقرير قائمة المراجعة",
-   "link_doctype": "Data Review Queue Report",
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Possible Match Candidates",
+   "link_count": 0,
+   "link_to": "Entity Match Candidate",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Reports",
+   "link_count": 1,
+   "link_to": "",
+   "link_type": "DocType",
+   "onboard": 0,
+   "only_for": "",
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Review Queue Report",
+   "link_count": 0,
+   "link_to": "Data Review Queue Report",
    "link_type": "Report",
-   "only_for": null,
-   "onboard": 0
+   "onboard": 0,
+   "only_for": "",
+   "type": "Link"
   }
  ],
- "cards": [],
- "charts": []
+ "modified": "2026-12-12 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Data Review Center",
+ "name": "Data Review Center",
+ "number_cards": [
+  {
+   "label": "Total Pending Reviews",
+   "number_card_name": "Total Pending Reviews"
+  }
+ ],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 11.0,
+ "shortcuts": [
+  {
+   "color": "Orange",
+   "doc_view": "List",
+   "format": "{} Pending",
+   "label": "Pending Reviews",
+   "link_to": "Data Review Queue",
+   "stats_filter": "[[\"Data Review Queue\", \"status\", \"=\", \"Pending Review\", false]]",
+   "type": "DocType"
+  }
+ ],
+ "title": "Data Review Center",
+ "type": "Workspace"
 }

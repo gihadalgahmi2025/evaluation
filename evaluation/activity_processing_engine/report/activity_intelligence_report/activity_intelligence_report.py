@@ -5,17 +5,18 @@ from __future__ import annotations
 
 import frappe
 from evaluation.report_builder import apply_scope
+from frappe import _
 
 
 def execute(filters=None):
     """إرجاع أعمدة التقرير وبيانات الاستخبارات التشغيلية."""
     columns = [
-        {"label": "النشاط", "fieldname": "activity", "fieldtype": "Link", "options": "Daily Activities", "width": 150},
-        {"label": "التاريخ", "fieldname": "date", "fieldtype": "Date", "width": 100},
-        {"label": "التشكيل", "fieldname": "unit", "fieldtype": "Link", "options": "Force Arrangement", "width": 150},
-        {"label": "تم الاستخراج", "fieldname": "extracted", "fieldtype": "Check", "width": 80},
-        {"label": "ملخص الكيانات", "fieldname": "summary", "fieldtype": "Small Text", "width": 300},
-        {"label": "الحالة", "fieldname": "status", "fieldtype": "Data", "width": 100},
+        {"label": _("Activity"), "fieldname": "activity", "fieldtype": "Link", "options": "Daily Activities", "width": 150},
+        {"label": _("Date"), "fieldname": "date", "fieldtype": "Date", "width": 100},
+        {"label": _("Formation"), "fieldname": "unit", "fieldtype": "Link", "options": "Force Arrangement", "width": 150},
+        {"label": _("Extracted"), "fieldname": "extracted", "fieldtype": "Check", "width": 80},
+        {"label": _("Entity Summary"), "fieldname": "summary", "fieldtype": "Small Text", "width": 300},
+        {"label": _("Status"), "fieldname": "status", "fieldtype": "Data", "width": 100},
     ]
 
     values = {}

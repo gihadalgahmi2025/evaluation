@@ -5,22 +5,23 @@ from __future__ import annotations
 
 import frappe
 from evaluation.report_builder import apply_scope
+from frappe import _
 
 
 def execute(filters=None):
     """إرجاع أعمدة وبيانات تقرير قائمة المراجعة."""
     columns = [
-        {"label": "معرف المراجعة", "fieldname": "review_id", "fieldtype": "Link", "options": "Data Review Queue", "width": 150},
-        {"label": "النوع", "fieldname": "type", "fieldtype": "Data", "width": 100},
-        {"label": "الكيان", "fieldname": "entity", "fieldtype": "Data", "width": 150},
-        {"label": "النشاط المصدر", "fieldname": "activity", "fieldtype": "Link", "options": "Daily Activities", "width": 150},
-        {"label": "القيمة المقترحة", "fieldname": "proposed", "fieldtype": "Small Text", "width": 200},
-        {"label": "الثقة (%)", "fieldname": "confidence", "fieldtype": "Percent", "width": 80},
-        {"label": "الحالة", "fieldname": "status", "fieldtype": "Data", "width": 100},
-        {"label": "تاريخ الإنشاء", "fieldname": "created", "fieldtype": "Datetime", "width": 150},
-        {"label": "تم اتخاذ القرار بواسطة", "fieldname": "decided_by", "fieldtype": "Link", "options": "User", "width": 120},
-        {"label": "تاريخ القرار", "fieldname": "decided_on", "fieldtype": "Datetime", "width": 150},
-        {"label": "ملاحظات", "fieldname": "notes", "fieldtype": "Small Text", "width": 200},
+        {"label": _("Review ID"), "fieldname": "review_id", "fieldtype": "Link", "options": "Data Review Queue", "width": 150},
+        {"label": _("Type"), "fieldname": "type", "fieldtype": "Data", "width": 100},
+        {"label": _("Entity"), "fieldname": "entity", "fieldtype": "Data", "width": 150},
+        {"label": _("Source Activity"), "fieldname": "activity", "fieldtype": "Link", "options": "Daily Activities", "width": 150},
+        {"label": _("Proposed Value"), "fieldname": "proposed", "fieldtype": "Small Text", "width": 200},
+        {"label": _("Confidence (%)"), "fieldname": "confidence", "fieldtype": "Percent", "width": 80},
+        {"label": _("Status"), "fieldname": "status", "fieldtype": "Data", "width": 100},
+        {"label": _("Created On"), "fieldname": "created", "fieldtype": "Datetime", "width": 150},
+        {"label": _("Decided By"), "fieldname": "decided_by", "fieldtype": "Link", "options": "User", "width": 120},
+        {"label": _("Decided On"), "fieldname": "decided_on", "fieldtype": "Datetime", "width": 150},
+        {"label": _("Notes"), "fieldname": "notes", "fieldtype": "Small Text", "width": 200},
     ]
 
     values = {}

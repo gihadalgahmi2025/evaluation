@@ -48,13 +48,13 @@ def process_activity(doc) -> dict:
                 proposed_value=p["raw_name"],
                 confidence=p.get("confidence", 0.0),
             )
-            summary_parts.append(f"شخص pending: {p['raw_name']}")
+            summary_parts.append(_("Person pending review: {0}").format(p["raw_name"]))
         else:
             add_activity_link_on_personality(
                 result["personality"], activity_name,
                 context=p.get("context", ""), confidence=p.get("confidence", 0.0),
             )
-            summary_parts.append(f"شخص مرتبط: {p['raw_name']}")
+            summary_parts.append(_("Person linked: {0}").format(p["raw_name"]))
 
     # 3. معالجة المواقع والإحداثيات
     for loc in extracted.get("locations", []):
@@ -74,7 +74,7 @@ def process_activity(doc) -> dict:
                 proposed_value=loc["raw_text"],
                 confidence=loc.get("confidence", 0.0),
             )
-            summary_parts.append(f"موقع: {loc['raw_text']}")
+            summary_parts.append(_("Location: {0}").format(loc["raw_text"]))
         else:
             enqueue_for_review(
                 item_type="Location",
@@ -83,12 +83,12 @@ def process_activity(doc) -> dict:
                 proposed_value=loc["raw_text"],
                 confidence=loc.get("confidence", 0.0),
             )
-            summary_parts.append(f"موقع غير محدد: {loc['raw_text']}")
+            summary_parts.append(_("Unresolved location: {0}").format(loc["raw_text"]))
 
     # 4. ربط بالتشكيل العسكري: التشكيل المختار في النموذج سجل موجود، يُربط مباشرة
     if doc.military_division and frappe.db.exists("Force Arrangement", doc.military_division):
         link_activity_to_unit(activity_name, doc.military_division, relationship="observed")
-        summary_parts.append(f"ترابط تشكيل: {doc.military_division}")
+        summary_parts.append(_("Formation linked: {0}").format(doc.military_division))
     elif doc.military_division:
         candidates = suggest_unit_links(
             activity_name, observed_force=doc.military_division,
@@ -101,9 +101,9 @@ def process_activity(doc) -> dict:
                 link_activity_to_unit(
                     activity_name, best["name"],
                     relationship="observed",
-                    notes=f"مرشح تلقائي (تشابه {best['score']})",
+                    notes=_("Automatic candidate (similarity {0})").format(best["score"]),
                 )
-                summary_parts.append(f"ترابط تشكيل: {best['label']}")
+                summary_parts.append(_("Formation linked: {0}").format(best["label"]))
             else:
                 enqueue_for_review(
                     item_type="Force Unit",
@@ -112,14 +112,14 @@ def process_activity(doc) -> dict:
                     proposed_value=doc.military_division,
                     confidence=best["score"],
                 )
-                summary_parts.append(f"تشكيل pending: {doc.military_division}")
+                summary_parts.append(_("Formation pending review: {0}").format(doc.military_division))
 
     # 5. تحديث حالة النشاط
     frappe.db.set_value(
         "Daily Activities", activity_name,
         {
             "entity_extraction_done": 1,
-            "extraction_summary": "; ".join(summary_parts) if summary_parts else "لا توجد كيانات مستخرجة",
+            "extraction_summary": "; ".join(summary_parts) if summary_parts else _("No entities extracted"),
         },
         update_modified=False,
     )
@@ -130,7 +130,7 @@ def process_activity(doc) -> dict:
         action="processed",
         source_activity=activity_name,
         new_value="; ".join(summary_parts),
-        notes="تم معالجة النشاط بواسطة Activity Processing Engine",
+        notes=_("Activity processed by the Activity Processing Engine"),
     )
 
     return {

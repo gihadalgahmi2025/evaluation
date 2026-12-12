@@ -229,7 +229,9 @@ evaluation/
 │   ├── operations/                  # وحدة العمليات
 │   ├── personnel/                   # وحدة الأفراد
 │   ├── public/js/                   # جافاسكربت الواجهة
-│   └── translations/                # ar.csv / en.csv
+│   ├── gettext_extractors.py        # استخراج نصوص المواصفات للترجمة
+│   └── translations/                # ar.csv (الترجمة العربية)
+├── babel_extractors.csv             # ربط ملفات المواصفات بمستخرجات الترجمة
 ├── patches.txt
 ├── pyproject.toml
 └── README.md
@@ -744,6 +746,17 @@ bench --site mysite.local clear-cache
 2. `bench --site mysite.local migrate`
 3. أضف الترجمة في `evaluation/translations/ar.csv`
 
+### الترجمة
+
+- **النص المصدر بالإنجليزية دائماً** (التسميات في JSON، و`_()` في بايثون، و`__()` في جافاسكربت، و`{{ _("...") }}` في قوالب الطباعة والإشعارات)، والعربية في `evaluation/translations/ar.csv` فقط. لا تكتب نصاً عربياً مصدراً.
+- الترجمات في Frappe **عامة على مستوى الموقع** وتطغى على ترجمات ERPNext/HRMS لنفس النص، فلا تُضف ترجمة لمصطلح عام بمعنى مختلف (مثل `Company`).
+- `babel_extractors.csv` يجعل `bench generate-pot-file --app evaluation` يلتقط النصوص المعرّفة في مواصفات بايثون (مساحات العمل، أعمدة التقارير، قوالب الطباعة، الإشعارات، الأدوار، حالات سير العمل، البيانات المرجعية).
+- اختبار `evaluation.tests.test_translations` يفشل إن وُجد نص غير مترجم أو نص مصدر عربي أو اختلاف في المتغيرات `{0}`:
+
+```bash
+bench --site mysite.local run-tests --module evaluation.tests.test_translations
+```
+
 ---
 
 ## الاختبارات
@@ -756,7 +769,7 @@ bench --site mysite.local run-tests --app evaluation
 bench --site mysite.local run-tests --module evaluation.tests.test_core
 ```
 
-**النتيجة الحالية: 175 اختباراً — كلها ناجحة ✅**
+**النتيجة الحالية: 196 اختباراً — كلها ناجحة ✅**
 
 تغطي الاختبارات:
 - الدوال المشتركة (تطبيع، نسب، مسافات، MGRS)
@@ -765,6 +778,7 @@ bench --site mysite.local run-tests --module evaluation.tests.test_core
 - مقياس التهديد
 - الصلاحيات ونطاق الوحدة
 - 54 اختبار تحقق مخطط لكل DocType
+- اكتمال الترجمة العربية وسلامتها
 
 ---
 

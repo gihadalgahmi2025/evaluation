@@ -1,0 +1,6 @@
+evaluation/workspace_builder.py,evaluation.gettext_extractors.extract_specs
+evaluation/report_builder.py,evaluation.gettext_extractors.extract_specs
+evaluation/print_builder.py,evaluation.gettext_extractors.extract_specs
+evaluation/setup_data.py,evaluation.gettext_extractors.extract_setup_data
+evaluation/notification_builder.py,evaluation.gettext_extractors.extract_specs
+evaluation/setup.py,evaluation.gettext_extractors.extract_specs

@@ -60,7 +60,7 @@ def link_activity_to_unit(activity_name: str, force_arrangement: str,
             source_activity=activity_name,
             new_value=relationship,
             changed_by=changed_by or frappe.session.user,
-            notes=notes or f"تم ربط النشاط {activity_name} بالتشكيل",
+            notes=notes or _("Activity {0} linked to the formation").format(activity_name),
         )
         return True
     except Exception:

@@ -45,7 +45,7 @@ def enqueue_for_review(item_type: str, entity_name: str, source_activity: str,
         action="queued_for_review",
         source_activity=source_activity,
         new_value=proposed_value,
-        notes=f"تم إدراج {item_type} في قائمة المراجعة بانتظار الاعتماد",
+        notes=_("{0} added to the review queue, awaiting approval").format(_(item_type)),
     )
     return doc.name
 

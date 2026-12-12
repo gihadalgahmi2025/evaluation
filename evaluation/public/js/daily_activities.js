@@ -9,7 +9,7 @@ frappe.ui.form.on("Daily Activities", {
 			frm.set_df_property("extraction_summary", "hidden", 0);
 			if (frm.doc.extraction_summary) {
 				frm.dashboard.set_message(
-					`<span class="indicator indicator-info">تم استخراج الكيانات:</span> ${frm.doc.extraction_summary}`,
+					`<span class="indicator indicator-info">${__("Entities extracted")}:</span> ${frappe.utils.escape_html(frm.doc.extraction_summary)}`,
 					true
 				);
 			}
@@ -17,38 +17,38 @@ frappe.ui.form.on("Daily Activities", {
 
 		// زر استخراج الكيانات يدوياً (للأدوار المسموحة)
 		if (!frm.is_new() && frm.doc.docstatus === 1) {
-			frm.add_custom_button(__("استخراج الكيانات ومراجعتها"), function () {
+			frm.add_custom_button(__("Extract and Review Entities"), function () {
 				frappe.call({
 					method: "evaluation.activity_processing_engine.reprocess_activity",
 					args: { activity: frm.doc.name },
 					freeze: true,
-					freeze_message: __("يتم استخراج الكيانات من النشاط..."),
+					freeze_message: __("Extracting entities from the activity..."),
 					callback: function (r) {
 						if (r.message) {
 							frm.reload_doc();
 							frappe.msgprint({
-								title: __("اكتمل الاستخراج"),
-								message: r.message.summary || __("تم استخراج الكيانات بنجاح."),
+								title: __("Extraction Complete"),
+								message: r.message.summary || __("Entities extracted successfully."),
 								indicator: "green"
 							});
 						}
 					}
 				});
-			}, __("المعالجة"));
+			}, __("Processing"));
 		}
 
 		// زر عرض السجلات المرتبطة بالشخص
 		if (frm.doc.military_division) {
-			frm.add_custom_button(__("عرض التشكيل المرتبط"), function () {
+			frm.add_custom_button(__("View Linked Formation"), function () {
 				frappe.set_route("Form", "Force Arrangement", frm.doc.military_division);
-			}, __("التشكيلات"));
+			}, __("Formations"));
 		}
 	},
 
 	before_save: function (frm) {
 		// منع المستقبل
 		if (frm.doc.start_of_event && frappe.datetime.get_date_diff(frm.doc.start_of_event, frappe.datetime.now_date()) > 0) {
-			frappe.throw(__("لا يمكن تحديد تاريخ في المستقبل."));
+			frappe.throw(__("The date cannot be in the future."));
 		}
 	},
 

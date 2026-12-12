@@ -16,4 +16,4 @@ class DataChangeLog(Document):
 
     def on_trash(self):
         # منع الحذف لحماية سجل التدقيق
-        frappe.throw(_("لا يمكن حذف سجلات التدقيق للمحافظة على سلامة السجل التاريخي."))
+        frappe.throw(_("Audit log records cannot be deleted, to preserve the integrity of the history."))
