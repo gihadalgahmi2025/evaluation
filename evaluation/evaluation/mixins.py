@@ -67,12 +67,24 @@ class TreeMixin(NestedSet):
 		if frappe.db.exists(self.doctype, {self.nsm_parent_field: self.name}):
 			self.db_set(group_identifier, 1, update_modified=False)
 
+	def _promote_parent(self):
+		parent = self.get(self.nsm_parent_field)
+		if parent and parent != self.name and self.meta.has_field("is_group"):
+			row = frappe.db.get_value(self.doctype, parent, ["name", "is_group"], as_dict=True)
+			if row and not row.is_group:
+				frappe.db.set_value(self.doctype, parent, "is_group", 1, update_modified=False)
+
+	def validate_nsm_parent(self):
+		# Frappe v17 checks the parent group flag before on_update. Keep the
+		# app's automatic promotion for new/moved children on both versions.
+		self._promote_parent()
+		validator = getattr(super(), "validate_nsm_parent", None)
+		if validator:
+			validator()
+
 	def on_update(self):
 		super().on_update()
-		parent = self.get(self.nsm_parent_field)
-		if parent and self.meta.has_field("is_group"):
-			if not frappe.db.get_value(self.doctype, parent, "is_group"):
-				frappe.db.set_value(self.doctype, parent, "is_group", 1, update_modified=False)
+		self._promote_parent()
 
 	def on_trash(self, allow_root_deletion=False):
 		following = super(NestedSet, self)

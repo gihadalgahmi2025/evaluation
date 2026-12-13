@@ -48,18 +48,22 @@ def _target(**values):
 
 
 def _user(email: str, units: str | None = None, roles=("Evaluation User", "Evaluation Intel Officer")) -> str:
-	if not frappe.db.exists("User", email):
+	# Frappe v17 uses random User IDs by default; v16 uses the email as ID.
+	name = frappe.db.get_value("User", {"email": email}, "name")
+	if name:
+		user = frappe.get_doc("User", name)
+	else:
 		user = frappe.get_doc(
 			{"doctype": "User", "email": email, "first_name": email.split("@")[0], "send_welcome_email": 0}
 		)
 		user.insert(ignore_permissions=True)
-		user.add_roles(*roles)
-	frappe.db.set_value("User", email, "evaluation_units", units)
-	frappe.clear_cache(user=email)
+	user.add_roles(*roles)
+	frappe.db.set_value("User", user.name, "evaluation_units", units)
+	frappe.clear_cache(user=user.name)
 	from evaluation.permissions import clear_scope_cache
 
 	clear_scope_cache()
-	return email
+	return user.name
 
 
 class TestTargetLifecycle(FrappeTestCase):
@@ -192,6 +196,7 @@ class TestUnitScoping(FrappeTestCase):
 		frappe.set_user("Administrator")
 
 	def test_scoped_user_sees_only_own_unit(self):
+		self.assertEqual(frappe.db.get_value("User", self.scoped, "evaluation_units"), self.unit_a)
 		frappe.set_user(self.scoped)
 		names = frappe.get_list("Target", pluck="name", limit_page_length=0)
 		self.assertIn(self.target_a, names)
