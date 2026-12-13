@@ -1,7 +1,7 @@
 # تطبيق التقييم — Evaluation
 
 > **استطلاع العدو: ترتيب المعركة، الأنشطة اليومية، الأهداف، والموقف**
-> تطبيق متكامل مبني على **Frappe Framework v16**
+> تطبيق متكامل مبني على **Frappe Framework v16**؛ دعم v17 قيد التحقق عبر فرع `develop`
 
 [![Version](https://img.shields.io/badge/version-2.0.0-brightgreen)](CHANGELOG.md)
 [![Frappe](https://img.shields.io/badge/Frappe-v16-blue)]()
@@ -17,7 +17,7 @@
 2. [المتطلبات](#المتطلبات)
 3. [التثبيت السريع](#التثبيت-السريع)
 4. [بنية التطبيق](#بنية-التطبيق)
-5. [الوحدات الست](#الوحدات-الست)
+5. [الوحدات التشغيلية الست](#الوحدات-التشغيلية-الست)
 6. [الوحدات الفنية (DocTypes)](#الوحدات-الفنية-doctypes)
 7. [منطق العمل](#منطق-العمل)
 8. [الأمان والصلاحيات](#الأمان-والصلاحيات)
@@ -27,6 +27,7 @@
 12. [المهام المجدولة](#المهام-المجدولة)
 13. [التطوير](#التطوير)
 14. [الاختبارات](#الاختبارات)
+15. [الإدارة الجغرافية](#الإدارة-الجغرافية)
 
 ---
 
@@ -71,7 +72,7 @@
 | المكوّن | الإصدار |
 | --- | --- |
 | تطبيق Evaluation | **2.0.0** — راجع [سجل التغييرات](CHANGELOG.md) |
-| Frappe Framework | **v16** (تم التحقق من التثبيت والاختبارات على 16.65.0) |
+| Frappe Framework | **v16** (تم التحقق من التثبيت والاختبارات على 16.65.0، الأساس المستقر)؛ **v17 develop** تجريبي وغير مثبت محلياً |
 | Python | **3.14** (`>=3.14,<3.15`) |
 | Node.js | **24** |
 | MariaDB | 11.x |
@@ -122,7 +123,7 @@ bench --site mysite.local execute evaluation.bootstrap.bootstrap
 - ✅ الحقول المخصصة (نطاق الوحدة، التصنيف الأمني)
 - ✅ 6 سير عمل مع الحالات والانتقالات
 - ✅ البيانات المرجعية: 12 تشكيلاً، 15 نوع وحدة، 11 وضعاً قتالياً، 10 أصناف تموين، 16 رتبة، 18 نوع هدف...
-- ✅ تنقل سطح المكتب: 8 مساحات عمل (Workspaces) و 8 أشرطة جانبية (Sidebars) وشريط التطبيق (Dock)
+- ✅ تنقل سطح المكتب: 9 مساحات عمل (Workspaces) و 9 أشرطة جانبية (Sidebars) وشريط التطبيق (Dock)
 - ✅ 17 تقريراً
 - ✅ 7 لوحات معلومات + 13 رسماً بيانياً + 21 بطاقة رقم
 - ✅ 5 قوالب طباعة
@@ -145,6 +146,18 @@ bench --site mysite.local serve --port 8000
 ```
 
 ثم افتح `http://mysite.local:8000` وسجّل الدخول.
+
+---
+
+## الإدارة الجغرافية
+
+وحدة مدنية مستقلة: `Country` من Frappe، ثم `Governorate` و`District` و`Sub-district` و`Village`.
+لا تُضاف روابط تشغيلية جديدة إلى الأنشطة أو الأفراد أو القوات؛ تُحفظ المراجع الحالية وتُحدّث أهدافها التقنية فقط.
+
+- [فهرس الوثائق](docs/geographic-management/README.md)
+- [البنية ودمج DocTypes](docs/geographic-management/06-architecture-and-doctype-integration.md)
+- [التسلسل وواجهات API](docs/geographic-management/07-hierarchy-and-api.md)
+- [الترحيل والاختبارات واستكشاف الأخطاء](docs/geographic-management/08-migration-testing-and-troubleshooting.md)
 
 ---
 
@@ -192,6 +205,10 @@ bench --site <site> execute evaluation.workspace_builder.import_navigation --kwa
 # فحص الأسلوب
 pip install ruff && ruff check evaluation
 
+# اختبارات الجغرافيا المستقلة (بلا Bench أو قاعدة بيانات)
+python -m unittest evaluation.geographic_management.test_hierarchy -v
+npm test
+
 # الاختبارات (تتطلب موقع اختبار)
 bench --site test_site set-config allow_tests true
 bench --site test_site run-tests --app evaluation
@@ -233,6 +250,7 @@ evaluation/
 │   │   └── v0_2/                    # دمج ترتيب المعركة + تنقل الوحدات
 │   ├── tests/                       # اختبارات الوحدة
 │   ├── evaluation/                  # وحدة التقييم
+│   ├── geographic_management/       # الوحدة الجغرافية المدنية المستقلة
 │   ├── reconnaissance/              # وحدة الاستطلاع
 │   ├── order_of_battle/             # وحدة ترتيب المعركة
 │   ├── targeting/                   # وحدة الأهداف
@@ -246,6 +264,7 @@ evaluation/
 │   ├── public/js/                   # جافاسكربت الواجهة
 │   ├── gettext_extractors.py        # استخراج نصوص المواصفات للترجمة
 │   └── translations/                # ar.csv (الترجمة العربية)
+├── docs/geographic-management/      # تدقيق وبنية وواجهات وترحيل الجغرافيا
 ├── babel_extractors.csv             # ربط ملفات المواصفات بمستخرجات الترجمة
 ├── patches.txt
 ├── pyproject.toml
@@ -254,7 +273,7 @@ evaluation/
 
 ---
 
-## الوحدات الست
+## الوحدات التشغيلية الست
 
 ### 1️⃣ Evaluation — التقييم (11 DocType)
 
@@ -288,7 +307,7 @@ evaluation/
 
 ---
 
-### 2️⃣ Reconnaissance — الاستطلاع (16 DocType)
+### 2️⃣ Reconnaissance — الاستطلاع (13 DocType)
 
 وحدة جمع المعلومات الميدانية.
 
@@ -302,11 +321,11 @@ evaluation/
 | Daily Activity Readiness Line | جدول فرعي | تغيّر الجاهزية |
 | Daily Activity Spread Line | جدول فرعي | تغيّر الانتشار |
 | Daily Activity Task Link | جدول فرعي | ربط بمهمة عملياتية |
-| Governorate / Governorate Directorate | رئيسي | التقسيم الإداري |
-| Insulation | معاملات | العزل الجغرافي |
 | Geolocation | رئيسي | إحداثيات على الخريطة |
 | Geographic / Tactic / Management Spread | جدول فرعي | نقاط انتشار (جغرافي، تكتيكي، إداري) |
 | Movement Method | جدول فرعي | طرق الحركة ونقاط الطريق |
+
+مراجع الجغرافيا القائمة تبقى في الاستطلاع، بينما تعيش التعريفات المدنية في `Geographic Management`؛ الأسماء القديمة `Governorate Directorate` و`Insulation` محفوظة كأسماء توافق فقط.
 
 **تأثير الرصد عند الاعتماد:**
 
@@ -450,18 +469,19 @@ CPI = (الجاهزية × 0.35) + (الإمداد × 0.25) + (الذخيرة ×
 
 ## الوحدات الفنية (DocTypes)
 
-### توزيع الـ 76 DocType
+### توزيع الـ 77 DocType المحلي
 
 | الوحدة | العدد |
 | --- | --- |
 | Evaluation | 11 |
-| Reconnaissance | 16 |
+| Reconnaissance | 13 |
+| Geographic Management | 4 |
 | Order Of Battle | 15 |
 | Targeting | 6 |
 | Operations | 15 |
 | Personnel | 9 |
 | Data Review Center | 4 |
-| **الإجمالي** | **76** |
+| **الإجمالي** | **77** |
 
 ### أنماط التسمية
 
@@ -639,9 +659,9 @@ scrub_doc_for_user(doc)  # يحجب الإحداثيات في مكانها
 جميعها **Script Reports** (SQL + نطاق الوحدة عبر `report_builder.execute_report`) قابلة للتصفية
 والتصدير إلى Excel/CSV. تُعرض لكل مستخدم بيانات وحداته فقط، و *Criteria Weights* بيانات مرجعية عامة.
 
-### التنقل: 8 وحدات
+### التنقل: 9 وحدات
 
-`Evaluation` · `Reconnaissance` · `Activity Processing Engine` · `Data Review Center` · `Order Of Battle` · `Targeting` · `Operations` · `Personnel`
+`Evaluation` · `Geographic Management` · `Reconnaissance` · `Activity Processing Engine` · `Data Review Center` · `Order Of Battle` · `Targeting` · `Operations` · `Personnel`
 
 يفتح التطبيق على `/desk/evaluation`، ويظهر في شاشة التطبيقات وفي الـ Dock بأيقونة لكل وحدة.
 لكل وحدة **شريط جانبي واحد** (الرئيسية، لوحة المعلومات، السجلات، عروض مصفّاة، التقارير، الإعداد)
@@ -693,6 +713,12 @@ POST /api/method/evaluation.evaluation.doctype.evaluation_criteria.evaluation_cr
 # تشغيل تقرير
 POST /api/method/evaluation.report_builder.run_report
   {"report_name": "CARVER Matrix", "filters": {}}
+
+# بحث إداري مدني (قراءة فقط وصلاحيات المستخدم)
+GET /api/method/evaluation.geographic_management.api.search?level=district&query=صنع
+
+# استكمال الآباء المعروفين بدون كتابة وثيقة
+GET /api/method/evaluation.geographic_management.api.get_ancestors?level=village&name=VLG-00001
 ```
 
 ---
@@ -785,7 +811,7 @@ bench --site mysite.local run-tests --app evaluation
 bench --site mysite.local run-tests --module evaluation.tests.test_core
 ```
 
-**النتيجة الحالية: 196 اختباراً — كلها ناجحة ✅**
+**خط الأساس الموثّق قبل هذه التغييرات: 196 اختباراً ناجحة.** أضيفت 20 اختباراً مستقلاً للمنطق و9 اختبارات Node محلية؛ جميعها ناجحة. اختبارات الموقع الجديدة (18) واختبارات Bench الكاملة لم تُشغَّل محلياً؛ تتطلب موقع Frappe تجريبياً.
 
 تغطي الاختبارات:
 - الدوال المشتركة (تطبيع، نسب، مسافات، MGRS)
@@ -806,7 +832,7 @@ bench --site mysite.local run-tests --module evaluation.tests.test_core
 | `LinkValidationError` عند التثبيت | نفّذ `bench --site <site> migrate` أولاً لإنشاء الجداول |
 | الأصول لا تظهر | `bench build --app evaluation` ثم `bench clear-cache` |
 | المساحات فارغة | `bench --site <site> execute evaluation.bootstrap.bootstrap` |
-| `DuplicateEntryError` عند install-app | احذف سجل `Module Def` القديم أو استخدم `--force` |
+| تعارض DocType جغرافي أو `Module Def` | توقف للمراجعة الإدارية؛ خذ نسخة احتياطية وشغّل تقرير الجغرافيا على موقع تجريبي، ولا تدمج أو تحذف تلقائياً |
 
 ---
 
