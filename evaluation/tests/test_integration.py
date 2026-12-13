@@ -149,9 +149,19 @@ class TestDailyActivitiesFanOut(FrappeTestCase):
 		doc.insert(ignore_permissions=True)
 		return doc
 
+	def _approve(self, doc):
+		from frappe.model.workflow import apply_workflow
+
+		self.assertEqual(doc.workflow_state, "Draft")
+		for action, state in (("Submit for Review", "Pending Review"), ("Validate", "Validated"), ("Approve", "Approved")):
+			doc = apply_workflow(doc, action)
+			self.assertEqual(doc.workflow_state, state)
+		self.assertEqual(doc.docstatus, 1)
+		return doc
+
 	def test_submit_creates_intel_and_target_once(self):
 		doc = self._activity(generates_intel=1, generates_target=1)
-		doc.submit()
+		doc = self._approve(doc)
 		doc.reload()
 		self.assertTrue(doc.auto_intel_report)
 		self.assertTrue(doc.linked_target)
@@ -170,7 +180,7 @@ class TestDailyActivitiesFanOut(FrappeTestCase):
 
 	def test_cancel_reverts_side_effects(self):
 		doc = self._activity(generates_intel=1, generates_target=1)
-		doc.submit()
+		doc = self._approve(doc)
 		doc.reload()
 		report, target = doc.auto_intel_report, doc.linked_target
 		doc.cancel()
