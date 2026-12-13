@@ -130,7 +130,39 @@ jobs:
       - name: Run tests
         working-directory: /home/runner/frappe-bench
         run: |
-          bench --site test_site set-config allow_tests true
-          bench --site test_site run-tests --app evaluation
+          set +e
+          {
+            printf 'Frappe runtime: '
+            env/bin/python -c 'import frappe; print(frappe.__version__)' &&
+            bench --site test_site set-config allow_tests true && bench --site test_site run-tests --app evaluation
+          } 2>&1 | tee "$RUNNER_TEMP/evaluation-tests.log"
+          status=${PIPESTATUS[0]}
+          set -e
+          export EVALUATION_TEST_STATUS="$status"
+          python - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          path = Path(os.environ['RUNNER_TEMP']) / 'evaluation-tests.log'
+          text = re.sub(r'\x1b\[[0-?]*[ -/]*[@-~]', '', path.read_text(encoding='utf-8', errors='replace'))
+          lines = [line.strip() for line in text.splitlines() if line.strip()]
+          failed = os.environ['EVALUATION_TEST_STATUS'] != '0'
+          runtime = next((line for line in lines if line.startswith('Frappe runtime:')), None)
+          if failed:
+              errors = [line for line in lines if re.search(r'Error|Exception|FAIL|Traceback|not found|No module|Failed|failed|Invalid|✖|^E\s', line, re.I)]
+              selected = ([runtime] if runtime else []) + (errors or lines)[-12:]
+              title, level = 'Bench tests failed', 'error'
+          else:
+              selected = [line for line in lines if re.search(r'Frappe runtime:|Running \d+ .*tests|Ran \d+ tests|^OK|^FAILED|Tests:|Failing:', line, re.I)]
+              title, level = 'Bench tests summary', 'notice'
+          if selected:
+              message = '\n'.join(line[:400] for line in selected)[:3500]
+              escaped = message.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+              print(f'::{level} title={title}::{escaped}')
+              with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
+                  summary.write(f'### {title}\n\n```text\n{message}\n```\n')
+          PY
+          exit "$status"
         env:
           TYPE: server
