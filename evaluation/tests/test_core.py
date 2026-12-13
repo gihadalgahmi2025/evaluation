@@ -5,8 +5,8 @@
 from __future__ import annotations
 
 import frappe
+from evaluation.tests.compat import FrappeTestCase
 from evaluation.utils import clamp, haversine_km, mask_coordinates, pct, weighted_average
-from frappe.tests.utils import FrappeTestCase
 from frappe.utils import nowdate
 
 

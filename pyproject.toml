@@ -19,7 +19,7 @@ build-backend = "flit_core.buildapi"
 name = "evaluation"
 
 [tool.bench.frappe-dependencies]
-frappe = ">=16.0.0,<17.0.0"
+frappe = ">=16.0.0,<18.0.0"
 
 [tool.bench.dev-dependencies]
 # package_name = "~=1.1.0"

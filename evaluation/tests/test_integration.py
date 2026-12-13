@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import frappe
 from evaluation.targeting.doctype.target.target import CARVER_CRITERIA
-from frappe.tests.utils import FrappeTestCase
+from evaluation.tests.compat import FrappeTestCase
 from frappe.utils import add_to_date, now_datetime, nowdate
 
 
