@@ -1,9 +1,9 @@
 # Copyright (c) 2026, Aljahmi and contributors
 # For license information, please see license.txt
-from evaluation.evaluation.mixins import MasterRecord
+"""Compatibility import for sites being migrated from Insulation."""
 
+from evaluation.geographic_management.doctype.sub_district.sub_district import Subdistrict
 
-class Insulation(MasterRecord):
-	"""Controller for Insulation."""
+Insulation = Subdistrict
 
-	title_field = "insulation"
+__all__ = ["Insulation"]

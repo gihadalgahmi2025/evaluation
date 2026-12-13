@@ -1,9 +1,9 @@
 # Copyright (c) 2026, Aljahmi and contributors
 # For license information, please see license.txt
-from evaluation.evaluation.mixins import MasterRecord
+"""Compatibility import for sites being migrated from Governorate Directorate."""
 
+from evaluation.geographic_management.doctype.district.district import District
 
-class GovernorateDirectorate(MasterRecord):
-	"""Controller for Governorate Directorate."""
+GovernorateDirectorate = District
 
-	title_field = "directorate_name"
+__all__ = ["GovernorateDirectorate"]

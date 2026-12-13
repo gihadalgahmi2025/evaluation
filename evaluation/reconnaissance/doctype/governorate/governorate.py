@@ -1,9 +1,7 @@
 # Copyright (c) 2026, Aljahmi and contributors
 # For license information, please see license.txt
-from evaluation.evaluation.mixins import MasterRecord
+"""Compatibility import; the active DocType lives in Geographic Management."""
 
+from evaluation.geographic_management.doctype.governorate.governorate import Governorate
 
-class Governorate(MasterRecord):
-	"""Controller for Governorate."""
-
-	title_field = "governorate_name"
+__all__ = ["Governorate"]
