@@ -255,15 +255,20 @@ def audit() -> dict:
 		fields = [f for f in spec.fields if f == "name" or meta.has_field(f)]
 		rows = frappe.get_all(doctype, fields=fields, limit=0)
 		item = {"doctype": doctype, "count": len(rows), "missing_parent": 0, "dangling_parent": 0, "duplicate_names": {"groups": 0, "records": 0}, "duplicate_codes": {"groups": 0, "records": 0}}
-		if spec.parent_field and meta.has_field(spec.parent_field):
-			item["missing_parent"] = sum(not row.get(spec.parent_field) for row in rows)
-			parent = LEVELS[spec.parent]
-			parent_doctype = parent.doctype if _exists(parent.doctype) else parent.legacy_doctype
-			if parent_doctype and _exists(parent_doctype):
-				for row in rows:
-					value = row.get(spec.parent_field)
-					if value and not frappe.db.exists(parent_doctype, value):
-						item["dangling_parent"] += 1
+		if spec.parent_field:
+			if not meta.has_field(spec.parent_field):
+				# A legacy definition may predate the new parent field (for
+				# example Governorate.country); every row is missing it.
+				item["missing_parent"] = len(rows)
+			else:
+				item["missing_parent"] = sum(not row.get(spec.parent_field) for row in rows)
+				parent = LEVELS[spec.parent]
+				parent_doctype = parent.doctype if _exists(parent.doctype) else parent.legacy_doctype
+				if parent_doctype and _exists(parent_doctype):
+					for row in rows:
+						value = row.get(spec.parent_field)
+						if value and not frappe.db.exists(parent_doctype, value):
+							item["dangling_parent"] += 1
 		if spec.title_field in fields:
 			item["duplicate_names"] = _duplicates(rows, spec.title_field, spec.parent_field if key in ("sub_district", "village") else None)
 		if spec.code_field in fields:
