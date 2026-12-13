@@ -158,13 +158,13 @@
    "fieldname": "directorate",
    "fieldtype": "Link",
    "label": "Directorate",
-   "options": "Governorate Directorate"
+   "options": "District"
   },
   {
    "fieldname": "insulation",
    "fieldtype": "Link",
    "label": "Insulation",
-   "options": "Insulation"
+   "options": "Sub-district"
   },
   {
    "fieldname": "section_break_analysis",
@@ -306,7 +306,7 @@
    "link_fieldname": "target_name"
   }
  ],
- "modified": "2026-12-10 12:00:00.000000",
+ "modified": "2026-12-12 22:00:00.000000",
  "modified_by": "Administrator",
  "module": "Targeting",
  "name": "Target",
