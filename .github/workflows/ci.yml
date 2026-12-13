@@ -133,8 +133,16 @@ jobs:
           set +e
           {
             printf 'Frappe runtime: '
-            env/bin/python -c 'import frappe; print(frappe.__version__)' &&
-            bench --site test_site set-config allow_tests true && bench --site test_site run-tests --app evaluation
+            env/bin/python -c 'import frappe; print(frappe.__version__)' || exit $?
+            bench --site test_site set-config allow_tests true || exit $?
+            printf '\nFull Evaluation suite:\n'
+            bench --site test_site run-tests --app evaluation
+            full_status=$?
+            printf '\nGeographic module only:\n'
+            bench --site test_site run-tests --module evaluation.tests.test_geographic_management
+            module_status=$?
+            if [ "$full_status" -ne 0 ]; then exit "$full_status"; fi
+            exit "$module_status"
           } 2>&1 | tee "$RUNNER_TEMP/evaluation-tests.log"
           status=${PIPESTATUS[0]}
           set -e
@@ -163,7 +171,7 @@ jobs:
               selected = ([runtime] if runtime else []) + headings + details + (lines[-5:] if not headings and not details else [])
               title, level = 'Bench tests failed', 'error'
           else:
-              selected = [line for line in lines if re.search(r'Frappe runtime:|Running \d+ .*tests|Ran \d+ tests|^OK|^FAILED|Tests:|Failing:', line, re.I)]
+              selected = [line for line in lines if re.search(r'Frappe runtime:|Full Evaluation suite:|Geographic module only:|Running \d+ .*tests|Ran \d+ tests|^OK|^FAILED|Tests:|Failing:', line, re.I)]
               title, level = 'Bench tests summary', 'notice'
           if selected:
               with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:

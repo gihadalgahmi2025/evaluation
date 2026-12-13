@@ -51,6 +51,78 @@ class TestGeographicManagement(FrappeTestCase):
 		self.assertEqual(frappe.get_meta("Country").module, "Geo")
 		self.assertEqual(frappe.get_meta("Governorate").get_field("country").options, "Country")
 
+	def test_harness_skips_implicit_fixtures_but_preserves_doctype(self):
+		from pathlib import Path
+		from tempfile import TemporaryDirectory
+		from types import SimpleNamespace
+
+		from frappe.tests import IntegrationTestCase, UnitTestCase
+
+		self.assertTrue(issubclass(FrappeTestCase, IntegrationTestCase))
+		seen = []
+
+		def unit_setup(cls):
+			cls.doctype = getattr(cls, "fixture_doctype", "District")
+			cls.module = getattr(cls, "fixture_module", SimpleNamespace())
+
+		def integration_setup(cls):
+			seen.append(cls.doctype)
+			if cls.__name__ == "Failure":
+				raise RuntimeError("fixture setup failed")
+
+		class Smoke(FrappeTestCase):
+			pass
+
+		class Explicit(FrappeTestCase):
+			AUTO_TEST_RECORDS = True
+
+		class Configured(FrappeTestCase):
+			fixture_module = SimpleNamespace(IGNORE_TEST_RECORD_DEPENDENCIES=["Payment Gateway"])
+
+		class Records(FrappeTestCase):
+			fixture_module = SimpleNamespace(test_records=[{"name": "Example"}])
+
+		class NoDocType(FrappeTestCase):
+			fixture_doctype = None
+
+		class Failure(FrappeTestCase):
+			pass
+
+		with (
+			TemporaryDirectory() as directory,
+			patch.object(UnitTestCase, "setUpClass", classmethod(unit_setup)),
+			patch.object(IntegrationTestCase, "setUpClass", classmethod(integration_setup)),
+		):
+			path = Path(directory) / "test_records.json"
+			path.write_text("[]", encoding="utf-8")
+
+			class EmptyFile(FrappeTestCase):
+				fixture_module = SimpleNamespace(__file__=str(Path(directory) / "test_example.py"))
+
+			class FileRecords(FrappeTestCase):
+				fixture_module = EmptyFile.fixture_module
+
+			Smoke.setUpClass()
+			Explicit.setUpClass()
+			Configured.setUpClass()
+			Records.setUpClass()
+			NoDocType.setUpClass()
+			EmptyFile.setUpClass()
+			path.write_text('[{"name": "Example"}]', encoding="utf-8")
+			FileRecords.setUpClass()
+			with self.assertRaisesRegex(RuntimeError, "fixture setup failed"):
+				Failure.setUpClass()
+
+		self.assertEqual(seen, [None, "District", "District", "District", None, None, "District", None])
+		self.assertEqual(Smoke.doctype, "District")
+		self.assertEqual(Explicit.doctype, "District")
+		self.assertEqual(Configured.doctype, "District")
+		self.assertEqual(Records.doctype, "District")
+		self.assertIsNone(NoDocType.doctype)
+		self.assertEqual(EmptyFile.doctype, "District")
+		self.assertEqual(FileRecords.doctype, "District")
+		self.assertEqual(Failure.doctype, "District")
+
 	def test_parents_are_optional(self):
 		governorate = self.governorate()
 		district = self.district()
