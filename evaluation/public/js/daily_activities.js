@@ -8,9 +8,9 @@ frappe.ui.form.on("Daily Activities", {
 		if (frm.doc.entity_extraction_done) {
 			frm.set_df_property("extraction_summary", "hidden", 0);
 			if (frm.doc.extraction_summary) {
-				frm.dashboard.set_message(
-					`<span class="indicator indicator-info">${__("Entities extracted")}:</span> ${frappe.utils.escape_html(frm.doc.extraction_summary)}`,
-					true
+				frm.set_intro(
+					`${__("Entities extracted")}: ${frappe.utils.escape_html(frm.doc.extraction_summary)}`,
+					"blue"
 				);
 			}
 		}
