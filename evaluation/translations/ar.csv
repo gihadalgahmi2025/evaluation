@@ -1071,3 +1071,39 @@ Watch List,قائمة المتابعة
 {} open,{} مفتوحة
 {} pending,{} معلّقة
 {} to approve,{} بانتظار الاعتماد
+Geographic Management,الإدارة الجغرافية
+Administrative Hierarchy,التسلسل الإداري
+"Civil administrative reference data: Country, Governorate, District, Sub-district and Village.",مراجع إدارية مدنية: الدولة والمحافظة والمديرية والعزلة والقرية.
+District,المديرية
+Sub-district,العزلة
+Village,القرية
+District Name,اسم المديرية
+Sub-district Name,اسم العزلة
+Village Name,اسم القرية
+Arabic Name,الاسم بالعربية
+English Name,الاسم بالإنجليزية
+Administrative Code,الرمز الإداري
+Invalid administrative level.,مستوى إداري غير صالح.
+Administrative selection must be an object.,يجب أن يكون الاختيار الإداري كائناً.
+Duplicate administrative level.,مستوى إداري مكرر.
+Administrative selections must be record names.,يجب أن تكون الاختيارات الإدارية أسماء سجلات.
+Administrative record names are too long.,أسماء السجلات الإدارية طويلة جداً.
+Administrative hierarchy contains a cycle.,التسلسل الإداري يحتوي على حلقة.
+Administrative record does not exist.,السجل الإداري غير موجود.
+Administrative record loader is required.,مطلوب محمل لسجلات التقسيم الإداري.
+Administrative selections are inconsistent.,الاختيارات الإدارية غير متوافقة.
+Administrative search must be text.,يجب أن يكون البحث الإداري نصاً.
+Administrative search is too long.,نص البحث الإداري طويل جداً.
+Invalid administrative pagination.,ترقيم صفحات البحث الإداري غير صالح.
+Conflicting administrative DocTypes exist; administrator review is required.,توجد تعريفات إدارية متعارضة؛ يلزم مراجعتها بواسطة المسؤول.
+Invalid administrative filters.,مرشحات إدارية غير صالحة.
+Invalid administrative parent level.,مستوى الأب الإداري غير صالح.
+Country has no administrative parent.,الدولة ليس لها أب إداري.
+Invalid administrative parent.,الأب الإداري غير صالح.
+Administrative parent does not exist.,الأب الإداري غير موجود.
+Invalid administrative parent filter.,مرشح الأب الإداري غير صالح.
+Administrative parent filters conflict.,مرشحات الأب الإداري متعارضة.
+Administrative parent is required.,الأب الإداري مطلوب.
+Administrative code already exists.,الرمز الإداري موجود مسبقاً.
+Administrative name already exists under this parent.,الاسم الإداري موجود مسبقاً تحت هذا الأب.
+Administrative name already exists.,الاسم الإداري موجود مسبقاً.

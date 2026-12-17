@@ -5,7 +5,8 @@
   "private": true,
   "scripts": {
     "build": "cd ../frappe && node esbuild --production --apps evaluation",
-    "watch": "cd ../frappe && node esbuild --watch --apps evaluation"
+    "watch": "cd ../frappe && node esbuild --watch --apps evaluation",
+    "test": "node --test tests/*.test.cjs"
   },
   "dependencies": {},
   "devDependencies": {}

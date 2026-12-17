@@ -18,7 +18,7 @@ import re
 from pathlib import Path
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from evaluation.tests.compat import FrappeTestCase
 
 APP_ROOT = Path(frappe.get_app_path("evaluation"))
 AR_CSV = APP_ROOT / "translations" / "ar.csv"

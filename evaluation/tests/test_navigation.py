@@ -21,8 +21,8 @@ from collections import Counter
 from pathlib import Path
 
 import frappe
+from evaluation.tests.compat import FrappeTestCase
 from frappe.modules import scrub
-from frappe.tests.utils import FrappeTestCase
 
 APP_ROOT = Path(frappe.get_app_path("evaluation"))
 MODULES = [m.strip() for m in (APP_ROOT / "modules.txt").read_text().splitlines() if m.strip()]
@@ -35,6 +35,17 @@ NEWER_SIDEBAR_FIELDS = {"allowed_item_types", "editor_roles", "not_a_desk_shell"
 #: location store kept for the coordinate normaliser and the entity matcher
 #: (System Manager only); users work with the coordinates on the records.
 NOT_LISTED = {"Geolocation"}
+#: Core references deliberately surfaced from a module that does not own them.
+#: Keep the local lookup explicit so core DocTypes are never counted as app-owned.
+EXTERNAL_DOCTYPES = {
+	"Country": {
+		"name": "Country",
+		"module": "Geo",
+		"istable": 0,
+		"sidebar": "Geographic Management",
+		"fields": [{"fieldname": "country_name"}, {"fieldname": "code"}],
+	},
+}
 
 
 def _load(path: Path) -> dict:
@@ -121,8 +132,8 @@ class TestNavigation(FrappeTestCase):
 
 				target = item["link_to"]
 				if item["link_type"] == "DocType":
-					self.assertIn(target, doctypes, f"{label}: unknown DocType {target}")
-					self.assertFalse(doctypes[target].get("istable"), f"{label}: {target} is a child table")
+					self.assertIn(target, doctypes | EXTERNAL_DOCTYPES, f"{label}: unknown DocType {target}")
+					self.assertFalse((doctypes | EXTERNAL_DOCTYPES)[target].get("istable"), f"{label}: {target} is a child table")
 				elif item["link_type"] == "Report":
 					self.assertIn(target, reports, f"{label}: unknown report {target}")
 				elif item["link_type"] == "Dashboard":
@@ -133,7 +144,7 @@ class TestNavigation(FrappeTestCase):
 				if item.get("filters"):
 					for doctype, fieldname, _op, _value in json.loads(item["filters"]):
 						self.assertEqual(doctype, target, label)
-						self._assert_field(doctypes[target], fieldname, label)
+						self._assert_field((doctypes | EXTERNAL_DOCTYPES)[target], fieldname, label)
 			duplicates = [key for key, count in keys.items() if count > 1]
 			self.assertFalse(duplicates, f"{name}: items listed twice: {duplicates}")
 
@@ -148,8 +159,14 @@ class TestNavigation(FrappeTestCase):
 		twice = {dt: where for dt, where in owners.items() if len(where) > 1}
 		self.assertFalse(twice, f"DocTypes listed in more than one sidebar: {twice}")
 
-		elsewhere = {dt: where[0] for dt, where in owners.items() if where[0] != doctypes[dt]["module"]}
+		elsewhere = {
+			dt: where[0]
+			for dt, where in owners.items()
+			if where[0] != (EXTERNAL_DOCTYPES[dt]["sidebar"] if dt in EXTERNAL_DOCTYPES else doctypes[dt]["module"])
+		}
 		self.assertFalse(elsewhere, f"DocTypes listed outside their module: {elsewhere}")
+		self.assertTrue(EXTERNAL_DOCTYPES.keys() <= owners.keys(), "core reference missing from its allowed sidebar")
+		self.assertFalse(EXTERNAL_DOCTYPES.keys() & doctypes.keys(), "core DocTypes must not be defined by Evaluation")
 
 		reachable = set(owners) | {
 			item["link_to"]
@@ -201,15 +218,15 @@ class TestNavigation(FrappeTestCase):
 			for link in ws["links"]:
 				if link["type"] != "Link":
 					continue
-				known = doctypes if link["link_type"] == "DocType" else reports
+				known = (doctypes | EXTERNAL_DOCTYPES) if link["link_type"] == "DocType" else reports
 				self.assertIn(link["link_to"], known, f"{name} / {link['label']}")
 				if link["link_type"] == "DocType":
 					self.assertFalse(
-						doctypes[link["link_to"]].get("istable"), f"{name}: child table {link['link_to']}"
+						known[link["link_to"]].get("istable"), f"{name}: child table {link['link_to']}"
 					)
 			for shortcut in ws["shortcuts"]:
 				for doctype, fieldname, *_rest in json.loads(shortcut["stats_filter"] or "[]"):
-					self._assert_field(doctypes[doctype], fieldname, f"{name} / {shortcut['label']}")
+					self._assert_field((doctypes | EXTERNAL_DOCTYPES)[doctype], fieldname, f"{name} / {shortcut['label']}")
 
 	def test_dashboard_references_exist(self):
 		cards, charts = _named("number_card"), _named("dashboard_chart")

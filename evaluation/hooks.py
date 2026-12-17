@@ -1,10 +1,11 @@
 # Copyright (c) 2026, Aljahmi and contributors
 # For license information, please see license.txt
-"""Evaluation - enemy reconnaissance app for Frappe Framework v16.
+"""Evaluation - enemy reconnaissance app for Frappe Framework v16/v17.
 
 Modules
 -------
 Evaluation                  Evaluation units, criteria, score cards, readiness & combat power
+Geographic Management       Civil reference hierarchy (Country through Village)
 Reconnaissance              Daily observations, geography, spread layers
 Activity Processing Engine  Entity extraction from daily activities
 Data Review Center          Review of extracted data before it reaches the central records
@@ -92,7 +93,22 @@ doc_events = {
 		"on_trash": "evaluation.permissions.clear_scope_cache",
 	},
 	"Personality": {"on_update": "evaluation.permissions.clear_scope_cache"},
+	**{
+		dt: {
+			"on_update": "evaluation.geographic_management.service.invalidate",
+			"after_delete": "evaluation.geographic_management.service.invalidate",
+			"after_rename": "evaluation.geographic_management.service.invalidate",
+		}
+		for dt in ("Governorate", "District", "Sub-district", "Village")
+	},
 }
+
+# The core Country is deliberately not registered here: it is never modified.
+standard_queries = {
+	dt: "evaluation.geographic_management.api.search_link"
+	for dt in ("Governorate", "District", "Sub-district", "Village")
+}
+never_skip_patches = ["evaluation.geographic_management.migration"]
 
 # ---------------------------------------------------------------------------
 # Scheduled tasks
@@ -170,6 +186,7 @@ global_search_doctypes = {
 # ---------------------------------------------------------------------------
 boot_session = ["evaluation.boot.boot_session"]
 
+before_migrate = ["evaluation.geographic_management.migration.preflight"]
 after_install = ["evaluation.setup.after_install"]
 after_migrate = ["evaluation.setup.after_migrate"]
 before_uninstall = ["evaluation.setup.before_uninstall"]

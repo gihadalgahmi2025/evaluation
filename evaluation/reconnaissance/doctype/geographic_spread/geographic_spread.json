@@ -28,7 +28,7 @@
    "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Directorate Name",
-   "options": "Governorate Directorate",
+   "options": "District",
    "search_index": 1
   },
   {
@@ -53,7 +53,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-06-04 01:00:23.712354",
+ "modified": "2026-12-12 22:00:00.000000",
  "modified_by": "Administrator",
  "module": "Reconnaissance",
  "name": "Geographic Spread",

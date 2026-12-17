@@ -1,4 +1,5 @@
 // Evaluation app - global desk assets
+import "./geographic_management.js";
 frappe.provide("evaluation");
 
 evaluation.COLORS = {

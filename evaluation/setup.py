@@ -240,6 +240,7 @@ EVALUATION_MODULES = (
 	"Activity Processing Engine",
 	"Data Review Center",
 	"Evaluation",
+	"Geographic Management",
 	"Operations",
 	"Order Of Battle",
 	"Personnel",

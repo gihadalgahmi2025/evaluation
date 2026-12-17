@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - develop
+      - 'arena/**'
   pull_request:
 
 concurrency:
@@ -20,10 +21,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.14'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          check-latest: true
       - name: Ruff
         run: |
           pip install ruff
           ruff check evaluation
+      - name: Offline hierarchy and UI tests
+        run: |
+          python -m unittest evaluation.geographic_management.test_hierarchy -v
+          npm test
       - name: Validate JSON metadata
         run: |
           python - <<'EOF'
@@ -39,10 +48,21 @@ jobs:
           EOF
 
   tests:
-    name: Server tests (Frappe v16)
+    name: Server tests (${{ matrix.label }})
     runs-on: ubuntu-latest
     needs: lint
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - frappe_branch: version-16
+            label: Frappe v16
+            experimental: false
+          - frappe_branch: develop
+            label: Frappe v17 develop (experimental)
+            experimental: true
+    continue-on-error: ${{ matrix.experimental }}
 
     services:
       redis-cache:
@@ -92,7 +112,7 @@ jobs:
       - name: Setup bench
         run: |
           pip install frappe-bench
-          bench init --skip-redis-config-generation --skip-assets --frappe-branch version-16 --python "$(which python)" ~/frappe-bench
+          bench init --skip-redis-config-generation --skip-assets --frappe-branch ${{ matrix.frappe_branch }} --python "$(which python)" ~/frappe-bench
           mariadb --host 127.0.0.1 --port 3306 -u root -proot -e "SET GLOBAL character_set_server = 'utf8mb4'"
           mariadb --host 127.0.0.1 --port 3306 -u root -proot -e "SET GLOBAL collation_server = 'utf8mb4_unicode_ci'"
 
@@ -110,7 +130,74 @@ jobs:
       - name: Run tests
         working-directory: /home/runner/frappe-bench
         run: |
-          bench --site test_site set-config allow_tests true
-          bench --site test_site run-tests --app evaluation
+          set +e
+          {
+            printf 'Frappe runtime: '
+            env/bin/python -c 'import frappe; print(frappe.__version__)' || exit $?
+            bench --site test_site set-config allow_tests true || exit $?
+            printf '\nFull Evaluation suite:\n'
+            bench --site test_site run-tests --app evaluation
+            full_status=$?
+            printf '\nGeographic module only:\n'
+            bench --site test_site run-tests --module evaluation.tests.test_geographic_management
+            module_status=$?
+            if [ "$full_status" -ne 0 ]; then exit "$full_status"; fi
+            exit "$module_status"
+          } 2>&1 | tee "$RUNNER_TEMP/evaluation-tests.log"
+          status=${PIPESTATUS[0]}
+          set -e
+          export EVALUATION_TEST_STATUS="$status"
+          python - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          path = Path(os.environ['RUNNER_TEMP']) / 'evaluation-tests.log'
+          text = re.sub(r'\x1b\[[0-?]*[ -/]*[@-~]', '', path.read_text(encoding='utf-8', errors='replace'))
+          lines = [line.strip() for line in text.splitlines() if line.strip()]
+          failed = os.environ['EVALUATION_TEST_STATUS'] != '0'
+          runtime = next((line for line in lines if line.startswith('Frappe runtime:')), None)
+          if failed:
+              headings = [line for line in lines if re.match(r'^(?:ERROR|FAIL|FAILED|Failing:|Tests:|Ran \d+ tests)', line)]
+              details = []
+              for i, line in enumerate(lines):
+                  if re.search(r'Error|Exception|not found|No module|Invalid|✖|^E\s', line, re.I) and not line.startswith(('out =', 'raise_exception =', 'title =', 'File ', 'ERROR ', 'FAIL ', 'FAILED')):
+                      if line not in details:
+                          details.append(line)
+                  if 'apps/evaluation/' in line and i + 1 < len(lines):
+                      frame = f'{line}: {lines[i + 1]}'
+                      if frame not in details:
+                          details.append(frame)
+              selected = ([runtime] if runtime else []) + headings + details + (lines[-5:] if not headings and not details else [])
+              title, level = 'Bench tests failed', 'error'
+          else:
+              selected = [line for line in lines if re.search(r'Frappe runtime:|Full Evaluation suite:|Geographic module only:|Running \d+ .*tests|Ran \d+ tests|^OK|^FAILED|Tests:|Failing:', line, re.I)]
+              title, level = 'Bench tests summary', 'notice'
+          if selected:
+              with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
+                  summary.write(f'### {title}\n\n```text\n' + '\n'.join(lines[-200:]) + '\n```\n')
+              chunks = ['']
+              for line in selected:
+                  line = line[:400]
+                  if len(chunks[-1]) + len(line) + 1 > 3000:
+                      chunks.append('')
+                  chunks[-1] += (('\n' if chunks[-1] else '') + line)
+              for index, chunk in enumerate(chunks, 1):
+                  if index > 10:
+                      break
+                  label = title if len(chunks) == 1 else f'{title} ({index}/{min(len(chunks), 10)})'
+                  escaped = chunk.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+                  print(f'::{level} title={label}::{escaped}')
+          PY
+          exit "$status"
         env:
           TYPE: server
+
+      - name: Upload failed Bench log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bench-log-${{ matrix.frappe_branch }}
+          path: ${{ runner.temp }}/evaluation-tests.log
+          if-no-files-found: ignore
+          retention-days: 7

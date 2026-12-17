@@ -10,10 +10,12 @@ frappe.ui.form.on("Personality", {
 				"Unverified": "orange",
 				"Under Review": "blue",
 				"Verified": "green"
-			}[frm.doc.verification_status] || "grey";
-			frm.dashboard.set_message(
-				`<span class="indicator indicator-${status_color}">${__("Verification Status")}: ${__(frm.doc.verification_status)}</span>`,
-				true
+			}[frm.doc.verification_status] || "blue";
+			frm.set_intro(
+				`${frappe.utils.escape_html(__("Verification Status"))}: ${frappe.utils.escape_html(
+					__(frm.doc.verification_status)
+				)}`,
+				status_color
 			);
 		}
 

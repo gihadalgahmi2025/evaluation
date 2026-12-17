@@ -123,7 +123,7 @@
    "fieldtype": "Link",
    "in_standard_filter": 1,
    "label": "Directorate",
-   "options": "Governorate Directorate",
+   "options": "District",
    "search_index": 1
   },
   {
@@ -131,7 +131,7 @@
    "fieldtype": "Link",
    "in_standard_filter": 1,
    "label": "Insulation",
-   "options": "Insulation",
+   "options": "Sub-district",
    "search_index": 1
   },
   {
@@ -223,7 +223,7 @@
    "link_fieldname": "auto_intel_report"
   }
  ],
- "modified": "2026-12-12 16:00:00.000000",
+ "modified": "2026-12-12 22:00:00.000000",
  "modified_by": "Administrator",
  "module": "Operations",
  "name": "Intel Report",

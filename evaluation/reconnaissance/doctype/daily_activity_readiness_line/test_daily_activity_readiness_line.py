@@ -5,7 +5,7 @@
 from __future__ import annotations
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from evaluation.tests.compat import FrappeTestCase
 
 
 class TestDailyActivityReadinessLine(FrappeTestCase):

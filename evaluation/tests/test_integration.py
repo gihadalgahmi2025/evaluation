@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import frappe
 from evaluation.targeting.doctype.target.target import CARVER_CRITERIA
-from frappe.tests.utils import FrappeTestCase
+from evaluation.tests.compat import FrappeTestCase
 from frappe.utils import add_to_date, now_datetime, nowdate
 
 
@@ -48,18 +48,22 @@ def _target(**values):
 
 
 def _user(email: str, units: str | None = None, roles=("Evaluation User", "Evaluation Intel Officer")) -> str:
-	if not frappe.db.exists("User", email):
+	# Frappe v17 uses random User IDs by default; v16 uses the email as ID.
+	name = frappe.db.get_value("User", {"email": email}, "name")
+	if name:
+		user = frappe.get_doc("User", name)
+	else:
 		user = frappe.get_doc(
 			{"doctype": "User", "email": email, "first_name": email.split("@")[0], "send_welcome_email": 0}
 		)
 		user.insert(ignore_permissions=True)
-		user.add_roles(*roles)
-	frappe.db.set_value("User", email, "evaluation_units", units)
-	frappe.clear_cache(user=email)
+	user.add_roles(*roles)
+	frappe.db.set_value("User", user.name, "evaluation_units", units)
+	frappe.clear_cache(user=user.name)
 	from evaluation.permissions import clear_scope_cache
 
 	clear_scope_cache()
-	return email
+	return user.name
 
 
 class TestTargetLifecycle(FrappeTestCase):
@@ -145,9 +149,19 @@ class TestDailyActivitiesFanOut(FrappeTestCase):
 		doc.insert(ignore_permissions=True)
 		return doc
 
+	def _approve(self, doc):
+		from frappe.model.workflow import apply_workflow
+
+		self.assertEqual(doc.workflow_state, "Draft")
+		for action, state in (("Submit for Review", "Pending Review"), ("Validate", "Validated"), ("Approve", "Approved")):
+			doc = apply_workflow(doc, action)
+			self.assertEqual(doc.workflow_state, state)
+		self.assertEqual(doc.docstatus, 1)
+		return doc
+
 	def test_submit_creates_intel_and_target_once(self):
 		doc = self._activity(generates_intel=1, generates_target=1)
-		doc.submit()
+		doc = self._approve(doc)
 		doc.reload()
 		self.assertTrue(doc.auto_intel_report)
 		self.assertTrue(doc.linked_target)
@@ -166,7 +180,7 @@ class TestDailyActivitiesFanOut(FrappeTestCase):
 
 	def test_cancel_reverts_side_effects(self):
 		doc = self._activity(generates_intel=1, generates_target=1)
-		doc.submit()
+		doc = self._approve(doc)
 		doc.reload()
 		report, target = doc.auto_intel_report, doc.linked_target
 		doc.cancel()
@@ -192,6 +206,7 @@ class TestUnitScoping(FrappeTestCase):
 		frappe.set_user("Administrator")
 
 	def test_scoped_user_sees_only_own_unit(self):
+		self.assertEqual(frappe.db.get_value("User", self.scoped, "evaluation_units"), self.unit_a)
 		frappe.set_user(self.scoped)
 		names = frappe.get_list("Target", pluck="name", limit_page_length=0)
 		self.assertIn(self.target_a, names)
